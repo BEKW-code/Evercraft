@@ -18,3 +18,5 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Expanded randomized starting loadouts and established food/water, health, stamina and mana recovery requirements. Design only.
 
 - Recorded Two Legacies death-choice design; no implementation yet.
+
+- Confirmed persistent player-built compound and preparation-driven expedition risk.

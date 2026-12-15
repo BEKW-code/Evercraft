@@ -10,3 +10,6 @@ Sleep quality upgrades; procedural cave with deepest unlocked floor as default e
 
 ## Acceptance
 Verify movement boundaries, gathering conservation, crafting input checks, stamina and sleep, leveling, save round trip, invalid import rejection, offline operation and accessible controls. Document actual test outcomes.
+
+## The Fifty Oil Drum Doctrine — 2026-12-15
+Fun outranks physical realism. Inventory is slot-based with stackable resources, including absurdly large objects. No weight limits, encumbrance or weight-based movement penalties. Exact stack sizes and slot counts remain open. Vehicles and storage upgrades must offer meaningful capabilities rather than relief from weight restrictions. Use realism only where it improves gameplay; reject simulation burdens that undermine enjoyment.

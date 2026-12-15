@@ -20,3 +20,5 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Recorded Two Legacies death-choice design; no implementation yet.
 
 - Confirmed persistent player-built compound and preparation-driven expedition risk.
+
+- Recorded New Game Plus and Mercenaries-inspired replay modes as confirmed future features.

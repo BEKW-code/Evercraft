@@ -209,3 +209,6 @@ Inspired by 7 Days to Die, powered tools (including augers), vehicles and machin
 
 ## 29. Awakening and Equipment
 The player awakens without memory with a randomized starting outfit. Clothing provides meaningful stats, inventory slots and environmental protection. Appropriate equipment unlocks otherwise inaccessible climates. Parasite Eve inspires deep upgrades to individual items; Disgaea inspires a possible future item-exploration system. Gear durability and repair are deferred. Equipment may be replaced or continually improved through materials and modifications.
+
+## 30. Randomized Beginnings and Nourishment
+Roguelike-inspired starting loadouts include clothing, tools, equipment, food and water. Food and water support health, stamina and mana recovery; better foods provide better results. Cooking and resource acquisition become meaningful progression. Death and reset rules remain open.

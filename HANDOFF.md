@@ -9,3 +9,5 @@ Read README.md, AGENTS.md, DESIGN.md, SAVE_SCHEMA.md, CHANGELOG.md and ERRATA.md
 Next task: implement the first offline HTML workstation with tile movement, gathering, inventory, stamina, XP, sleep, crafting, local save/load, portable save import/export and accessible Errata. Test the full loop and invalid imports before declaring release. No gameplay tests have been run because no game exists yet.
 
 Deferred: cave, agriculture, real-time production, vehicles, industrial logistics and tower defense. Exact balancing and controls remain open. Update this file with actual implementation, test results, known defects, changed files and next task after each meaningful milestone.
+
+Founding design additions: Fifty Oil Drum Doctrine (slot inventory, no weight limits); Oblivion-inspired use-based skill mastery with improved returns; 7 Days to Die-inspired fuel and battery consumption; Mindustry-inspired congestion and backpressure. Include basic use-based gathering progression in v0.0.1; powered machinery and logistics remain deferred. No implementation or tests yet.

@@ -13,3 +13,9 @@ Verify movement boundaries, gathering conservation, crafting input checks, stami
 
 ## The Fifty Oil Drum Doctrine — 2026-12-15
 Fun outranks physical realism. Inventory is slot-based with stackable resources, including absurdly large objects. No weight limits, encumbrance or weight-based movement penalties. Exact stack sizes and slot counts remain open. Vehicles and storage upgrades must offer meaningful capabilities rather than relief from weight restrictions. Use realism only where it improves gameplay; reject simulation burdens that undermine enjoyment.
+
+## Practice, Power and Production — 2026-12-15
+- Oblivion-inspired use-based skill progression: meaningful actions award relevant skill experience; repeated practice improves yields, quality, efficiency and returns as appropriate to the discipline. No arbitrary skill level cap. General XP is separate from skill mastery. Exact curves, thresholds and anti-exploit rules are provisional.
+- 7 Days to Die-inspired operating resources: augers, powered tools, vehicles and machinery consume appropriate fuel, battery charge or other energy. Refueling, charging and energy supply become useful production loops. No weight-based inventory restrictions.
+- Mindustry-inspired backpressure: finite machine buffers, storage and transport throughput; blocked outputs can halt processing and propagate congestion upstream. Distinguish overflow losses from blocked flow according to component design. Expose bottlenecks and operating status to the player; enable routing, buffering and capacity upgrades. Exact simulation rates remain provisional.
+- These are design requirements, not implemented features. Introduce use-based gathering progression in the first playable increment; defer powered machinery and industrial backpressure until their supporting systems exist.

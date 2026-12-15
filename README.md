@@ -215,3 +215,6 @@ Roguelike-inspired starting loadouts include clothing, tools, equipment, food an
 
 ## 31. Death — The Two Legacies
 Death offers a choice: keep your upgraded gear and restart at level zero, or retain your leveling and awaken with a new randomized loadout. No compulsory corpse runs. Detailed persistence rules remain subject to design confirmation.
+
+## 32. New Game Plus and Mercenaries
+Evercraft will include New Game Plus and a Mercenaries-inspired challenge/replay mode, drawing inspiration from Resident Evil 4 and Mega Man. Exact carryover, unlocks and challenge rules will be developed through playtesting.

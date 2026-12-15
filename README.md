@@ -212,3 +212,6 @@ The player awakens without memory with a randomized starting outfit. Clothing pr
 
 ## 30. Randomized Beginnings and Nourishment
 Roguelike-inspired starting loadouts include clothing, tools, equipment, food and water. Food and water support health, stamina and mana recovery; better foods provide better results. Cooking and resource acquisition become meaningful progression. Death and reset rules remain open.
+
+## 31. Death — The Two Legacies
+Death offers a choice: keep your upgraded gear and restart at level zero, or retain your leveling and awaken with a new randomized loadout. No compulsory corpse runs. Detailed persistence rules remain subject to design confirmation.

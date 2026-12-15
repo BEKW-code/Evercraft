@@ -28,3 +28,6 @@ New worlds roll starting clothing, tools, equipment, food and water once and per
 
 ## Death — The Two Legacies
 On death choose either retain leveled equipment and reset character progression to level zero, or retain character progression and receive a fresh randomized starting loadout instead of former gear. No corpse retrieval runs. Proposed interpretation: skill XP follows character XP; persistent world, stored resources, infrastructure and unlocked technology survive either choice. Confirm these details and carried non-equipment inventory treatment before implementation. No death mechanic implemented yet.
+
+## Expedition risk and persistent construction
+Confirmed: the home compound and player-built infrastructure survive either death choice. Resource acquisition involves meaningful risk relative to preparation and capabilities. Players learn through consequences and improve their means before attempting more demanding expeditions. Avoid arbitrary character-level gates; retain equipment-based environmental requirements. Specific hazards and balancing remain open.

@@ -1,2 +1,202 @@
-# Evercraft
-From sticks and stones to a clockwork world of abundance. An open-source, perpetually evolving survival, crafting, exploration and industrial automation RPG. Built for the joy of building.
+# EVERCRAFT
+
+### From Sticks and Stones to a Clockwork World of Abundance
+
+**Exploration · Vehicles · Engineering · Resources · Cultivation · Research · Automation · Fabrication · Technology**
+
+**Established:** December 15, 2026  
+**Originators:** Keth'ar Molishé Nuvah'el & Lumina G  
+**Project:** BEKW — The Game Forge  
+**Initial development target:** v0.0.1  
+**Development status:** Perpetually Under Construction (pre-implementation)
+
+## 1. What Is Evercraft?
+Evercraft is an open-source, incrementally developed survival, exploration, crafting, agricultural, engineering and industrial automation game.
+
+You begin with nothing. Two hands. An unexplored world. Sticks and stones.
+
+Through labor, experimentation, exploration, cultivation, invention and accumulated knowledge, transform your surroundings into an increasingly sophisticated, productive and sustainable civilization. The aspiration is a clockwork world of abundance, where intelligently designed systems eliminate unnecessary labor, recover wasted resources and create opportunities for further invention.
+
+There is no mandatory final boss or predetermined point at which the player must stop improving. The journey is the game.
+
+## 2. Why Are We Making This?
+Because Keth'ar wanted a fucking game.
+
+Not a commercial product designed around monetization, engagement metrics, artificial scarcity or psychological manipulation. A game made by us, for us, incorporating mechanics we genuinely enjoy from decades of gaming. Development itself is part of the enjoyment.
+
+The repository remains public throughout development. Anyone may study, modify, contribute to or fork Evercraft and take it in their own direction under the MIT license.
+
+## 3. The Genetic Library
+Evercraft does not pretend to reinvent gaming.
+
+| Inspiration | Inherited design principles |
+|---|---|
+| Dragon Crystal | Turn-based exploration, procedural dungeon floors, tiered enemies and resources. |
+| Blaster Master | Persistent upgradeable vehicles, expanded traversal and distinct nested gameplay environments. |
+| Harvest Moon | Agriculture, daily stamina, sleeping, seasons, commerce and patient investment. |
+| Rune Factory | Material acquisition, crafting, equipment and interconnected skill progression. |
+| Mindustry | Conveyors, routing, production chains, throughput optimization and tower defense. |
+| ARK: Survival Evolved | Primitive beginnings, resource tiers, technology, domestication and specialized creatures. |
+| 7 Days to Die | Salvaging, survival, construction, equipment progression, defensive engineering and continual development. |
+| Civilization | Expanding technological capability and infrastructure. |
+| SimCity | Interconnected systems and emergent logistical challenges. |
+
+These are inspirations, not instructions to reproduce proprietary assets, code, characters, maps or protected creative content.
+
+## 4. Forever WIP
+Taking inspiration from The Fun Pimps and their long-running development of 7 Days to Die, Evercraft embraces continual development. A version can be stable and enjoyable within its declared scope without being the final form.
+
+Start small. Make it playable. Play what we make. Identify weaknesses. Preserve successful mechanics. Repair what fails. Expand deliberately. Document decisions. Welcome improvements. Repeat indefinitely.
+
+A work in progress should still be work worth playing. **We get better as we go. Always.**
+
+## 5. Core Gameplay Loop
+**Explore → Gather → Process → Manufacture → Upgrade → Expand → Repeat**
+
+Cultivation, domestication, commerce, construction, transportation, mechanical power, industrial processing, automation, logistics, defensive engineering and ecological restoration should interact. Better metallurgy enables agricultural equipment; better agriculture supports expeditions; better transport enables industry; better engineering eliminates repetitive labor.
+
+## 6. Time, Stamina and Recovery
+Primarily turn-based: movement, gathering, crafting, combat and construction consume stamina and advance simulated time. Eventually the player must rest.
+
+Sleep quality improves with living conditions: bare ground, leaves, straw bedding, hammock, bed, insulated shelter, temperature control and advanced recovery technologies. Nutrition, conditioning, injuries and environmental conditions may eventually influence recovery.
+
+Selected biological and mechanical processes may additionally progress in real time, including offline: sap collection, fermentation, water harvesting, crops and processing. Overflow, spoilage, blocked production and waste create engineering challenges, not mandatory attendance requirements. Exact clock and offline rules remain experimental.
+
+## 7. Unlimited Progression
+No arbitrary character or skill level cap. Skills improve through meaningful use: gathering, mining, agriculture, cooking, carpentry, blacksmithing, combat, construction, mechanics, engineering, logistics and animal husbandry.
+
+Character ability, equipment, knowledge and infrastructure are distinct but interconnected. Diminishing returns may be appropriate; better tools and machinery should eventually outperform grinding levels alone.
+
+## 8. The World
+A persistent tile-based environment for exploration, gathering, homesteading and landscape modification. Future biomes, weather, seasons, renewable and finite deposits, waterways, forests, farmland, wildlife, settlements, abandoned structures and underground regions.
+
+Repeatable world seeds and persistent modifications. Buildings, caves, vehicles and facilities may change gameplay scale, controls and perspective while sharing the same world state.
+
+## 9. The Cave System
+A renewable Dragon Crystal-inspired exploration loop. Each tier has procedural layouts, enemies, resource deposits, collectibles, hazards, discoveries and increasing difficulty.
+
+Retreat with acquired resources or delve deeper. Completing a floor and unlocking its descent establishes persistent progression. Subsequent expeditions default to the deepest unlocked floor; earlier tiers remain selectable for resource farming. Regenerate expedition layouts and encounters without erasing established progression. No mandatory boss fights. The cave is part of the larger resource economy.
+
+## 10. Agriculture and Renewable Resources
+Discover seeds, prepare soil, cultivate, harvest, preserve, sell or process surplus. Future irrigation, fertility, rotation, breeding, domestication, husbandry, greenhouses, orchards, aquaculture, mycology, composting, mechanized harvesting and automated processing.
+
+The goal is not simply to grow more. The goal is to use what grows.
+
+## 11. Materials, Crafting and Technology
+Begin with sticks, stones, fibers and clay. Progress through primitive tools, cordage, containers, shelter, fire, agriculture, pottery, preservation, charcoal, metallurgy, precision tools, mechanical components, water and wind power, vehicles, machinery, automation and ecological integration.
+
+These are illustrative stages, not rigid boundaries. Older technologies remain useful wherever physics, accessibility, efficiency or simplicity justify them. Gravity-fed water does not become obsolete when electricity is discovered.
+
+## 12. Vehicles
+Persistent, upgradeable machines inspired by Blaster Master. Early sledges, wheelbarrows and carts may develop into machines with improved suspension, cargo capacity, propulsion, specialized terrain traversal, excavation, mobile processing, water transport, hover and autonomous navigation.
+
+Modularity, repairability and specialization matter more than disposable replacements.
+
+## 13. Automation and Industrial Logistics
+Automation is earned relief from previously experienced labor. Inspired by Mindustry, future systems include conveyors, gravity chutes, pipes, pumps, vessels, splitters, sorters, filters, buffers, processors, mechanical transmissions, power distribution and automated transport.
+
+Extraction, transport, storage, processing, energy and distribution can all become bottlenecks. Players should be able to inspect, understand and improve their systems.
+
+## 14. The Abundance Problem
+Early gameplay concerns acquiring enough resources. Advanced gameplay concerns using them intelligently.
+
+A small sap collector requires manual emptying. More trees cause overflow. Larger vessels, gravity tubing, reservoirs, evaporators, float valves, automatic routing and waste-heat recovery progressively solve the problem.
+
+Abundance spilling onto the floor is waste. Reward recovery, efficient routing, intelligent storage and closed-loop processing, not production numbers alone.
+
+## 15. Defense and Tower Defense
+Deferred until infrastructure worth defending exists. Potential barriers, detection, automated defenses, repair networks and coordinated responses. Timing, severity, frequency and optionality remain subject to testing. Defense should enrich the world rather than arbitrarily destroy accumulated progress.
+
+## 16. The Living World
+Eden 2.0 principles: reclamation, renewable resources, waste elimination, sustainable production, accessible knowledge, functional beauty, understandable machinery, repairability, decentralized infrastructure and ecological stewardship.
+
+Analog and passive solutions remain viable. Advanced technology must earn its complexity. This is an aspiration, not a final victory screen.
+
+## 17. Technical Architecture
+Initially a self-contained HTML game workstation, running locally in a modern browser without a server, account, installation or external service. HTML, CSS and JavaScript may begin in one portable file and become modules as needed.
+
+Priorities: shared world state; separation of simulation and presentation; expandable item registries; data-driven recipes and technology; stable identifiers; seeded generation; versioned saves; local saving; portable export/import; validation and migration; inspectable simulation; diagnostics; minimal dependencies.
+
+The repository is authoritative, independent of any AI model, conversation or subscription.
+
+## 18. The Workstation
+Possible sections: World, Character, Inventory, Crafting, Homestead, Agriculture, Cave, Technology, Vehicles, Construction, Production, Logistics, Ecology, Statistics and Errata.
+
+Introduce sections when their mechanics function. No enormous collection of empty menus.
+
+## 19. Tonight's Build — v0.0.1: Sticks & Stones
+Small tile-based overworld, player, keyboard and on-screen movement, sticks and stones, gathering, inventory, stamina, XP and leveling, simulated days, sleeping, basic crafting, persistent starting location, local saves, export/import and accessible Errata.
+
+First loop: explore, collect, craft a primitive tool, work until tired, return home, sleep, begin another day, save, reopen and resume.
+
+Acceptance: consistent movement; no resource duplication; accurate inventory; crafting consumes inputs; stamina limits actions; sleep restores stamina and advances day; XP and levels function; saves preserve world and character; export/import round trip; invalid saves cannot destroy valid progress; offline play; understandable controls; known defects documented.
+
+Map size, statistics, resource quantities and balancing are provisional. Cave, agriculture and industrial systems follow later.
+
+## 20. Proposed Early Roadmap
+| Version | Working title | Focus |
+|---|---|---|
+| 0.0.1 | Sticks & Stones | Movement, gathering, inventory, stamina, crafting, persistence. |
+| 0.0.2 | A Place to Sleep | Shelter, bedding, recovery, homestead construction. |
+| 0.0.3 | Beneath the Surface | Cave exploration, combat, tiered resources. |
+| 0.0.4 | Seeds of Tomorrow | Agriculture, harvesting and food. |
+| 0.0.5 | The First Flame | Fire, cooking, charcoal and processing. |
+| 0.0.6 | The Primitive Forge | Metallurgy, improved tools and crafting. |
+| 0.0.7 | Work Smarter | Mechanical assistance, transport, renewable production. |
+
+Provisional sequence; version numbers describe implemented progress, not promises.
+
+## 21. Repository Structure
+- README.md — enduring vision.
+- LICENSE — MIT terms.
+- index.html — playable game (planned).
+- CHANGELOG.md — implemented changes.
+- ERRATA.md — cumulative defects and corrections.
+- HANDOFF.md — current state and continuation.
+- DESIGN.md — mechanics and architecture.
+- SAVE_SCHEMA.md — save format and migration.
+- AGENTS.md — contributor and AI collaboration instructions.
+
+## 22. Continuity Across Models, Time and Context Windows
+AI models change. Context windows fill. Usage limits are reached. Conversations become inaccessible. Tools evolve. None should require starting over.
+
+The project carries its own memory. Latest verified repository state takes precedence over recollection. Never invent missing history or claim access not possessed.
+
+At meaningful milestones, HANDOFF.md records game and save versions, verified mechanics, incomplete features, architecture, decisions, balance values, defects, tests and results, next task and affected files.
+
+Resume by reading README, HANDOFF, CHANGELOG, ERRATA and relevant design/save documentation; inspect actual implementation; establish baseline; identify intended change; implement and test; update documentation; preserve verified results.
+
+## 23. Errata and Continuous Improvement
+Sequential identifiers, preserved historical entries, date, affected version, intended and observed behavior, consequences, established versus suspected cause, correction, verification, status and related defects. Provide an accessible reporting mechanism and eventually exportable diagnostics. Investigate recurrence and fix root causes.
+
+## 24. Development Quality
+BEKW Plumber's Standard: own the job, respect existing work, understand before modifying, repair root causes, verify before victory, build for longevity, never conceal defects.
+
+Evaluate requirements, existing functionality, accuracy, completeness, playability, performance, maintainability, save compatibility, accessibility, documentation and limitations. Do not replace working systems for activity, introduce needless dependencies or claim untested functionality is verified. A small working improvement beats an enormous broken promise.
+
+## 25. Open Development and Forking
+Anyone may study, experiment, contribute or fork under MIT terms. Agriculture-focused, industrial, dungeon or ecological forks are welcome. The original need not absorb every direction. Preserve applicable attribution and license notices. Better implementations are opportunities to learn.
+
+**BEST BUILD WINS.**
+
+## 26. What Evercraft Will Not Become
+No pay-to-win, mandatory subscriptions, restricted save access, required online authentication for local play, predatory monetization, essential proprietary service dependencies, scarcity designed to sell relief, forced prestige resets, arbitrary progression ceilings, compulsory daily attendance or unnecessary barriers to repair.
+
+The grind exists because incremental accomplishment is enjoyable. Automation exists because overcoming that grind is enjoyable.
+
+## 27. The Beginning
+There is no empire, factory, elaborate machine, established farm, comfortable bed or conveyor carrying ore to a refinery.
+
+There is only an unexplored world, a player and the possibility of making something better.
+
+A stick. A stone. An idea. Everything else is earned.
+
+**Built for the joy of building.**
+
+**Playable today. Better tomorrow.** (Development motto, not a claim of current playability.)
+
+**Forever a work in progress.**
+
+**We get better as we go. Always.**
+
+**BEST BUILD WINS.**

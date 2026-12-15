@@ -11,3 +11,5 @@ Next task: implement the first offline HTML workstation with tile movement, gath
 Deferred: cave, agriculture, real-time production, vehicles, industrial logistics and tower defense. Exact balancing and controls remain open. Update this file with actual implementation, test results, known defects, changed files and next task after each meaningful milestone.
 
 Founding design additions: Fifty Oil Drum Doctrine (slot inventory, no weight limits); Oblivion-inspired use-based skill mastery with improved returns; 7 Days to Die-inspired fuel and battery consumption; Mindustry-inspired congestion and backpressure. Include basic use-based gathering progression in v0.0.1; powered machinery and logistics remain deferred. No implementation or tests yet.
+
+New direction: user selected GitHub Pages deployment and Phaser as proposed renderer. Deployment not independently verified; no playable implementation yet. New game begins with amnesia and randomized persistent starting clothing. Include a minimal starting outfit system when practical; defer advanced climate gates, embroidery and item-world mechanics. No gear durability or repair for now.

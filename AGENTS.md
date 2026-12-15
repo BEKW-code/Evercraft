@@ -7,3 +7,6 @@ Keep each increment playable within its declared scope. Preserve working mechani
 Before declaring completion, verify requirements, regressions, gameplay, persistence, accessibility and documentation. Record actual tests and limitations. Update HANDOFF.md and CHANGELOG.md; append numbered ERRATA entries for discovered failures and preserve resolved history. Update DESIGN.md and SAVE_SCHEMA.md when decisions change. Respect MIT licensing and avoid proprietary assets.
 
 Best Build Wins. We get better as we go. Always.
+
+## Gameplay ground rule
+The Fifty Oil Drum Doctrine: fun outranks realism. Preserve slot-based, stackable inventory without weight limits, encumbrance or weight-based movement penalties. See DESIGN.md.

@@ -19,3 +19,5 @@ First build should include randomized persistent starting tools, clothing, food 
 Death design: Two Legacies choice (gear versus leveling); no corpse runs. Skill XP, world persistence and non-equipment inventory handling require confirmation before implementation.
 
 Confirmed home compound and player-built infrastructure persist through either death choice. Expedition risk should reward preparation and capability; learning through consequences is intended.
+
+Confirmed future features: New Game Plus and Mercenaries-inspired challenge mode. Keep separate from Two Legacies death choices. Unlocks, carryover and challenge rules remain open; prioritize core playable build first.

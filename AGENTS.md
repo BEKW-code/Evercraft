@@ -1,0 +1,9 @@
+# Evercraft contributor instructions
+
+Read README.md and HANDOFF.md first, then CHANGELOG.md, ERRATA.md, DESIGN.md, SAVE_SCHEMA.md and relevant source. Repository evidence outranks conversation memory. Do not invent history or claim tests not performed.
+
+Keep each increment playable within its declared scope. Preserve working mechanics and save compatibility; use explicit schema versions and validated migrations. Prefer offline operation, understandable code, stable IDs and minimal dependencies. Never silently overwrite valid saves on import failure. Keep proposed features distinct from implemented features.
+
+Before declaring completion, verify requirements, regressions, gameplay, persistence, accessibility and documentation. Record actual tests and limitations. Update HANDOFF.md and CHANGELOG.md; append numbered ERRATA entries for discovered failures and preserve resolved history. Update DESIGN.md and SAVE_SCHEMA.md when decisions change. Respect MIT licensing and avoid proprietary assets.
+
+Best Build Wins. We get better as we go. Always.

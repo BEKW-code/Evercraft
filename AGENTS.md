@@ -10,3 +10,6 @@ Best Build Wins. We get better as we go. Always.
 
 ## Gameplay ground rule
 The Fifty Oil Drum Doctrine: fun outranks realism. Preserve slot-based, stackable inventory without weight limits, encumbrance or weight-based movement penalties. See DESIGN.md.
+
+## Practice, power and production
+Preserve Oblivion-inspired use-based uncapped skill progression with meaningful improvements in returns. Powered tools and vehicles require appropriate energy or fuel. Industrial systems must support meaningful downstream congestion and upstream backpressure when implemented. Do not confuse these constraints with prohibited inventory encumbrance. See DESIGN.md.

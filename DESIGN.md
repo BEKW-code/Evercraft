@@ -25,3 +25,6 @@ New characters awaken without memory. Randomized starting clothing/loadout is ge
 
 ## Randomized awakening and consumables
 New worlds roll starting clothing, tools, equipment, food and water once and persist the results. Ensure viable starting kits. Roguelike-inspired randomness and turn-based exploration; death/reset rules remain undecided. Food and water are core gameplay resources supporting health, stamina and mana recovery. Better foods and preparation provide better results; cooking skill and ingredient quality may improve returns. Exact hunger/thirst mechanics, recovery rates and mana uses remain open. No weight limits.
+
+## Death — The Two Legacies
+On death choose either retain leveled equipment and reset character progression to level zero, or retain character progression and receive a fresh randomized starting loadout instead of former gear. No corpse retrieval runs. Proposed interpretation: skill XP follows character XP; persistent world, stored resources, infrastructure and unlocked technology survive either choice. Confirm these details and carried non-equipment inventory treatment before implementation. No death mechanic implemented yet.

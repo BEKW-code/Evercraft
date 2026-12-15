@@ -14,3 +14,5 @@ Target first release: v0.0.1 — Sticks & Stones.
 
 - Documented amnesia opening, randomized equipment, environmental gear gates, deep item upgrades and deferred Item World inspiration.
 - Recorded Phaser direction and user-selected GitHub Pages workflow; no implementation yet.
+
+- Expanded randomized starting loadouts and established food/water, health, stamina and mana recovery requirements. Design only.

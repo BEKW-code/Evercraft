@@ -17,3 +17,5 @@ New direction: user selected GitHub Pages deployment and Phaser as proposed rend
 First build should include randomized persistent starting tools, clothing, food and water, and health/stamina/mana state with basic consumable recovery. Advanced cooking and magic follow later; death rules remain undecided.
 
 Death design: Two Legacies choice (gear versus leveling); no corpse runs. Skill XP, world persistence and non-equipment inventory handling require confirmation before implementation.
+
+Confirmed home compound and player-built infrastructure persist through either death choice. Expedition risk should reward preparation and capability; learning through consequences is intended.

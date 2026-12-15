@@ -16,3 +16,5 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Recorded Phaser direction and user-selected GitHub Pages workflow; no implementation yet.
 
 - Expanded randomized starting loadouts and established food/water, health, stamina and mana recovery requirements. Design only.
+
+- Recorded Two Legacies death-choice design; no implementation yet.

@@ -11,3 +11,6 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Added Oblivion to the genetic library; established use-based uncapped skill mastery and improved returns.
 - Established fuel/battery operating costs and industrial backpressure requirements for future systems.
 - Documentation only; no gameplay implementation.
+
+- Documented amnesia opening, randomized equipment, environmental gear gates, deep item upgrades and deferred Item World inspiration.
+- Recorded Phaser direction and user-selected GitHub Pages workflow; no implementation yet.

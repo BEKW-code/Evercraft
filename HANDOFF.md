@@ -15,3 +15,5 @@ Founding design additions: Fifty Oil Drum Doctrine (slot inventory, no weight li
 New direction: user selected GitHub Pages deployment and Phaser as proposed renderer. Deployment not independently verified; no playable implementation yet. New game begins with amnesia and randomized persistent starting clothing. Include a minimal starting outfit system when practical; defer advanced climate gates, embroidery and item-world mechanics. No gear durability or repair for now.
 
 First build should include randomized persistent starting tools, clothing, food and water, and health/stamina/mana state with basic consumable recovery. Advanced cooking and magic follow later; death rules remain undecided.
+
+Death design: Two Legacies choice (gear versus leveling); no corpse runs. Skill XP, world persistence and non-equipment inventory handling require confirmation before implementation.

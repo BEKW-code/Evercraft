@@ -31,3 +31,6 @@ On death choose either retain leveled equipment and reset character progression 
 
 ## Expedition risk and persistent construction
 Confirmed: the home compound and player-built infrastructure survive either death choice. Resource acquisition involves meaningful risk relative to preparation and capabilities. Players learn through consequences and improve their means before attempting more demanding expeditions. Avoid arbitrary character-level gates; retain equipment-based environmental requirements. Specific hazards and balancing remain open.
+
+## New Game Plus and Mercenaries-inspired replay
+Confirmed feature direction: New Game Plus, inspired by Resident Evil (especially 4) and Mega Man, and a Mercenaries-inspired replay/challenge mode. New Game Plus allows a fresh playthrough with meaningful carryover from prior progression. Exact unlock conditions, carryover selection, world reset rules, difficulty scaling, challenge scoring and rewards remain undecided. These are distinct from ordinary death and the Two Legacies mechanic. Do not assume a mandatory campaign ending or finite progression cap. Deferred until core gameplay exists.

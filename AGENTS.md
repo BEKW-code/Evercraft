@@ -13,3 +13,5 @@ The Fifty Oil Drum Doctrine: fun outranks realism. Preserve slot-based, stackabl
 
 ## Practice, power and production
 Preserve Oblivion-inspired use-based uncapped skill progression with meaningful improvements in returns. Powered tools and vehicles require appropriate energy or fuel. Industrial systems must support meaningful downstream congestion and upstream backpressure when implemented. Do not confuse these constraints with prohibited inventory encumbrance. See DESIGN.md.
+
+Preserve randomized starting loadout, equipment stat/slot modifiers, upgradeable individual gear and gear-based environmental access. Do not introduce durability or repair chores at this stage. Phaser is the proposed renderer; keep simulation independent and offline-capable. GitHub Pages is the selected public testing workflow.

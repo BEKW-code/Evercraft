@@ -206,3 +206,6 @@ A stick. A stone. An idea. Everything else is earned.
 **The Elder Scrolls IV: Oblivion** joins the genetic library as Keth'ar's all-time favorite game. Skills improve through their actual use. Repeated meaningful work improves relevant proficiency, yields, quality, efficiency and returns without arbitrary level caps. General experience does not replace discipline-specific practice.
 
 Inspired by 7 Days to Die, powered tools (including augers), vehicles and machinery require appropriate fuel, battery charge or other energy inputs. Inspired by Mindustry, downstream congestion can propagate upstream: full buffers, blocked belts and inadequate processing capacity create meaningful logistical problems. These operating constraints coexist with the Fifty Oil Drum Doctrine: no inventory weight limits or encumbrance.
+
+## 29. Awakening and Equipment
+The player awakens without memory with a randomized starting outfit. Clothing provides meaningful stats, inventory slots and environmental protection. Appropriate equipment unlocks otherwise inaccessible climates. Parasite Eve inspires deep upgrades to individual items; Disgaea inspires a possible future item-exploration system. Gear durability and repair are deferred. Equipment may be replaced or continually improved through materials and modifications.

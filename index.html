@@ -5,7 +5,7 @@ function tile(x,y){let d=Math.max(Math.abs(x),Math.abs(y)),b=d<12?'Meadow':d<24?
 function msg(t){document.getElementById('log').textContent=t;draw()}
 function act(dx,dy){if(s.st<1)return msg('Exhausted. Eat or drink.');let t=tile(s.x+dx,s.y+dy);if(t.b==='Tundra')return msg('Too cold. Insulated gear required.');if(t.k==='water')return msg('Water blocks movement. Drink from the shore.');s.x+=dx;s.y+=dy;s.st--;s.turn++;draw()}
 function gather(){let t=tile(s.x,s.y),k=s.x+','+s.y;if(s.st<2)return msg('Too tired.');if(s.used[k]||!['food','stick','stone'].includes(t.k))return msg('Nothing to gather here.');s.used[k]=true;s.st-=2;s.xp++;s.turn++;s[{food:'food',stick:'sticks',stone:'stones'}[t.k]]++;msg('Gathered '+(t.k==='food'?t.food:t.k)+'.')}
-function eat(){if(!s.food)return msg('No food.');s.food--;s.st=Math.min(100,s.st+25);s.hp=Math.min(100,s.hp+10);s.mp=Math.min(100,s.mp+8);msg('You eat and recover.')}
+function eat(){if(s.hp>=100&&s.st>=100&&s.mp>=100)return msg('You are fully recovered. Save your food.');if((s.fullUntil||0)>s.turn)return msg('You are full. Give your meal time to digest.');if(!s.food)return msg('No food.');s.food--;s.fullUntil=s.turn+12;s.st=Math.min(100,s.st+25);s.hp=Math.min(100,s.hp+10);s.mp=Math.min(100,s.mp+8);msg('You eat and recover.')}
 function drink(){if([[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>tile(s.x+x,s.y+y).k==='water')){s.st=Math.min(100,s.st+20);msg('Fresh water.');return}if(!s.water)return msg('No carried water. Find a pond.');s.water--;s.st=Math.min(100,s.st+20);msg('You drink.')}
 function rest(){if(s.x||s.y)return msg('Return to (0,0) to rest.');s.st=100;s.turn+=20;msg('You rest at your awakening site.')}
 function save(){localStorage.setItem('evercraft-prototype',JSON.stringify(s));msg('Saved.')}

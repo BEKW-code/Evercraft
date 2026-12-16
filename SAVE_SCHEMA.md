@@ -20,3 +20,12 @@ Autosave under evercraft-v2. If absent, read evercraft-v1 then evercraft-prototy
 - chests is an array of objects with the six nonnegative stack counts. At most three positive stacks per chest.
 - seen maps revealed coordinate pairs to true. nextMeal is a nonnegative Unix millisecond deadline.
 - Migration equips the previous outfit and lining, then the first owned axe, pick or knife, falling back to the starter. New buildings and chests start empty. Digestion resets. Coordinates and terrain hash persist, biome thresholds change. Discovery starts around home and the current position because older saves had no route history.
+
+## Active schema 3 • 2026-12-16
+
+Read evercraft-v3, then evercraft-v2, evercraft-v1 and evercraft-prototype in priority order. Older keys remain intact. Convert schema 2 lifetime XP into the equivalent level and fractional progress on the new curve, rounding down to whole XP. Unspent points derive from level minus allocations. The automatic 2 stamina per level is retired and current stamina is clamped to its recalculated cap. Existing workshops receive movable stations.
+
+- stats holds hp, st and mp allocations. perks holds focus, thrift and harvest. Each is a nonnegative safe integer. Allocations cannot exceed earned points.
+- survey counts 0–24 newly discovered cells towards the next XP. rested holds the last sleep bonus, bounded by bed tier.
+- cottage is boolean. rooms.shack contains six or nine item IDs and rooms.workshop contains six. Empty spaces use empty strings. At most one bed is allowed. Finished workshops have exactly one bench, loom and anvil. stored counts flowers, rug, lamp and books.
+- Layouts, purchases and storage persist. Resume opens the field at the saved coordinates.

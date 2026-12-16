@@ -34,3 +34,15 @@ The walker covered resources on the center line and browser fonts rendered some 
 ## EC-0004 • 2026-12-16 • Resolved during v0.0.3 testing
 
 Four ingredients squeezed into one line of text made recipe costs hard to read on the smallest screen. Each material now has an icon and color-coded owned/required counts. Rechecked the Build page at 270 × 540 and 480 × 215 in Chromium touch emulation. Related to EC-0001.
+
+## EC-0005 • 2026-12-16 • Resolved in v0.0.4
+
+Playtest of v0.0.3 found buildings were decoration only on the field. They lacked interactive targets and interior scenes. Added tap targets and persistent furnishing layouts. Verified entry, upgrades, furniture moves, loom interaction and save reload in Chromium.
+
+## EC-0006 • 2026-12-16 • Resolved in v0.0.4
+
+Every ten harvests granted an automatic stamina level, making early progression too fast and removing player choice. Replaced direct harvest XP with exploration and crafting XP plus attribute and perk spending. Tested 20 harvests in place and migrated an existing level.
+
+## EC-0007 • 2026-12-16 • Resolved during testing
+
+At 480 × 215 the status strip obscured building labels. Moved the strip below the character on short home views and rechecked the capture. Related to EC-0001 and EC-0004.

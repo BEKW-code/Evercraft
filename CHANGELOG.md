@@ -34,3 +34,9 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Expanded biome distances fourfold. Added fog of war, a pannable map and Recall.
 - Added home construction, multiple storage chests, station recipes, active equipment and original building and gear art.
 - Replaced turn-based fullness with a stamina gate and four-second cooldown. Added schema 2 migration and offline cache upgrade.
+
+## v0.0.4 • 2026-12-16 • Room to Grow
+
+- Added enterable homes and workshops, movable stations, four decorations, three bed tiers and a cottage expansion.
+- Separated gathering skills from character advancement. Added stat choices, ranked perks and schema 3 migration.
+- Added room and furniture art, browser screenshots and regression tests.

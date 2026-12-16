@@ -2,7 +2,21 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
-**v0.0.3 • Hearth & Horizon**
+**v0.0.4 • Room to Grow**
+
+At home (0, 0), tap the shack or workshop. Inside, **Arrange** lets you pick an item and then a destination. Occupied spots swap. Select a decoration to store it and use **Decor** to place it again. **Beds** includes the cottage expansion. Sleep after each upgrade for a bigger stamina reserve.
+
+Tap your level or health bars to spend three points per level. Each point buys 5 HP, stamina or mana. Every fifth level unlocks a perk point. Gathering trains skills. Explore new ground and craft to level up.
+
+Keyboard shortcuts include H for the shack, J for the workshop, L for leveling, A for Arrange and X to exit. In a room, use 1–9 for spaces in reading order. Use B for Beds or Build, D for Decor and S for Sleep or Storage. In the level screen A and P select tabs and 1–3 assign points.
+
+| Cottage | Workshop | Character |
+|---|---|---|
+| ![Furnished cottage](docs/screens/house.png) | ![Workshop](docs/screens/work.png) | ![Advancement](docs/screens/stats.png) |
+
+Captured in Chromium at 270 × 540 with a test save.
+
+**Field guide**
 
 - At (0, 0), open **Craft → Build**. A shack needs 6 sticks, 4 stones and 4 fiber. Equip an axe to gather wood. A workbench unlocks outfits. Add a workshop for fine tools.
 - Open **Bag → Gear** to toggle an outfit, tool or lining. **Bag → Chest** switches between storage and withdrawal at home. Tap the chest number to cycle chests. Home recipes use carried materials first, then storage.
@@ -24,7 +38,7 @@ The sections below include the long-term vision. [HANDOFF.md](HANDOFF.md) tracks
 **Originators:** Keth'ar Molishé Nuvah'el & Lumina G  
 **Project:** BEKW — The Game Forge  
 **Initial development target:** v0.0.1  
-**Development status:** Perpetually Under Construction • v0.0.3
+**Development status:** Perpetually Under Construction • v0.0.4
 
 ## 1. What Is Evercraft?
 Evercraft is an open-source, incrementally developed survival, exploration, crafting, agricultural, engineering and industrial automation game.

@@ -1,9 +1,9 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v2'
+const key='evercraft-v3'
 let state, warning='', blocked=false
 try {
-  const data=localStorage.getItem(key)??localStorage.getItem('evercraft-v1')??localStorage.getItem('evercraft-prototype')
+  const data=localStorage.getItem(key)??localStorage.getItem('evercraft-v2')??localStorage.getItem('evercraft-v1')??localStorage.getItem('evercraft-prototype')
   if(data) state=World.parse(data)
 } catch {
   blocked=true
@@ -85,15 +85,19 @@ class Title extends View {
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
-    for(const id of ['atlas','meadow','lands','build','gear']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms']) this.load.image(id,'assets/'+id+'.webp')
   }
   create(){
     const atlas=this.textures.get('atlas')
     if(atlas.has('0')) return this.redraw()
-    for(const [id,n] of [['build',2],['gear',3]]){
+    for(const [id,n] of [['build',2],['gear',3],['furniture',3]]){
       const sheet=this.textures.get(id),img=sheet.getSourceImage(),size=Math.floor(img.width/n)
       for(let i=0;i<n*n;i++) sheet.add(String(i),0,(i%n)*size,Math.floor(i/n)*size,size,size)
     }
+    const rooms=this.textures.get('rooms'),image=rooms.getSourceImage()
+    const half=Math.floor(image.height/2)
+    rooms.add('house',0,0,0,image.width,half)
+    rooms.add('shop',0,0,half,image.width,half)
     const cuts=[0,316,621,929,1254]
     for(let i=0;i<16;i++){
       const row=i>>2
@@ -120,7 +124,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.3   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.4   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -138,7 +142,10 @@ class Field extends View {
     this.redraw()
   }
   keypress(k){
-    if(k==='m') this.scene.start('Chart')
+    if(k==='l') this.scene.start('Growth')
+    else if(k==='h'&&state.shack&&World.home(state)) this.scene.start('Interior',{room:'shack'})
+    else if(k==='j'&&state.workshop&&World.home(state)) this.scene.start('Interior',{room:'workshop'})
+    else if(k==='m') this.scene.start('Chart')
     else if(arrows[k]) this.walk(arrows[k])
     else if(k==='i'||k==='c'||k==='Escape') this.scene.start(({i:'Bag',c:'Craft',Escape:'Menu'})[k])
     else if(['e','f','r',' '].includes(k)) this.action(({e:this.context,f:'eat',r:'drink',' ':'rest'})[k])
@@ -252,30 +259,44 @@ class Field extends View {
     }
     this.add.zone(cx,cy-depth*.18,w,depth*3.4).setInteractive().on('pointerdown',ptr=>
       this.target(Math.round((ptr.x-cx)/stride),Phaser.Math.Clamp(Math.round((ptr.y-cy+depth*.18)/depth),-1,1)))
+    if(World.home(s)){
+      const unit=Math.min(w*.35,field*.32)
+      for(const [room,side,title] of [['shack',-1,s.cottage?'Cottage':'Shack'],['workshop',1,'Workshop']]){
+        if(!s[room]) continue
+        const x=cx+side*unit*.82,y=field*.41
+        this.label(x,Math.max(61,y-unit*.32),'▸ '+title,14,gold,unit+12)
+        this.add.zone(x,y,unit*1.12,unit).setInteractive({useHandCursor:true})
+          .on('pointerdown',()=>this.scene.start('Interior',{room}))
+      }
+    }
     this.context=!s.x&&!s.y?'rest':s.st<2?'rest':t.k==='ground'&&World.near(s)?'drink':'gather'
     const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='drink'?'Drink':t.wait?'Grows '+t.wait:t.k==='ground'?'Gather':t.k==='tree'?'Chop':'Gather'
-    const hint=t.wait?'Regrowth • '+t.wait:t.k==='ground'?'Tap a resource to walk':t.k==='home'?'Home • Tap to sleep':t.name+' • '+verb
-    const status=warning||this.message||hint
+    const hint=t.wait?'Regrowth • '+t.wait:t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. '+status
     const hud=Math.min(154,w*.48)
     this.panel(hud/2+5,26,hud,43)
-    ;[['HP',s.hp,100,0xff6d63],['ST',s.st,World.cap(s),0xa5e565],['MP',s.mp,World.mana(s),0x5cc8ff]].forEach(([name,v,max,col],i)=>{
+    ;[['HP',s.hp,World.health(s),0xff6d63],['ST',s.st,World.cap(s),0xa5e565],['MP',s.mp,World.mana(s),0x5cc8ff]].forEach(([name,v,max,col],i)=>{
       const y=13+i*13
       this.add.rectangle(31,y,hud-60,7,0x060f20).setOrigin(0,.5)
       this.add.rectangle(31,y,(hud-60)*v/max,7,col).setOrigin(0,.5)
       this.label(18,y,name,11)
       this.label(hud-13,y,v,11)
     })
+    this.add.zone(hud/2+5,26,hud,44).setInteractive().on('pointerdown',()=>this.scene.start('Growth'))
     const info=Math.min(w-hud-59,184)
     this.panel(w-49-info/2,26,info,43)
     this.label(w-49-info/2,18,t.biome+'  '+s.x+', '+s.y,14,gold,info-5)
-    this.label(w-49-info/2,35,'Day '+s.day+'   Lv '+World.level(s),13,white,info-5)
-    this.add.zone(w-49-info/2,26,info,43).setInteractive().on('pointerdown',()=>this.scene.start('Chart'))
+    const free=World.points(s)+World.perks(s)
+    this.label(w-49-info/2,35,free?'Lv '+World.level(s)+'  +'+free+' pts':'Day '+s.day+'  Lv '+World.level(s),13,free?gold:white,info-5)
+    this.add.zone(w-49-info/2,26,info,43).setInteractive().on('pointerdown',()=>this.scene.start('Growth'))
     this.button(w-24,26,44,46,'☰',()=>this.scene.start('Menu'),false,22)
+
     const box=Math.min(p?w-14:w-hud-info-70,304)
     const top=box>=180&&!p
-    const bw=top?box:Math.min(282,w-12)
-    const x=top?(hud+w-info-44)/2:cx,y=top?25:67
+    const compact=!top&&World.home(s)&&s.shack&&field<300
+    const bw=top?box:compact?Math.min(245,w-pad*6-20):Math.min(282,w-12)
+    const x=top?(hud+w-info-44)/2:cx,y=top?25:compact?field-17:67
     this.panel(x,y,bw,25,0x162530,0xb98944,.84)
     this.label(x,y,status,14,gold,bw-7)
     if(p&&field>=350){
@@ -320,6 +341,9 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  const furniture=[...World.beds,...World.decor,'anvil','loom'].indexOf(id)
+  if(furniture>=0) return scene.add.image(x,y,'furniture',String(furniture)).setDisplaySize(size,size)
+  if(id==='cottage') id='shack'
   const build=['shack','workshop','chest','bench'].indexOf(id)
   let icon=iconIds.indexOf(id)
   if(['Wizard robe','BDUs','Overalls'].includes(id)) icon=['Wizard robe','BDUs','Overalls'].indexOf(id)
@@ -328,12 +352,17 @@ const gearImage=(scene,id,x,y,size)=>{
   return scene.add.image(x,y,build<0?'gear':'build',String(build<0?icon:build)).setDisplaySize(size,size)
 }
 class Book extends Sheet {
-  create(){
-    this.page=0
+  create(data={}){
+    this.room=data.room
+    this.page=data.page||0
     this.box=0
     this.put=true
     this.all=true
     super.create()
+  }
+  close(message=''){
+    if(this.room) this.scene.start('Interior',{room:this.room,note:message})
+    else super.close(message)
   }
   tabs(names){
     const step=(this.width-16)/names.length
@@ -435,11 +464,12 @@ class Craft extends Book {
   constructor(){super('Craft')}
   draw(){
     const s=state,p=this.p
-    this.frame(World.home(s)?'Home craft':'Trail craft')
-    this.tabs(['Tools','Build','Outfits','Fine'])
-    const entries=[['axe','pick','knife','lining'],World.structures,World.outfits,World.implementsList.slice(3)][this.page]
+    const house=this.room==='shack'
+    this.frame(house?'Furnish':this.room?'Workshop':World.home(s)?'Home craft':'Trail craft')
+    this.tabs(house?['Beds & space','Decor']:['Tools','Build','Outfits','Fine'])
+    const entries=house?[[...World.beds,'cottage'],World.decor][this.page]:[['axe','pick','knife','lining'],World.structures,World.outfits,World.implementsList.slice(3)][this.page]
     this.grid(entries,p?1:2,p?entries.length:2,31,(key,x,y,a,b)=>{
-      const [name,...cost]=World.recipes[key]
+      const [name,...cost]=World.price(s,key)
       const why=World.need(s,key)
       const ingredients=World.items.slice(2).map((item,j)=>[item,cost[j],[4,5,6,8][j]]).filter(([,qty])=>qty)
       this.panel(x,y,a,b,why?0x183140:0x215448,why?0x6e8f98:0xffc85b)
@@ -448,7 +478,8 @@ class Craft extends Book {
       const tx=x+size/2,tw=a-size-8,line=Math.min(23,b*.31)
       this.label(tx,y-line,name+(why==='Owned'?' ✓':why?'':'  ▸'),15,gold,tw)
       this.label(tx,y,why&&why!=='Need materials'&&why!=='Owned'?why:cost[4],13,white,tw)
-      if(why==='Owned') this.label(tx,y+line,'Owned',13,mint,tw)
+      if(s.stored[key]) this.label(tx,y+line,'Place stored ×'+s.stored[key],13,mint,tw)
+      else if(why==='Owned') this.label(tx,y+line,'Owned',13,mint,tw)
       else {
         const span=Math.min(74,tw/ingredients.length),icon=Math.min(21,line,span*.4)
         ingredients.forEach(([item,qty,index],i)=>{
@@ -461,6 +492,130 @@ class Craft extends Book {
       return ()=>this.changed(World.act(s,key))
     })
     this.foot(World.home(s)?'Have / need • Pack + chests':'Have / need • Build at 0, 0')
+  }
+}
+class Growth extends Book {
+  constructor(){super('Growth')}
+  draw(){
+    const s=state,l=World.level(s),free=this.page?World.perks(s):World.points(s)
+    this.frame('Level '+l+' • '+free+' pts')
+    this.tabs(['Attributes','Perks'])
+    const options=this.page?[
+      ['focus','Focus','+1 MP per step'],
+      ['thrift','Thrift','−1 per ingredient • min 1'],
+      ['harvest','Harvest','+1 yield per harvest']
+    ]:[
+      ['hp','Health',s.hp+' / '+World.health(s)],
+      ['st','Stamina',s.st+' / '+World.cap(s)],
+      ['mp','Mana',s.mp+' / '+World.mana(s)]
+    ]
+    this.grid(options,this.p?1:3,this.p?3:1,34,([id,name,desc],x,y,a,b)=>{
+      const n=(this.page?s.perks:s.stats)[id]
+      this.panel(x,y,a,b,0x1a3d47,free?0xf7bd62:0x668b8c)
+      const gap=Math.min(23,b*.29)
+      this.label(x,y-gap,name+'  ·  '+n,17,gold,a-8)
+      this.label(x,y,desc,14,white,a-7)
+      this.label(x,y+gap,free?(this.page?'+ Rank':'+ 5 '+id.toUpperCase()):'No points',14,mint,a-6)
+      return ()=>this.changed(World.spend(s,id))
+    })
+    this.foot(this.page?'Perk every 5 levels':s.xp+' / '+World.threshold(l+1)+' XP • 3 points per level')
+  }
+}
+class Interior extends View {
+  constructor(){super('Interior')}
+  create(data){
+    this.room=data.room
+    this.edit=false
+    this.selected=-1
+    this.note=data.note||''
+    this.redraw()
+  }
+  keypress(k){
+    if(k==='Escape') this.leave()
+    else this.keys[k]?.()
+  }
+  leave(){this.scene.start('Field',{message:''})}
+  use(i){
+    const s=state,cells=s.rooms[this.room],id=cells[i]
+    if(this.edit){
+      if(this.selected<0){
+        if(!id) return
+        this.selected=i
+        this.note='Tap a destination'
+      }else{
+        World.swap(s,this.room,this.selected,i)
+        this.selected=-1
+        this.note='Layout saved'
+        save()
+      }
+      this.redraw()
+    }else if(World.beds.includes(id)) this.sleep()
+    else if(['anvil','loom','bench'].includes(id)) this.open({anvil:3,loom:2,bench:0}[id])
+    else if(id){
+      this.edit=true
+      this.use(i)
+    }else if(this.room==='shack') this.open(1)
+  }
+  open(page){this.scene.start('Craft',{room:this.room,page})}
+  sleep(){
+    this.note=World.act(state,'rest')+' • +'+state.rested+' ST'
+    save()
+    this.redraw()
+  }
+  draw(){
+    const {w,h,p,room}=this,s=state,house=room==='shack'
+    const cells=s.rooms[room],rows=cells.length/3,cx=w/2
+    const bottom=h-52,top=Math.max(58,bottom*(p?.43:.39))
+    const dy=(bottom-top)/rows,dx=Math.min((w-10)/3,dy*2.65)
+    this.add.image(cx,bottom/2,'rooms',house?'house':'shop').setDisplaySize(Math.max(w,bottom*1.5),bottom)
+    this.panel(cx,23,w-10,39)
+    this.label(54,23,house?s.cottage?'Cottage':'Shack':'Workshop',16,gold,88)
+    this.label(cx+9,23,'ST '+s.st+'/'+World.cap(s),14,mint,w-182)
+    this.keys={x:()=>this.leave()}
+    this.button(w-38,23,67,40,'Exit',this.keys.x)
+    const msg=this.note||(this.edit?'Pick an item, then a space':house?(World.bedRank(s)?'Tap a bed to sleep • Arrange to move':'Beds → Craft a straw pallet'):'Tap a station to craft')
+    this.label(cx,Math.max(54,top*.68),msg,14,white,w-10)
+    document.querySelector('#live').textContent=room+' • '+msg
+    cells.forEach((id,i)=>{
+      const x=cx+dx*(i%3-1),y=top+dy*((i/3|0)+.5)
+      if(this.edit){
+        this.add.rectangle(x,y,dx-4,dy-4,0x102335,.34).setStrokeStyle(2,i===this.selected?0xffea89:0xcab48c)
+        if(!id) this.label(x,y,'+',19,gold)
+      }
+      if(id){
+        const size=Math.min(dx*.98,dy*1.13)
+        this.add.ellipse(x,y+dy*.31,size*.85,dy*.19,0x231016,.47)
+        if(id==='lamp'){
+          const glow=this.add.circle(x,y,size*.56,0xffbc48,.23).setBlendMode(Phaser.BlendModes.ADD)
+          this.tweens.add({targets:glow,alpha:.08,duration:920,yoyo:true,repeat:-1})
+        }
+        gearImage(this,id,x,y-(house?0:dy*.1),size)
+        if(!house) this.label(x,y+dy*.32,{bench:'Tools',anvil:'Fine tools',loom:'Outfits'}[id],13,gold,dx-3)
+      }
+      this.keys[i+1]=()=>this.use(i)
+      this.add.zone(x,y,dx,dy).setInteractive().on('pointerdown',this.keys[i+1])
+    })
+    const toggle=()=>{this.edit=!this.edit;this.note='';this.selected=-1;this.redraw()}
+    const opts=[[this.edit?'Done':'Arrange','a',toggle]]
+    if(house){
+      opts.push(['Beds','b',()=>this.open(0)],['Decor','d',()=>this.open(1)])
+      if(this.edit&&World.decor.includes(cells[this.selected])){
+        opts.push(['Store','s',()=>{
+          const id=cells[this.selected]
+          s.stored[id]++
+          cells[this.selected]=''
+          this.selected=-1
+          this.note='Stored • Place again via Decor'
+          save()
+          this.redraw()
+        }])
+      }else opts.push(['Sleep','s',()=>this.sleep()])
+    }else opts.push(['Build','b',()=>this.open(1)],['Storage','s',()=>this.scene.start('Bag',{room,page:2})])
+    const step=Math.min(161,(w-6)/opts.length)
+    opts.forEach(([name,k,fn],i)=>{
+      this.keys[k]=fn
+      this.button(cx+(i-(opts.length-1)/2)*step,h-26,step-2,46,name,fn,i===0,14)
+    })
   }
 }
 class Chart extends Sheet {
@@ -569,7 +724,7 @@ class Menu extends Sheet {
 }
 const game=new Phaser.Game({
   type:Phaser.CANVAS,loader:{imageLoadType:'HTMLImageElement'},parent:root,...dimensions(),backgroundColor:'#101c28',
-  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Bag,Craft,Menu,Chart],
+  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Bag,Craft,Menu,Chart,Interior,Growth],
   input:{activePointers:2},banner:false
 })
 new ResizeObserver(()=>{

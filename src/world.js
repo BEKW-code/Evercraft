@@ -318,7 +318,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:8,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:8,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -335,10 +335,24 @@ const World = (() => {
     return ((n^(n>>>16))>>>0)/4294967296
   }
   const isTree=r=>r>=.133&&r<.193
+  // One independently jittered oval per eligible 16×16 cell. Dry margins
+  // keep routes open between cells. The first pond is always east of home.
+  function flooded(s,x,y){
+    if(s.oldTiles[x+','+y]) return roll(s,x,y)<.044
+    const a=Math.floor(x/16),b=Math.floor((y+8)/16)
+    const starter=!a&&!b
+    const cx=starter?7:16*a+6+Math.floor(roll(s,a+171,b-57)*4)
+    const cy=starter?0:16*b-2+Math.floor(roll(s,a-101,b+313)*4)
+    const distance=Math.max(Math.abs(cx),Math.abs(cy))
+    if(!starter&&roll(s,a-513,b-707)>=Math.max(.035,.94*Math.exp(-distance/47))) return false
+    const wide=starter||roll(s,a+41,b+87)<.5
+    return ((x-cx)/(wide?3.4:2.3))**2+((y-cy)/(wide?2.3:3.4))**2<=1
+  }
   function tile(s,x=s.x,y=s.y){
     const r=roll(s,x,y),key=x+','+y
     const zone=Math.min(3,Math.floor(Math.max(Math.abs(x),Math.abs(y))/48))
-    let k=!x&&!y?'home':r<.044?'water':r<.085?'food':r<.12?'stone':r<.133?'deposit':isTree(r)?'tree':r<.247?'fiber':r<.285?'stick':'ground'
+    let k=!x&&!y?'home':r<.044?'ground':r<.085?'food':r<.12?'stone':r<.133?'deposit':isTree(r)?'tree':r<.247?'fiber':r<.285?'stick':'ground'
+    if((x||y)&&flooded(s,x,y)) return {k:'water',zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],name:'Water',wait:0,nearby:false}
     // Only convert previously bare ground, preserving explored resources.
     if(r>=.37&&r<.385){
       if(zone===1) k='copperOre'
@@ -349,7 +363,7 @@ const World = (() => {
     if(k==='stick'||(r>=.285&&r<.37)){
       for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
         const a=x+dx,b=y+dy
-        if((a||b)&&isTree(roll(s,a,b))){
+        if((a||b)&&isTree(roll(s,a,b))&&!flooded(s,a,b)){
           nearby=true
           if(!(s.used[a+','+b]>s.day)) live=true
         }
@@ -568,6 +582,10 @@ const World = (() => {
     check(valid(s.nextMeal))
     check(s.seen&&typeof s.seen==='object'&&!Array.isArray(s.seen)&&s.seen['0,0']&&s.seen[seenKey(s.x,s.y)])
     for(const [k,value] of Object.entries(s.seen)) check(/^-?\d+,-?\d+$/.test(k)&&value===true)
+    // Freeze the previous shoreline only where the old world was explored.
+    if(v.oldTiles===undefined) s.oldTiles={...s.seen}
+    check(s.oldTiles&&typeof s.oldTiles==='object'&&!Array.isArray(s.oldTiles))
+    for(const [pos,value] of Object.entries(s.oldTiles)) check(value===true&&s.seen[pos]===true)
     check(Number.isSafeInteger(s.x)&&Number.isSafeInteger(s.y)&&s.hp<=health(s)&&s.st<=cap(s)&&s.mp<=mana(s))
     check(tile(s).k!=='water'&&(s.insulated||tile(s).zone<3))
     for(const [key,value] of Object.entries(s.used)){

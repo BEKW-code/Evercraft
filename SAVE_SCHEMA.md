@@ -52,3 +52,6 @@ Schema 7 uses evercraft-v7 with fallback to v6, v5 and v4. Migration initializes
 ## 2026-12-16 • Schema 8
 
 Read evercraft-v8 before v7, v6, v5 and v4. Write only v8. After earlier migrations, add an empty gear array to each v7 chest. Each entry references an owned gear ID, globally unique among chests and unequipped. Count stacks, vessels and gear toward the ten-slot chest limit. Pack slot rules are unchanged.
+
+## v0.0.11 • Schema 8 additive terrain field
+oldTiles is an object of previously surveyed coordinates mapped to true. Fresh games use an empty object. When absent, copy seen once on load to preserve historical water and land. Validate keys against seen. Further exploration does not expand oldTiles. Loading a new save in an older build may fail because shorelines differ.

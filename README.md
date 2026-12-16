@@ -2,6 +2,10 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
+## v0.0.11 • Beyond the shore
+
+Mine, chop or cut fiber with a matching tool to see the swing. Reduced motion skips swings. New games have a pond four steps east of home. Stand three steps east to refill. Follow the shoreline around ponds and top up before long trips. Water grows scarce farther out. Old saves keep previously surveyed terrain.
+
 ## v0.0.10 • Home storage
 
 At home open Bag → Chest. All chests shows every stored stack and spare item with its chest number. Tap the heading for the next page. Each chest holds ten stacks or gear pieces. Tap Take to switch to Store, then tap a carried item. All routes deposits to an existing stack or the first available space. Tap All to choose a specific chest. Use the lower Gear button (E) to filter tools and clothing. Tap Stack to switch to one unit.

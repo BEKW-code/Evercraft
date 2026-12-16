@@ -67,3 +67,6 @@ v0.0.9 adds direct craft navigation, six tools per metal, grade II and III compo
 ## 2026-12-16 • v0.0.10
 
 Expanded every chest to ten slots. Added combined storage, numbered locations, automatic deposit routing, gear transfers and confirmed removal of spare crafted tools. Preserved home-wide ingredient pooling.
+
+## 2026-12-16 • v0.0.11
+Added pick, axe and knife animations with impact particles and reduced-motion support. Added broad ponds and progressively drier travel, preserving previously explored terrain.

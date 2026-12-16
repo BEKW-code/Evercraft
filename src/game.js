@@ -164,6 +164,8 @@ class Title extends View {
       const row=i>>2
       atlas.add(String(i),0,Math.floor(i%4*313.5),cuts[row],313,cuts[row+1]-cuts[row])
     }
+    atlas.add('ripples',0,440,806,65,61)
+    atlas.add('reeds',0,493,655,93,132)
     const lands=this.textures.get('lands'), img=lands.getSourceImage()
     for(let i=0;i<3;i++) lands.add(String(i+1),0,0,Math.round(i*img.height/3),img.width,Math.floor(img.height/3))
     this.redraw()
@@ -185,7 +187,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.10   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.11   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -242,17 +244,89 @@ class Field extends View {
       this.until=now+170
     }
   }
+  swing(tool,kind){
+    const {hero,cx,cy,stride:u}=this.pose
+    const slice=kind==='fiber',chop=kind==='tree'
+    const duration=slice?165:chop?245:300
+    const size=u*(slice?.46:chop?.66:.74)
+    const blade=this.add.image(0,0,slice?'gear':'atlas',slice?'6':chop?'13':'14')
+      .setDisplaySize(size,size).setOrigin(.23,.78)
+    if(tool.startsWith('copper')) blade.setTint(0xffb37a)
+    if(tool.startsWith('iron')) blade.setTint(0xbdeaff)
+    hero.setFlipX(false)
+    const grip=this.add.circle(0,0,u*.053,0xb96c36).setStrokeStyle(1,0x372128)
+    const x=cx+u*.36,y=cy-u*(slice?.18:chop?.29:.22)
+    const start=hero.x
+    this.swinging=true
+    this.tweens.addCounter({from:0,to:1,duration,onUpdate:tween=>{
+      const t=tween.getValue()
+      const pull=Math.min(1,t/.48)
+      const strike=Math.max(0,(t-.48)/.52)**2
+      const lean=strike*1.6-pull
+      hero.setAngle(8*lean).setX(start+u*.055*lean)
+      const angle=slice?10-21*pull+65*strike:12-(chop?65:105)*pull+(chop?112:160)*strike
+      blade.setAngle(angle)
+      const reach=size*(slice?.69:.59)
+      const tx=x-reach*Math.cos((angle-45)*Math.PI/180)
+      const ty=y-reach*Math.sin((angle-45)*Math.PI/180)
+      const gx=cx+u*(.035-.11*pull),gy=cy-u*(.5+(slice?0:.15)*pull)
+      grip.setPosition(gx+(tx-gx)*strike,gy+(ty-gy)*strike)
+      blade.setPosition(grip.x,grip.y)
+    },onComplete:()=>{
+      this.redraw()
+      const color=slice?0xc8ff78:chop?0xffc678:0xcceaff
+      for(let i=0;i<7;i++){
+        const chip=this.add.rectangle(x,y,u*.065,u*.03,i%2?color:0xffefbe)
+        this.tweens.add({targets:chip,x:x+(i-3)*u*.095,y:y-u*(.13+.12*(i%3)),
+          angle:i*71,alpha:0,duration:190+i*19,ease:'Quad.out',onComplete:()=>chip.destroy()})
+      }
+    }})
+  }
+  pond(layer,a,b,x,y,w,h){
+    // Join wet neighbours at tile boundaries. Only exposed edges get banks.
+    const wet=(i,j)=>World.tile(state,a+i,b+j).k==='water'
+    const l=x-w/2,t=y-h*.68
+    const surface=this.add.image(x,t+h/2,'atlas','ripples').setDisplaySize(w+1,h+1)
+      .setFlip(a%2!==0,b%2!==0).setTint(0x71b6d3)
+    const g=this.add.graphics()
+    layer.add([surface,g])
+    const bank=(ox,oy,dx,dy)=>{
+      for(let i=0;i<14;i++){
+        const f=(i+.5)/14
+        const wobble=h*.056*Math.sin(i*1.32+a+b)
+        const px=ox+dx*f+(dy?wobble:0),py=oy+dy*f+(dx?wobble:0)
+        const r=h*(.09+.064*Math.sin(i*.97+a+b)**2)
+        g.fillStyle(0x82dddf,.24).fillCircle(px,py,r*1.14)
+        g.fillStyle(0x503d28).fillCircle(px,py,r)
+        g.fillStyle(i%4?0x64872a:0x999167).fillCircle(px,py-r*.27,r*.82)
+        g.fillStyle(i%4?0xabbf39:0xcfc190).fillCircle(px,py-r*.58,r*.39)
+      }
+    }
+    const left=!wet(-1,0),right=!wet(1,0),top=!wet(0,-1)
+    if(left) bank(l,t,0,h)
+    if(right) bank(l+w,t,0,h)
+    if(top) bank(l,t,w,0)
+    if(!wet(0,1)) bank(l,t+h,w,0)
+    if((left||right||top)&&(a+b)%2===0){
+      layer.add(this.add.image(left?l:right?l+w:x,t+h*.06,'atlas','reeds')
+        .setDisplaySize(h*.52,h*.74).setOrigin(.5,1))
+    }
+  }
   action(k,dx,dy){
+    if(this.swinging&&k==='gather') return
     if(k!=='move'){this.route=[];this.hold=null}
-    const tool=k==='gather'&&World.gatherTool(state,World.tile(state).k)
+    const kind=k==='gather'&&World.tile(state).k
+    const tool=kind&&World.gatherTool(state,kind)
     const before=state.xp,result=World.act(state,k,dx,dy)
     const xp=state.xp-before
     this.notice([tool&&result.startsWith('+')&&gearName(tool),result,xp&&'+'+xp+' XP'].filter(Boolean).join(' • '))
     this.mealWait=k==='eat'&&state.nextMeal>Date.now()?Math.ceil((state.nextMeal-Date.now())/1000):0
     const moved=k==='move'&&!result
     if(!moved){this.route=[];this.hold=null}
-    if(dx) this.face=dx
+    if(k==='move'&&dx) this.face=dx
     save()
+    if(tool&&result.startsWith('+')&&['tree','fiber','deposit','copperOre','ironOre'].includes(kind)
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.swing(tool,kind)
     this.slide=moved?[dx,dy]:null
     this.redraw()
   }
@@ -274,6 +348,7 @@ class Field extends View {
     this.until=0
   }
   draw(){
+    this.swinging=false
     const {w,h,p}=this,s=state,t=World.tile(s)
     const pad=Math.min(60,p?(w-10)/6:Math.min(h*.19,w/10)),bottom=p?pad*3+10:0
     const field=h-bottom
@@ -298,10 +373,14 @@ class Field extends View {
         const x=cx+i*stride+(i===0?(j===0?.36:.31)*stride:0),y=cy+j*depth
         const r=World.tile(s,s.x+i,s.y+j)
         if(r.k==='ground'||r.wait&&r.k!=='tree'&&!(r.k==='food'&&[0,3].includes(r.zone))) continue
+        if(r.k==='water'){
+          this.pond(layer,s.x+i,s.y+j,cx+i*stride,y,stride,depth)
+          continue
+        }
         const ore=r.k.endsWith('Ore')
         const special=r.wait?(r.k==='tree'?'stump':'bush'):r.k==='deposit'?'deposit':''
         const index=r.k==='food'?[7,10,11,12][r.zone]:frames[r.k]
-        const size=stride*(ore?.88:special?.78:r.k==='tree'?(i?1.16:.82):r.k==='water'?.92:.66)
+        const size=stride*(ore?.88:special?.78:r.k==='tree'?(i?1.16:.82):.66)
         if(r.k==='home'&&(i||j)) layer.add(this.label(x,y-6,'HOME',13,gold))
         else if(r.k!=='home'){
           const item=(ore?metalImage(this,r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
@@ -314,6 +393,7 @@ class Field extends View {
     }
     this.add.ellipse(cx,cy,stride*.78,depth*.36,0x22132b,.55).setStrokeStyle(2,0xffdb69)
     const hero=this.sprite(cx-stride*.105,cy+4,0,stride*1.32).setOrigin(.5,1).setFlipX(this.face<0)
+    this.pose={hero,cx,cy,stride}
     if(this.slide){
       const [dx,dy]=this.slide
       this.slide=null

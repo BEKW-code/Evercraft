@@ -80,3 +80,6 @@ Players could not find the copper pick through the rotating Craft banner. The re
 ## 2026-12-16 • EC-0016 • v0.0.9 → v0.0.10
 
 The chest accepted only material and vessel IDs, excluding spare tools. Three-slot validation and individual chest paging made stored supplies hard to locate. Added ten-slot validation, combined browsing, gear locations and confirmed discard for crafted tools. Resolved in local tests including migration, touch transfer, reload, active gear preservation and crafting across two chests. Related to EC-0015.
+
+## 2026-12-16 • EC-0017 • v0.0.10 → v0.0.11
+Independent 4.4% water rolls produced scattered single-tile obstacles throughout the world. Replaced with spaced multi-tile ponds. Verified a detour and falling water coverage in four regions across 16 seeds. Resolved for new terrain. Existing surveyed puddles persist by design. Repeat shore drinking for 20 stamina remains open for balancing.

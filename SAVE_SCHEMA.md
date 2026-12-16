@@ -30,10 +30,14 @@ Read evercraft-v3, then evercraft-v2, evercraft-v1 and evercraft-prototype in pr
 - cottage is boolean. rooms.shack contains six or nine item IDs and rooms.workshop contains six. Empty spaces use empty strings. At most one bed is allowed. Finished workshops have exactly one bench, loom and anvil. stored counts flowers, rug, lamp and books.
 - Layouts, purchases and storage persist. Resume opens the field at the saved coordinates.
 
-## Active schema 4 • 2026-12-16
+## Schema 4 • 2026-12-16
 
 v0.0.5 deliberately starts a separate world in evercraft-v4. Changed terrain and finite resources make prior depletion records incompatible. No fallback or automatic conversion. Earlier browser keys remain untouched. Import requires version 4 and validation before replacement.
 
 - used maps coordinates to the absolute return day or -1 for permanent depletion. mined counts strikes per outcrop from 1 to 5. The fifth requires a permanent depletion marker.
 - Inventory and chests accept lumber, cut, parts, masonry, kindling, charcoal, thread, cloth and brocade alongside raw stacks.
 - spindle, carpenter, loom and artisan form a boolean prerequisite sequence after workshop. The room keeps the same bench slot and adds spindle, loom and anvil as earned. The new workshop starts with one bench.
+
+## Active schema 5 • 2026-12-16
+Read evercraft-v5, falling back to evercraft-v4 only when absent. Save to evercraft-v5. Imports pass through the same parser. Schema 4 food moves to rations per location. Pool old water into the carried flask, including stored water. Schema 4 supplied at most three sips with no refill. Reject over-capacity totals. Preserve skill.food.
+Pack and chests use berries, mushrooms, roots, cloudberries and rations as nonnegative integer stacks. flask and canteen are null when absent, otherwise integer fills from 0 to 3 and 0 to 6 respectively. Exactly one flask and at most one canteen per world. No loose food or water keys. Validate 16 or 18 pack slots and three per chest.

@@ -51,3 +51,7 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Gather automatically uses the best available tool. Manual hand selection stays intact.
 - Doubled all recipe inputs after Thrift. Kept yields, stamina costs and saves unchanged.
 - Replaced the shack stamina readout with the day.
+
+## v0.0.7 • 2026-12-16
+- Enforced pack slots, added persistent counts and separated four edible harvests.
+- Added refillable flask, craftable canteen, direct pond drinking and schema 4 migration to a new save slot.

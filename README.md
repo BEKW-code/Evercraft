@@ -2,11 +2,16 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
-## v0.0.6 • Automatic tools
+## v0.0.7 • Provisions
 
-Continue your v0.0.5 save. Gather automatically borrows the best tool you carry and leaves your manual selection alone. All 35 recipes now take double the ingredients, including refining. Output quantities are unchanged.
+The Bag button shows occupied slots and capacity. Carry 16 stacks, or 18 in overalls. Gear stays separate. Dim icons are catalogue entries and take no space. Tap the heading or press M to cycle pages.
 
-When starting a new world, begin at level zero with a random kit. This playtest leaves older saves in their own browser slots. Only schema 4 saves import here.
+- Tap berries, mushrooms, wild roots or cloudberries to choose a meal. F eats mixed rations first, then the first available forage type.
+- R or Pond drinks directly at the shore. Away from water, R uses the flask first, then the canteen. Tap a specific vessel in the pack to sip inland or refill at the shore. V fills the first vessel with room. Filling works even at full stamina.
+- The starter flask holds 3 sips. Craft a 6-sip wooden canteen at home via Craft → More → Gear after building a crude bench. Empty vessels still occupy one slot. Store them in chests with their contents.
+- Continue a v0.0.5 or v0.0.6 save. Old food becomes mixed rations on page 2, and existing water moves into the flask. The old browser slot stays intact. Import accepts schema 4 or 5.
+
+Gather borrows the best carried tool. Double ingredient costs still apply.
 
 1. Gather sticks, stones and fiber. Make a pick and an axe under **Craft → Tools**. Gather uses a pick on outcrops and an axe on trees. A starter hatchet can already chop.
 2. Return to (0, 0). Make a shack and crude bench in **Craft → Build**. Turn wood into lumber and stones into cut stone under **Mill**. Go back to **Build** for the workshop.

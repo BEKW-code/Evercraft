@@ -53,9 +53,9 @@ assert.equal(W.tile(s).wait,5)
 assert.equal(W.level(s),0)
 s.st=1
 act('eat')
-const food=s.food
+const food=s.berries
 act('eat')
-assert.equal(s.food,food)
+assert.equal(s.berries,food)
 s.st=0
 act('rest')
 assert.equal(s.st,12)
@@ -67,9 +67,9 @@ const water=find('water')
 s.x=water.x-1
 s.y=water.y
 s.st--
-const before=s.water
+const before=s.flask
 act('drink')
-assert.equal(s.water,before)
+assert.equal(s.flask,before)
 assert.equal(s.st,W.cap(s))
 act('move',1,0)
 assert.equal(s.x,water.x-1)
@@ -86,7 +86,7 @@ assert.equal(s.x,144)
 assert.deepEqual(W.parse(JSON.stringify(s)),s)
 const old={x:0,y:0,hp:100,st:100,mp:100,xp:3,seed:321,food:3,water:1,sticks:2,stones:2,turn:10,used:{'1,2':true},outfit:'BDUs',tool:'Hammer'}
 assert.throws(()=>W.parse(JSON.stringify(old)))
-for(const patch of [{version:3},{used:{bad:2}},{food:-1},{x:null},{knife:3},{skill:[]},{day:0}]){
+for(const patch of [{version:3},{used:{bad:2}},{berries:-1},{x:null},{knife:3},{skill:[]},{day:0}]){
   assert.throws(()=>W.parse(JSON.stringify({...s,...patch})))
 }
 console.log('World tests passed')
@@ -101,14 +101,14 @@ s.st=W.cap(s)
 s.hp=10
 assert.equal(act('eat'),'Stamina full')
 s.st=10
-s.food=5
+s.berries=5
 s.nextMeal=0
 act('eat')
 act('eat')
-assert.equal(s.food,4)
+assert.equal(s.berries,4)
 s.nextMeal=Date.now()-1
 act('eat')
-assert.equal(s.food,3)
+assert.equal(s.berries,3)
 Object.assign(s,{wood:70,sticks:80,fiber:80,stones:80})
 assert.match(act('workshop'),/shack/)
 act('chest')
@@ -152,7 +152,7 @@ assert.match(W.transfer(s,0,'wood',false,true),/Return/)
 for(const patch of [{chests:[{}]},{seen:{}},{wardrobe:[]},{hand:'unknown'}]) assert.throws(()=>W.parse(JSON.stringify({...s,...patch})))
 console.log('Homestead tests passed')
 const camp=W.start()
-Object.assign(camp,{food:0,sticks:150,stones:150,fiber:150,wood:150})
+Object.assign(camp,{berries:0,sticks:150,stones:150,fiber:150,wood:150})
 const doAtHome=id=>W.act(camp,id)
 assert.match(doAtHome('straw'),/shack/)
 doAtHome('shack')
@@ -220,7 +220,7 @@ Object.assign(auto,{seed:s.seed,tool:'Hammer',hand:'',axe:true,pick:true,knife:t
 for(const [kind,item,tool,n] of [
   ['tree','wood','axe',3],['deposit','stones','pick',3],['fiber','fiber','knife',3],
   ['stone','stones','Hammer',2],['tree','wood','steel',5],['deposit','stones','drill',5],
-  ['fiber','fiber','shears',5],['food','food','Shovel',2]
+  ['fiber','fiber','shears',5],['food','berries','Shovel',2]
 ]){
   if(tool==='steel') Object.assign(auto,{steel:true,drill:true,shears:true,hand:'knife'})
   if(tool==='Shovel') auto.tool=tool

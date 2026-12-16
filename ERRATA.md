@@ -58,3 +58,12 @@ After using the workshop, reopening Craft from the field retained the room conte
 ## EC-0010 • 2026-12-16 • Resolved in v0.0.6
 
 Switching between trees and deposits forced players through Gear because gathering checked the selected hand. Gather now chooses the best owned tool for each node. Tested mixed harvests with an empty hand and a different tool selected, plus five journeys without manual equipment changes.
+
+## EC-0011 • 2026-12-16 • Resolved in v0.0.7
+v0.0.6 showed six entries at once and counted occupied stacks without enforcing capacity. Added persistent counts and checks before gathering, taking, crafting and changing outfits. Tested blocked actions for unchanged state and crafting into a newly freed slot.
+
+## EC-0012 • 2026-12-16 • Resolved in v0.0.7
+Biome names were display-only. All harvests incremented food and lost their identity. Tested gathering and eating each type separately. Historical totals survive as mixed rations because individual types cannot be recovered.
+
+## EC-0013 • 2026-12-16 • Resolved in v0.0.7
+The drink action described a flask but decremented loose water. Added actual vessels with capacity, storage and refill actions. Verified direct drinking without a vessel, empty vessel occupancy, stored fills, migration and offline resume.

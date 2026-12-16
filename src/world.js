@@ -6,6 +6,7 @@ const World = (() => {
   // Each entry carries its actual bill of materials. No recipe can exchange
   // surplus raw stock for an intermediate or skip the station check.
   const recipes={
+    canteen:['Wooden canteen',{wood:2,fiber:2},'Holds 6 sips','bench'],
     axe:['Stone axe',{sticks:2,stones:3,fiber:1},'Chop trees'],
     pick:['Stone pick',{sticks:2,stones:4,fiber:1},'Mine outcrops'],
     knife:['Stone knife',{sticks:1,stones:2,fiber:1},'Triple fiber yield'],
@@ -43,7 +44,21 @@ const World = (() => {
     books:['Bookcase',{lumber:3,parts:1},'Library shelf','carpenter']
   }
   const refined=['thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade']
-  const items=['food','water','sticks','stones','fiber','wood',...refined]
+  const crops=['berries','mushrooms','roots','cloudberries']
+  const meals=['rations',...crops]
+  // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
+  const vessels={flask:3,canteen:6}
+  const containers=Object.keys(vessels)
+  const items=[...crops,...containers,'sticks','stones','fiber','wood','rations',...refined]
+  const empty=id=>containers.includes(id)?null:0
+  const has=(bag,id)=>bag[id]!==empty(id)
+  const usedSlots=bag=>items.filter(k=>has(bag,k)).length
+  const total=(bag,ids)=>ids.reduce((n,k)=>n+(bag[k]||0),0)
+  const portions=s=>total(s,meals)
+  const sips=s=>total(s,containers)
+  const full=(s,id)=>!has(s,id)&&usedSlots(s)>=slots(s)
+  const packFull='Pack full • Store a stack'
+  const emptyBag=()=>Object.fromEntries(items.map(k=>[k,empty(k)]))
   const stations=['bench','spindle','loom','anvil']
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
@@ -68,7 +83,7 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=4
+    s.version=5
     for(const id of refined) s[id]=0
     for(const id of upgrades) s[id]=false
     s.mined={}
@@ -86,6 +101,7 @@ const World = (() => {
   }
   function equip(s,id){
     if(s.wardrobe.includes(id)){
+      if(s.worn&&s.outfit==='Overalls'&&usedSlots(s)>16) return 'Free '+(usedSlots(s)-16)+' slots first'
       s.worn=!(s.worn&&s.outfit===id)
       s.outfit=id
       s.st=Math.min(cap(s),s.st)
@@ -103,8 +119,14 @@ const World = (() => {
     const box=s.chests[index]
     if(!box||!items.includes(id)) return 'Select a chest'
     const from=put?s:box,to=put?box:s
-    if(!from[id]) return 'None to move'
-    if(put&&!box[id]&&items.filter(k=>box[k]).length>=3) return 'Chest full • Try another'
+    if(!has(from,id)) return 'None to move'
+    if(!put&&full(s,id)) return packFull
+    if(put&&!has(box,id)&&usedSlots(box)>=3) return 'Chest full • Try another'
+    if(containers.includes(id)){
+      to[id]=from[id]
+      from[id]=null
+      return (put?'Stored ':'Took ')+id+' '+to[id]+'/'+vessels[id]
+    }
     const n=all?from[id]:1
     if(!Number.isSafeInteger(to[id]+n)) return 'Stack full'
     from[id]-=n
@@ -115,6 +137,7 @@ const World = (() => {
   function need(s,id){
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
     if(!home(s)&&!['axe','pick','knife'].includes(id)) return 'Return to (0, 0)'
+    if(id==='canteen'&&[s,...s.chests].some(b=>has(b,id))) return 'Owned'
     if(furnishings.includes(id)){
       if(!home(s)||!s.shack) return 'Enter your shack'
       if(id==='cottage'&&s.cottage) return 'Owned'
@@ -133,6 +156,10 @@ const World = (() => {
     for(const [k,n] of Object.entries(price(s,id))){
       if(stock(s,k)<n) return 'Short '+(n-stock(s,k))+' '+title(k)
     }
+    // Pack ingredients are spent first. A consumed stack can make space.
+    if((refined.includes(id)||containers.includes(id))&&full(s,id)&&
+      !Object.entries(price(s,id)).some(([k,n])=>s[k]>0&&s[k]<=n)) return packFull
+    if(refined.includes(id)&&!Number.isSafeInteger(s[id]+(outputs[id]||1))) return 'Stack full'
     return ''
   }
   function craft(s,id){
@@ -159,6 +186,7 @@ const World = (() => {
       s[id]+=amount
       return '+'+amount+' '+name+' • '+stock(s,id)+' available'
     }
+    if(id==='canteen'){s.canteen=0;return 'Canteen made • Fill at a pond'}
     const cells=s.rooms.shack
     const repeat=(id==='chest'&&s.chests.length)||decor.includes(id)
     if(id==='cottage'){
@@ -168,7 +196,7 @@ const World = (() => {
       const index=beds.includes(id)&&bedRank(s)?cells.findIndex(k=>beds.includes(k)):cells.indexOf('')
       cells[index]=id
     }else if(outfits.includes(id)) s.wardrobe.push(name)
-    else if(id==='chest') s.chests.push(Object.fromEntries(items.map(k=>[k,0])))
+    else if(id==='chest') s.chests.push(emptyBag())
     else s[id]=true
     if(implementsList.includes(id)) s.hand=id
     if(id==='lining') s.insulated=true
@@ -234,9 +262,9 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({sticks:0,stones:0,fiber:0,wood:0,food:0})
   function start(){
-    let s = {version:4,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:5,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
-      hp:100,sticks:0,stones:0,fiber:0,wood:0,food:choose([2,3,4]),water:choose([2,3]),
+      hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
     upgrade(s)
     settle(s)
@@ -339,21 +367,32 @@ const World = (() => {
     if(key==='eat'){
       if(s.st>=cap(s)) return 'Stamina full'
       if(s.nextMeal>Date.now()) return 'Digesting • '+Math.ceil((s.nextMeal-Date.now())/1000)+'s'
-      if(!s.food) return 'No food left'
-      s.food--
+      const meal=dx===undefined?meals.find(k=>s[k]):dx
+      if(!meals.includes(meal)||!s[meal]) return 'No food left'
+      s[meal]--
       s.nextMeal=Date.now()+4000
       s.hp=Math.min(health(s),s.hp+10)
       s.mp=Math.min(mana(s),s.mp+8)
       s.st=Math.min(cap(s),s.st+25)
-      return 'Meal eaten • 4s cooldown'
+      return 'Ate '+meal+' • 4s cooldown'
+    }
+    if(key==='fill'){
+      if(!near(s)) return 'Fill at a pond'
+      const id=dx??containers.find(k=>has(s,k)&&s[k]<vessels[k])
+      if(!containers.includes(id)||!has(s,id)) return containers.some(k=>has(s,k))?'Already full':'Need a container'
+      s[id]=vessels[id]
+      return 'Filled '+id+' • '+s[id]+'/'+vessels[id]
     }
     if(key==='drink'){
       if(s.st===cap(s)) return 'Stamina full'
       const shore=near(s)
-      if(!shore&&!s.water) return 'Find a pond'
-      if(!shore) s.water--
+      const vessel=dx??containers.find(k=>s[k]>0)
+      if(!shore){
+        if(!containers.includes(vessel)||!s[vessel]) return 'Empty • Find a pond'
+        s[vessel]--
+      }
       s.st=Math.min(cap(s),s.st+20)
-      return shore?'Fresh pond water':'Drank from flask'
+      return shore?'Fresh pond water':'Drank from '+vessel
     }
     if(key==='gather'){
       if(!drops[t.k]) return 'Stand on a resource'
@@ -367,12 +406,15 @@ const World = (() => {
         ['Hatchet','axe','pick','knife'].includes(tool)?3:
         ['Shovel','Hammer'].includes(tool)?2:1
       const count=t.k==='stone'?base:base+Math.floor(s.skill[item]/12)+s.perks.harvest
+      const stack=item==='food'?crops[t.zone]:item
+      if(full(s,stack)) return packFull
+      if(!Number.isSafeInteger(s[stack]+count)) return 'Stack full'
       const pos=s.x+','+s.y
       if(t.k==='deposit'){
         s.mined[pos]=(s.mined[pos]||0)+1
         if(s.mined[pos]>=5) s.used[pos]=-1
       }else s.used[pos]=!time||t.k==='stick'&&!t.nearby?-1:s.day+time
-      s[item]+=count
+      s[stack]+=count
       s.skill[item]++
       s.st-=2
       s.turn++
@@ -385,7 +427,30 @@ const World = (() => {
     const valid=(n,min=0)=>Number.isSafeInteger(n)&&n>=min
     const check=b=>{if(!b) throw Error('Invalid save')}
     check(v&&typeof v==='object'&&v.used&&typeof v.used==='object'&&!Array.isArray(v.used))
-    check(v.version===4)
+    check(Array.isArray(v.chests))
+    if(v.version===4){
+      let water=0
+      for(const bag of [v,...v.chests]){
+        check(bag&&valid(bag.food)&&valid(bag.water))
+        water+=bag.water
+        for(const k of crops) bag[k]=0
+        bag.rations=bag.food
+        bag.flask=bag.canteen=null
+        delete bag.food
+        delete bag.water
+      }
+      // Schema 4 started with at most three sips and had no refill path.
+      v.flask=water
+      v.version=5
+    }
+    check(v.version===5)
+    const bags=[v,...v.chests]
+    for(const bag of bags){
+      check(bag&&!('food' in bag)&&!('water' in bag))
+      check(items.every(k=>containers.includes(k)?bag[k]===null||valid(bag[k])&&bag[k]<=vessels[k]:valid(bag[k])))
+    }
+    for(const id of containers) check(bags.filter(b=>has(b,id)).length<=1)
+    check(bags.some(b=>has(b,'flask')))
     const s=v
     check(refined.every(k=>valid(s[k]))&&upgrades.every(k=>typeof s[k]==='boolean'))
     for(const k of upgrades) check(!s[k]||s[recipes[k][3]])
@@ -395,7 +460,7 @@ const World = (() => {
       check(/^-?\d+,-?\d+$/.test(pos)&&valid(count,1)&&count<=5&&(count===5)===(s.used[pos]===-1))
     }
     check(clothes.includes(s.outfit)&&tools.includes(s.tool)&&valid(s.day,1))
-    for(const k of ['seed','turn','xp','hp','st','mp','food','water','fiber','sticks','stones','wood','fullUntil']) check(valid(s[k]))
+    for(const k of ['seed','turn','xp','hp','st','mp','fiber','sticks','stones','wood','fullUntil']) check(valid(s[k]))
     for(const k of ['axe','pick','knife','lining']) check(typeof s[k]==='boolean')
     for(const k of Object.keys(practice())) check(valid(s.skill?.[k]))
     check(Number.isSafeInteger(s.x)&&Number.isSafeInteger(s.y))
@@ -414,7 +479,7 @@ const World = (() => {
     check(!s.workshop||(s.shack&&s.bench))
     check(Array.isArray(s.wardrobe)&&s.wardrobe.includes(s.outfit)&&s.wardrobe.every(id=>clothes.includes(id))&&new Set(s.wardrobe).size===s.wardrobe.length)
     check(s.hand===''||s.hand===s.tool||(implementsList.includes(s.hand)&&s[s.hand]))
-    check(Array.isArray(s.chests)&&s.chests.every(b=>b&&items.every(k=>valid(b[k]))&&items.filter(k=>b[k]).length<=3))
+    check(usedSlots(s)<=slots(s)&&s.chests.every(b=>usedSlots(b)<=3))
     check(valid(s.nextMeal))
     check(s.seen&&typeof s.seen==='object'&&!Array.isArray(s.seen)&&s.seen['0,0']&&s.seen[seenKey(s.x,s.y)])
     for(const [k,value] of Object.entries(s.seen)) check(/^-?\d+,-?\d+$/.test(k)&&value===true)
@@ -426,6 +491,6 @@ const World = (() => {
     }
     return s
   }
-  return {gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

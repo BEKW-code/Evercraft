@@ -68,3 +68,6 @@ Raw wood supports primitive construction. The crude bench mills lumber and cuts 
 ## v0.0.6 • Gathering and balance
 
 Use the highest-yield carried tool per resource without an equip turn. Trees still require an axe or hatchet and deposits still require a pick. Recipe price is twice the previous discounted amount, minimum two per ingredient. Refinement costs compound across chains. Recheck late-game pacing with players.
+
+## v0.0.7 • Provisions
+Each foraged food has a distinct inventory ID. Gathering still trains the shared food skill. Meals retain their recovery and cooldown. The field displays combined portions and sips for quick actions. All existing ponds remain fresh. A flask and a wooden canteen hold 3 and 6 sips respectively, one of each per world. Drink directly or refill from shore. Gear occupies a separate collection. Pack capacity checks include empty containers, transfers and crafting after ingredient consumption. A full pack can add to existing stacks. Removing overalls requires fitting into 16 slots first.

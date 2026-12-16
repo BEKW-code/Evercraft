@@ -1,5 +1,5 @@
 // Bump for every release to replace the complete game together.
-const name='evercraft-game-v0.0.15'
+const name='evercraft-game-v0.0.16'
 const files=['./','index.html','vendor/phaser.min.js','src/world.js','src/house.js','src/game.js',
   'assets/meadow.webp','assets/atlas.webp','assets/lands.webp','assets/gear.webp','assets/build.webp','assets/furniture.webp','assets/rooms.webp','assets/mill.webp','assets/highlands.webp','assets/hoes.webp']
 self.addEventListener('install',event=>{

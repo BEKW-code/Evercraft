@@ -95,3 +95,6 @@ Upgrade in place after artisan and furnace. Charge the house and each station in
 
 ## Mimics • v0.0.15
 Roll once per eligible gather, including individual mining attempts. Each attack draws a counter unless it wins. Eating successfully costs a turn. Recall spends 80 MP. The strongest carried implement attacks automatically. Worn clothing absorbs two and equipped lining another three. Base damage is 5 plus 5 per biome beyond Meadow plus one per 12 tiles of Chebyshev distance. Damage bottoms out at one. Defeat leaves the resource untouched and retains gear. These are playtest values.
+
+## Quick eat • v0.0.16
+Prepared meals come first. Rank by the missing stat, or combined capped gain when both are low, breaking ties by total potency then HP. In battle prioritize healing when injured. Explicit Food or Pack selection overrides ranking.

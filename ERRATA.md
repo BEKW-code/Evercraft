@@ -104,3 +104,6 @@ Initial Craft House validation required a copper pick forever, although a player
 
 ## 2026-12-16 • EC-0024 • v0.0.15 development
 Early combat test fixtures teleported without marking the tile explored, assumed constant Meadow damage and reused a defeated mimic across screen sizes. Corrected the fixtures, retained save validation and verified distance-adjusted hits and all three layouts in tests/mimics.cjs. Resolved in simulation. Actual browser animation review remains open.
+
+## 2026-12-16 • EC-0025 • v0.0.15 → v0.0.16
+Playtest found quick eat spent berries ahead of cloudberry jelly. The field used inventory order except when injured at full stamina. Manual eating lacked a visible action. Rank prepared meals by recovery and add Food plus labeled Pack actions. Verified via tests/meals.cjs, house.cjs and menus.cjs. Resolved in automated checks.

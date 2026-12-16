@@ -450,7 +450,7 @@ const World = (() => {
       return act(s,'recall')
     }
     if(key==='eat'){
-      const meal=meals.filter(id=>s[id]).sort((a,b)=>(nutrition[b]?.[0]??10)-(nutrition[a]?.[0]??10))[0]
+      const meal=bestMeal(s)
       const before=s.hp,stock=s[meal]
       note=eat(s,meal)
       if(s[meal]===stock) return note
@@ -473,11 +473,26 @@ const World = (() => {
     reveal(s)
     return 'Home • 1 HP • Gear safe • Sleep to heal'
   }
+  function bestMeal(s){
+    const missingHP=health(s)-s.hp,missingST=cap(s)-s.st
+    // Prepared meals always win. Break capped recovery ties by full potency.
+    const rank=([hp,st])=>{
+      if(!missingHP) return [st,hp]
+      if(s.fight||!missingST) return [hp,st]
+      return [Math.min(hp,missingHP)+Math.min(st,missingST),hp+st,hp]
+    }
+    const prepared=Object.keys(nutrition).filter(id=>s[id]>0)
+    prepared.sort((a,b)=>{
+      const left=rank(nutrition[a]),right=rank(nutrition[b])
+      for(let i=0;i<left.length;i++) if(left[i]!==right[i]) return right[i]-left[i]
+      return 0
+    })
+    return prepared[0]??meals.find(id=>s[id]>0)
+  }
   function eat(s,dx){
       if(s.st>=cap(s)&&s.hp>=health(s)) return 'HP and stamina full'
       if(s.nextMeal>Date.now()) return 'Digesting • '+Math.ceil((s.nextMeal-Date.now())/1000)+'s'
-      const preferBread=s.hp<health(s)&&s.st>=cap(s)
-      const meal=dx??(preferBread&&Object.keys(baked).find(k=>s[k])||meals.find(k=>s[k]))
+      const meal=dx??bestMeal(s)
       if(!meals.includes(meal)||!s[meal]) return 'No food left'
       s[meal]--
       s.nextMeal=Date.now()+4000

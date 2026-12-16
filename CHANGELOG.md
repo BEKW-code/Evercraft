@@ -82,3 +82,6 @@ Merged Shop into Build. Added Craft House expansion, separately built oven, alch
 
 ## v0.0.15 • 2026-12-16
 One percent mimic roll on valid harvests. Resource-specific reveal, idle and attack motions. Strike, eat or recall. Wins finish gathering. Defeat returns you home at one HP with inventory intact. Added battle autosave and reduced motion support.
+
+## v0.0.16 • 2026-12-16
+Prepared meals first on quick eat. Added Food tab, Eat labels, raw and prepared recovery values, and in-bag feedback.

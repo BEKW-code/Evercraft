@@ -1,5 +1,11 @@
 # EVERCRAFT
 
+## v0.0.16 • Food
+
+Open **Bag → Food** (I then F) and tap any meal to eat one serving. Prepared meals appear first. Green tiles in Pack work too. The bag stays open. The Food tab shows current HP and stamina. Tap the heading for more items.
+
+In the field, **Eat** prioritizes prepared meals over raw food and rations. It picks the strongest healing meal for injury alone, the highest stamina meal for fatigue alone, or the most actual combined recovery when both are low. Combat favors healing when injured. The four-second cooldown remains.
+
 ## v0.0.15 • Mimics
 
 Each valid harvest has a **1% chance** to wake a mimic. A tree can be an Ent. Even a loose stick can bite. You get the first move.

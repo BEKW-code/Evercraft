@@ -189,7 +189,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.15   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.16   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -674,8 +674,10 @@ class Bag extends Book {
   draw(){
     const s=state,{w,h,p}=this
     this.frame('')
-    if(this.page===0){
-      const held=World.items.filter(k=>World.has(s,k))
+    const food=this.page===3
+    if(this.page===0||food){
+      const held=food?World.meals.filter(k=>s[k]>0).sort((a,b)=>Number(!!World.nutrition[b])-Number(!!World.nutrition[a])):World.items.filter(k=>World.has(s,k))
+      const heading=food?'Food':'Pack'
       const capacity=p?9:6
       const pages=Math.max(1,Math.ceil(held.length/capacity))
       this.chunk=Math.min(this.chunk,pages-1)
@@ -683,10 +685,10 @@ class Bag extends Book {
       if(pages>1){
         const cycle=()=>{this.chunk=(this.chunk+1)%pages;this.note='';this.redraw()}
         this.shortcuts.m=cycle
-        this.button(this.left+(this.width-76)/2,30,this.width-95,40,'Pack  '+(this.chunk+1)+'/'+pages+'  ›',cycle,false,15)
-      }else this.label(w/2-34,30,held.length?'Inventory':'Empty pack',18,gold,this.width-95)
+        this.button(this.left+(this.width-76)/2,30,this.width-95,40,heading+'  '+(this.chunk+1)+'/'+pages+'  ›',cycle,false,15)
+      }else this.label(w/2-34,30,food?(held.length?'Tap to eat':'No food'):(held.length?'Inventory':'Empty pack'),18,gold,this.width-95)
     }
-    this.tabs(['Pack','Gear','Chest'])
+    this.tabs(['Pack','Gear','Chest','Food'])
     if(this.page===2) return this.storage()
     if(this.page===1){
       const ids=World.carried(s)
@@ -713,9 +715,10 @@ class Bag extends Book {
     const used=World.usedSlots(s)
     this.grid(this.list,p?3:6,p?3:1,p?102:45,(k,x,y,a,b)=>{
       const vessel=k in World.vessels
-      this.panel(x,y,a,b,0x203b49,0xca9352)
-      const detail=World.nutrition[k]&&b>=90
-      material(this,k,x,y-(detail?15:9),Math.min(a-6,b-(detail?40:21),82))
+      const detail=World.meals.includes(k)
+      this.panel(x,y,a,b,detail?0x164637:0x203b49,detail?0x87d9ac:0xca9352)
+      material(this,k,x,y-(detail?16:9),Math.min(a-6,b-(detail?36:21),82))
+      if(detail) this.label(x-a/2+17,y-b/2+12,'Eat',12,mint,28)
       const qty=vessel&&!s[k]?'Empty':String(amount(s,k))
       const badge=Math.min(a-4,Math.max(25,qty.length*8+10))
       const bx=x+(a-badge)/2-2,by=y-b/2+12
@@ -723,18 +726,24 @@ class Bag extends Book {
       this.label(bx,by,qty,13,gold,badge-3)
       this.label(x,y+b/2-11,itemName(k),14,white,a-3)
       if(detail){
-        const [hp,st]=World.nutrition[k]
+        const [hp,st]=World.nutrition[k]||[10,25]
         this.label(x,y+b/2-29,'+'+hp+' HP  +'+st+' ST',12,mint,a-4)
       }
       return ()=>{
         if(World.refined.includes(k)&&!World.meals.includes(k)) return this.changed(World.title(k)+' • '+World.recipes[k][2])
         if(vessel||World.meals.includes(k)){
           const msg=World.act(s,vessel?(World.near(s)?'fill':'drink'):'eat',k)
+          if(detail) return this.changed(msg)
           save()
           this.close(msg)
         }else this.changed(itemName(k)+' • '+s.skill[k]+' harvests • +'+Math.floor(s.skill[k]/12)+' yield')
       }
     })
+    if(food){
+      this.label(w/2,h-(p?60:38),'HP '+s.hp+'/'+World.health(s)+'   •   ST '+s.st+'/'+World.cap(s),15,white,this.width-14)
+      this.foot(this.shortcuts.m?'Tap food to eat • Heading for more':'Tap food to eat one serving')
+      return
+    }
     if(p){
       this.label(w/2,h-76,'Lv '+World.level(s)+'   •   '+s.xp+' XP   •   Turn '+s.turn)
       this.label(w/2,h-50,used+'/'+World.slots(s)+' slots • '+s.chests.length+' chests')

@@ -68,9 +68,9 @@ s.nextMeal=0
 s.hp=W.health(s)-5
 s.st=W.cap(s)
 W.act(s,'eat')
-assert.equal(s.bread,0)
+assert.equal(s.berryBread,0)
 assert.equal(s.hp,W.health(s))
-assert.equal(W.act(s,'eat','berryBread'),'HP and stamina full')
-assert.equal(s.berryBread,1)
+assert.equal(W.act(s,'eat','bread'),'HP and stamina full')
+assert.equal(s.bread,1)
 assert.deepEqual(round(s),s)
 console.log('Craft House bills, stations, migration, grain, baking and meal recovery passed')

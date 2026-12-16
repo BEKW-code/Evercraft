@@ -128,7 +128,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.5   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.6   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -305,7 +305,7 @@ class Field extends View {
     this.panel(x,y,bw,25,0x162530,0xb98944,.84)
     this.label(x,y,status,14,gold,bw-7)
     if(p&&field>=350){
-      this.label(cx,field-13,(s.worn?s.outfit:'No outfit')+'   •   '+gearName(s.hand)+'   •   '+s.xp+' XP',14)
+      this.label(cx,field-13,(s.worn?s.outfit:'No outfit')+'   •   '+gearName((!t.wait&&World.gatherTool(s,t.k))||s.hand)+'   •   '+s.xp+' XP',14)
     }
     const left=pad*1.5+5,base=h-1.5*pad-6
     if(p) this.add.rectangle(cx,h-bottom/2,w,bottom,0x0b1b29)
@@ -422,7 +422,7 @@ class Bag extends Book {
         this.label(x,y+b/2-10,(active?'✓ ':'')+gearName(id),13,active?gold:white,a-2)
         return ()=>this.changed(World.equip(s,id))
       })
-      this.foot('Tap gear to equip • ✓ worn')
+      this.foot('Gather uses best tool automatically')
       return
     }
     const used=World.items.filter(k=>s[k]).length
@@ -546,7 +546,7 @@ class Growth extends Book {
     this.tabs(['Attributes','Perks'])
     const options=this.page?[
       ['focus','Focus','+1 MP per step'],
-      ['thrift','Thrift','−1 per ingredient • min 1'],
+      ['thrift','Thrift','−2 per ingredient • min 2'],
       ['harvest','Harvest','+1 yield per harvest']
     ]:[
       ['hp','Health',s.hp+' / '+World.health(s)],
@@ -614,7 +614,7 @@ class Interior extends View {
     this.add.image(cx,bottom/2,'rooms',house?'house':'shop').setDisplaySize(Math.max(w,bottom*1.5),bottom)
     this.panel(cx,23,w-10,39)
     this.label(54,23,house?s.cottage?'Cottage':'Shack':'Workshop',16,gold,88)
-    this.label(cx+9,23,house?'ST '+s.st+'/'+World.cap(s):World.tier(s),14,mint,w-182)
+    this.label(cx+9,23,house?'Day '+s.day:World.tier(s),14,mint,w-182)
     this.keys={x:()=>this.leave()}
     this.button(w-38,23,67,40,'Exit',this.keys.x)
     const msg=this.note||(this.edit?'Pick an item, then a space':house?(World.bedRank(s)?'Tap a bed to sleep • Arrange to move':'Beds → Craft a straw pallet'):s.artisan?'Artisan • Fine tools unlocked':!s.spindle?'Upgrade → Spindle':!s.carpenter?'Upgrade → Carpenter bench':!s.loom?'Upgrade → Loom':'Upgrade → Artisan bench')
@@ -736,7 +736,7 @@ class Menu extends Sheet {
       try {
         const raw=await input.files[0].text()
         if(this.scene.isActive()) this.replace(World.parse(raw))
-      }catch{this.note='Need a v0.0.5 save • Unchanged';this.redraw()}
+      }catch{this.note='Need a schema 4 save • Unchanged';this.redraw()}
     }
     input.click()
   }

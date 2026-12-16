@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const W=require('../src/world.js')
 const s=W.start()
 s.seed=4321
+s.tool='Shovel'
 s.hand=''
 function find(k,zone=0){
   for(let y=0;y<160;y++) for(let x=0;x<160;x++){
@@ -23,7 +24,7 @@ assert.equal(s.stones,1)
 assert.equal(W.tile(W.parse(JSON.stringify({...s,x:0,y:0})),s.x,s.y).k,'ground')
 here('deposit')
 assert.match(act('gather'),/pick/)
-Object.assign(s,{sticks:2,stones:4,fiber:1})
+Object.assign(s,{sticks:4,stones:8,fiber:2})
 act('pick')
 assert(s.pick)
 assert.equal(s.sticks+s.stones+s.fiber,0)
@@ -121,7 +122,7 @@ W.transfer(s,1,'stones',false,false)
 assert.equal(s.stones,1)
 const beforeWood=W.stock(s,'wood')
 act('bench')
-assert.equal(W.stock(s,'wood'),beforeWood-4)
+assert.equal(W.stock(s,'wood'),beforeWood-8)
 act('shack')
 assert.match(act('workshop'),/Lumber/)
 for(const id of W.refined) s[id]=50
@@ -185,8 +186,8 @@ assert.deepEqual(W.parse(JSON.stringify(camp)),camp)
 camp.xp=W.threshold(5)
 assert.equal(W.perks(camp),1)
 W.spend(camp,'thrift')
-assert.equal(W.price(camp,'axe').sticks,1)
-assert.equal(W.price(camp,'axe').fiber,1)
+assert.equal(W.price(camp,'axe').sticks,2)
+assert.equal(W.price(camp,'axe').fiber,2)
 assert.equal(W.perks(camp),0)
 for(const patch of [{rooms:null},{stats:{hp:20,mp:0,st:0}},{perks:{focus:2,thrift:0,harvest:0}},{rested:46},{mined:null},{loom:false},{cloth:-1}]){
   assert.throws(()=>W.parse(JSON.stringify({...camp,...patch})))
@@ -212,3 +213,27 @@ for(const id of ['workshop','spindle','carpenter','loom','artisan','steel','quil
   W.act(rich,id)
   assert.equal(JSON.stringify(rich),before,id+' cannot skip refinement')
 }
+
+// A mixed harvesting route never requires opening Gear, even with empty hands.
+const auto=W.start()
+Object.assign(auto,{seed:s.seed,tool:'Hammer',hand:'',axe:true,pick:true,knife:true})
+for(const [kind,item,tool,n] of [
+  ['tree','wood','axe',3],['deposit','stones','pick',3],['fiber','fiber','knife',3],
+  ['stone','stones','Hammer',2],['tree','wood','steel',5],['deposit','stones','drill',5],
+  ['fiber','fiber','shears',5],['food','food','Shovel',2]
+]){
+  if(tool==='steel') Object.assign(auto,{steel:true,drill:true,shears:true,hand:'knife'})
+  if(tool==='Shovel') auto.tool=tool
+  Object.assign(auto,find(kind))
+  auto.used={}
+  const before=auto[item],hand=auto.hand,turn=auto.turn
+  assert.equal(W.gatherTool(auto,kind),tool)
+  W.act(auto,'gather')
+  assert.equal(auto[item]-before,n)
+  assert.equal(auto.hand,hand)
+  assert.equal(auto.turn,turn+1)
+}
+for(const [id,[,bill]] of Object.entries(W.recipes)){
+  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],2*n,id)
+}
+console.log('Automatic tools and doubled prices passed')

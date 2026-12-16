@@ -54,3 +54,7 @@ The v0.0.4 playtest reached advanced tools and beds directly from abundant raw m
 ## EC-0009 • 2026-12-16 • Resolved during testing
 
 After using the workshop, reopening Craft from the field retained the room context. Back returned to the workshop and a subsequent Bag tap reached Fuel. Explicitly reset scene data on field entry to Craft and Bag. Replayed the touch sequence and verified the refined pack page.
+
+## EC-0010 • 2026-12-16 • Resolved in v0.0.6
+
+Switching between trees and deposits forced players through Gear because gathering checked the selected hand. Gather now chooses the best owned tool for each node. Tested mixed harvests with an empty hand and a different tool selected, plus five journeys without manual equipment changes.

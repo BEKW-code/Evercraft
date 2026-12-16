@@ -51,7 +51,7 @@ const World = (() => {
   const title=id=>recipes[id]?.[0]||id
   function price(s,id){
     const bill=recipes[id][1]
-    return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,Math.max(1,n-s.perks.thrift)]))
+    return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,2*Math.max(1,n-s.perks.thrift)]))
   }
   const outfits=['robe','uniform','bibs']
   const structures=['shack','bench','chest','workshop']
@@ -176,6 +176,14 @@ const World = (() => {
     if(station) s.rooms.workshop[s.rooms.workshop.indexOf('')]=station
     const xp=repeat?2:structures.includes(id)||id==='cottage'?12:6
     return award(s,xp)||name+' • +'+xp+' XP'
+  }
+  // Gathering borrows the best carried tool without changing manual equipment.
+  const gatherTools={
+    tree:['steel','axe','Hatchet'], deposit:['drill','pick'],
+    fiber:['shears','knife'], stone:['Hammer'], food:['Shovel']
+  }
+  function gatherTool(s,kind){
+    return gatherTools[kind]?.find(id=>id===s.tool||s[id]===true)||''
   }
   const drops={stick:['sticks',3],stone:['stones',0],deposit:['stones',0],tree:['wood',14],fiber:['fiber',5],food:['food',4]}
   const foods = ['Berries','Mushrooms','Wild roots','Cloudberries']
@@ -351,14 +359,14 @@ const World = (() => {
       if(!drops[t.k]) return 'Stand on a resource'
       if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
-      if(t.k==='tree'&&!['axe','steel','Hatchet'].includes(s.hand)) return 'Equip an axe in Bag'
-      if(t.k==='deposit'&&!['pick','drill'].includes(s.hand)) return 'Equip a pick to mine'
+      const tool=gatherTool(s,t.k)
+      if(t.k==='tree'&&!tool) return 'Craft an axe • Tools'
+      if(t.k==='deposit'&&!tool) return 'Craft a pick • Tools'
       const [item,time]=drops[t.k]
-      const fine={tree:'steel',deposit:'drill',fiber:'shears'}
-      const basic={deposit:'pick',fiber:'knife'}
-      const base=s.hand===fine[t.k]?5:t.k==='tree'||s.hand===basic[t.k]?3:
-        (s.hand==='Shovel'&&t.k==='food')?2:1
-      const count=t.k==='stone'?(s.hand==='Hammer'?2:1):base+Math.floor(s.skill[item]/12)+s.perks.harvest
+      const base=['steel','drill','shears'].includes(tool)?5:
+        ['Hatchet','axe','pick','knife'].includes(tool)?3:
+        ['Shovel','Hammer'].includes(tool)?2:1
+      const count=t.k==='stone'?base:base+Math.floor(s.skill[item]/12)+s.perks.harvest
       const pos=s.x+','+s.y
       if(t.k==='deposit'){
         s.mined[pos]=(s.mined[pos]||0)+1
@@ -418,6 +426,6 @@ const World = (() => {
     }
     return s
   }
-  return {refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

@@ -46,3 +46,8 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Started a separate level-zero world. Reduced resource density, checked starter access and introduced finite outcrops, bare bushes, stumps and day-based regrowth.
 - Added nine intermediate materials, tiered benches, spindle and loom construction. Updated gear, furnishings and building costs.
 - Added paged inventory and storage, workshop upgrade guidance and mobile recipe cards. Added automated fresh-world journeys.
+
+## v0.0.6 • 2026-12-16
+- Gather automatically uses the best available tool. Manual hand selection stays intact.
+- Doubled all recipe inputs after Thrift. Kept yields, stamina costs and saves unchanged.
+- Replaced the shack stamina readout with the day.

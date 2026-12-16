@@ -64,3 +64,7 @@ Harvesting still trains material skills. XP now comes from surveying newly revea
 World generation checks walkable starter supplies within ten tiles of home. Loose stones and exhausted outcrops are finite. Only a pick can work an outcrop. Food, fiber and trees recover after 4, 5 and 14 game days respectively. Branches near mature trees renew after 3 days. Scattered sticks elsewhere are finite. Harvest practice improves renewable yields and mining every twelve uses. Loose stone yields one or two with a hammer.
 
 Raw wood supports primitive construction. The crude bench mills lumber and cuts stone. A workshop houses the bench and enables charcoal and the spindle. Thread enables the carpenter upgrade. Parts allow a loom, cloth and masonry lead to artisan work, and brocade supports the best bed. Upgrading keeps the bench position. A crafting action costs one turn and no stamina. Refining earns no repeat XP. See src/world.js for costs and README for controls.
+
+## v0.0.6 • Gathering and balance
+
+Use the highest-yield carried tool per resource without an equip turn. Trees still require an axe or hatchet and deposits still require a pick. Recipe price is twice the previous discounted amount, minimum two per ingredient. Refinement costs compound across chains. Recheck late-game pacing with players.

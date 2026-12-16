@@ -32,8 +32,6 @@ function journey(s,goal='steel'){
   }
   function gather(item){
     const k={wood:'tree',stones:s.pick?'deposit':'stone',sticks:'stick',fiber:'fiber'}[item]
-    const id={tree:'axe',deposit:'pick',fiber:'knife'}[k]
-    if(id&&s[id]&&s.hand!==id){W.equip(s,id);route.push(['equip',id])}
     walk(t=>t.k===k&&!t.wait)
     if(s.st<2) act('rest')
     const prev=s[item]

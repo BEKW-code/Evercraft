@@ -2,27 +2,43 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
-**v0.0.4 • Room to Grow**
+## v0.0.5 • Earn Your Keep
+
+Start a new world at level zero with a random kit. This playtest leaves older saves in their own browser slots. Only schema 4 saves import here.
+
+1. Gather sticks, stones and fiber. Make a pick and an axe under **Craft → Tools**. Equip the pick for outcrops and the axe for trees. A starter hatchet can already chop.
+2. Return to (0, 0). Make a shack and crude bench in **Craft → Build**. Turn wood into lumber and stones into cut stone under **Mill**. Go back to **Build** for the workshop.
+3. **Shop** shows the upgrade path. Build a spindle, upgrade the bench to carpenter, build the loom and upgrade to artisan. You can also tap the workshop and choose **Upgrade**.
+4. Use **More → Weave** for thread, cloth and brocade. **More → Fuel** turns sticks into kindling and combines it with wood for charcoal. **Mill** also makes parts and masonry. Fine tools require an artisan bench.
+5. Tap the heading in your pack or chest to cycle through materials. Recipe cards show available amounts over required amounts. At home this includes stored stacks.
+
+| Upgrade costs | Carpenter workshop | Refined stacks |
+|---|---|---|
+| ![Shop](docs/screens/v5shop.png) | ![Workshop](docs/screens/v5mid.png) | ![Pack](docs/screens/v5pack.png) |
+
+Loose stones stay gone. Outcrops last five strikes. Sleep at home to advance the day. Food returns in four days, fiber in five and trees in fourteen. Sticks return after three days near mature trees. Explore beyond the first clearing for more.
+
+### Home and leveling
 
 At home (0, 0), tap the shack or workshop. Inside, **Arrange** lets you pick an item and then a destination. Occupied spots swap. Select a decoration to store it and use **Decor** to place it again. **Beds** includes the cottage expansion. Sleep after each upgrade for a bigger stamina reserve.
 
 Tap your level or health bars to spend three points per level. Each point buys 5 HP, stamina or mana. Every fifth level unlocks a perk point. Gathering trains skills. Explore new ground and craft to level up.
 
-Keyboard shortcuts include H for the shack, J for the workshop, L for leveling, A for Arrange and X to exit. In a room, use 1–9 for spaces in reading order. Use B for Beds or Build, D for Decor and S for Sleep or Storage. In the level screen A and P select tabs and 1–3 assign points.
+Keyboard shortcuts include H for the shack, J for the workshop, L for leveling, A for Arrange and X to exit. In a room, use 1–9 for spaces in reading order. Use B for Beds or Upgrade, D for Decor and S for Sleep or Storage. In the level screen A and P select tabs and 1–3 assign points.
 
 | Cottage | Workshop | Character |
 |---|---|---|
 | ![Furnished cottage](docs/screens/house.png) | ![Workshop](docs/screens/work.png) | ![Advancement](docs/screens/stats.png) |
 
-Captured in Chromium at 270 × 540 with a test save.
+These three earlier captures show v0.0.4. The workshop now starts with only the bench.
 
 **Field guide**
 
-- At (0, 0), open **Craft → Build**. A shack needs 6 sticks, 4 stones and 4 fiber. Equip an axe to gather wood. A workbench unlocks outfits. Add a workshop for fine tools.
+- At (0, 0), open **Craft → Build**. A shack needs 6 sticks, 4 stones and 4 fiber. Equip an axe to gather wood. A loom unlocks basic outfits.
 - Open **Bag → Gear** to toggle an outfit, tool or lining. **Bag → Chest** switches between storage and withdrawal at home. Tap the chest number to cycle chests. Home recipes use carried materials first, then storage.
 - Tap **Map** in the direction pad or press M to see explored land. Tap terrain to pan. Zoom cycles scales and Me recenters. Recall sends you home for 80 MP. Sleep at home to refill mana.
 - Food restores up to 25 stamina, 10 HP and 8 mana, with a four-second cooldown. Eating stops at full stamina.
-- Keyboard tabs use their first letters. Numbers select items in reading order. In storage use N for next chest, T to toggle direction and A to switch quantity. Escape returns to the field.
+- Craft shortcuts are T, B, M, S, U, W, G and F for Tools, Build, Mill, Shop, Fuel, Weave, Gear and Fine. M cycles pack and chest materials. Numbers select items in reading order. In storage use N for next chest, T to toggle direction and A to switch quantity. Escape returns to the field.
 
 Evercraft runs in Phaser 3.90. Tap a resource to walk to it, then Gather. Hold an arrow for repeated steps. Try crafting a knife from one stick, two stones and one fiber. Sleep at (0, 0). Camp appears away from home at low stamina. Tap ☰ for fullscreen, saves and Errata. Portrait puts controls below the field. Landscape places them at the sides.
 

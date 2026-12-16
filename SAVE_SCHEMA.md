@@ -11,7 +11,7 @@ One JSON object under localStorage key `evercraft-v1`. Same structure in exporte
 
 If the current key is absent, read evercraft-prototype without deleting it. Unversioned saves use the same terrain hash. Missing day defaults to 1, skills, fiber, wood and fullUntil to zero, equipment flags to false. Legacy true depletion markers expire after 40 additional turns. Unsupported versions and malformed imports are rejected. Failed browser storage requires an exported backup.
 
-## Active schema 2 • 2026-12-16
+## Historical schema 2 • 2026-12-16
 
 Autosave under evercraft-v2. If absent, read evercraft-v1 then evercraft-prototype. Older keys stay intact. Under version 2 the original tool and outfit fields remain starter tool and selected clothing. The legacy fullUntil field is retained but ignored. Additional fields are as follows.
 
@@ -21,7 +21,7 @@ Autosave under evercraft-v2. If absent, read evercraft-v1 then evercraft-prototy
 - seen maps revealed coordinate pairs to true. nextMeal is a nonnegative Unix millisecond deadline.
 - Migration equips the previous outfit and lining, then the first owned axe, pick or knife, falling back to the starter. New buildings and chests start empty. Digestion resets. Coordinates and terrain hash persist, biome thresholds change. Discovery starts around home and the current position because older saves had no route history.
 
-## Active schema 3 • 2026-12-16
+## Historical schema 3 • 2026-12-16
 
 Read evercraft-v3, then evercraft-v2, evercraft-v1 and evercraft-prototype in priority order. Older keys remain intact. Convert schema 2 lifetime XP into the equivalent level and fractional progress on the new curve, rounding down to whole XP. Unspent points derive from level minus allocations. The automatic 2 stamina per level is retired and current stamina is clamped to its recalculated cap. Existing workshops receive movable stations.
 
@@ -29,3 +29,11 @@ Read evercraft-v3, then evercraft-v2, evercraft-v1 and evercraft-prototype in pr
 - survey counts 0–24 newly discovered cells towards the next XP. rested holds the last sleep bonus, bounded by bed tier.
 - cottage is boolean. rooms.shack contains six or nine item IDs and rooms.workshop contains six. Empty spaces use empty strings. At most one bed is allowed. Finished workshops have exactly one bench, loom and anvil. stored counts flowers, rug, lamp and books.
 - Layouts, purchases and storage persist. Resume opens the field at the saved coordinates.
+
+## Active schema 4 • 2026-12-16
+
+v0.0.5 deliberately starts a separate world in evercraft-v4. Changed terrain and finite resources make prior depletion records incompatible. No fallback or automatic conversion. Earlier browser keys remain untouched. Import requires version 4 and validation before replacement.
+
+- used maps coordinates to the absolute return day or -1 for permanent depletion. mined counts strikes per outcrop from 1 to 5. The fifth requires a permanent depletion marker.
+- Inventory and chests accept lumber, cut, parts, masonry, kindling, charcoal, thread, cloth and brocade alongside raw stacks.
+- spindle, carpenter, loom and artisan form a boolean prerequisite sequence after workshop. The room keeps the same bench slot and adds spindle, loom and anvil as earned. The new workshop starts with one bench.

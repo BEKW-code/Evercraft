@@ -46,3 +46,11 @@ Every ten harvests granted an automatic stamina level, making early progression 
 ## EC-0007 • 2026-12-16 • Resolved during testing
 
 At 480 × 215 the status strip obscured building labels. Moved the strip below the character on short home views and rechecked the capture. Related to EC-0001 and EC-0004.
+
+## EC-0008 • 2026-12-16 • Addressed in v0.0.5
+
+The v0.0.4 playtest reached advanced tools and beds directly from abundant raw materials. Workstations arrived with the building. Added refinement, station prerequisites, finite stone and day-based recovery. Fresh-world journeys complete the new chain. Player assessment of pacing remains open.
+
+## EC-0009 • 2026-12-16 • Resolved during testing
+
+After using the workshop, reopening Craft from the field retained the room context. Back returned to the workshop and a subsequent Bag tap reached Fuel. Explicitly reset scene data on field entry to Craft and Bag. Replayed the touch sequence and verified the refined pack page.

@@ -40,3 +40,9 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Added enterable homes and workshops, movable stations, four decorations, three bed tiers and a cottage expansion.
 - Separated gathering skills from character advancement. Added stat choices, ranked perks and schema 3 migration.
 - Added room and furniture art, browser screenshots and regression tests.
+
+## v0.0.5 • Earn Your Keep • 2026-12-16
+
+- Started a separate level-zero world. Reduced resource density, checked starter access and introduced finite outcrops, bare bushes, stumps and day-based regrowth.
+- Added nine intermediate materials, tiered benches, spindle and loom construction. Updated gear, furnishings and building costs.
+- Added paged inventory and storage, workshop upgrade guidance and mobile recipe cards. Added automated fresh-world journeys.

@@ -1,9 +1,13 @@
-# Evercraft • 2026-12-16 • v0.0.4
+# Evercraft • 2026-12-16 • v0.0.5
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
 Read AGENTS.md, README.md, DESIGN.md, SAVE_SCHEMA.md, CHANGELOG.md and ERRATA.md. src/world.js owns simulation and migration. src/game.js owns Phaser scenes. index.html boots local MIT Phaser 3.90. assets/rooms.webp and furniture.webp are new generated art sheets. docs/screens has touch test captures.
 
-Verified node tests/world.cjs and Chromium touch emulation. Seeded test materials enabled all structures, all beds, a cottage, four decorations, rearrangement, sleep, workshop loom, stat allocation, perk selection and reload. Also tested active gear, storage, Recall, fullscreen-size layout changes, eating limits, export/import, malformed import and offline reload. Tested an old cached v0.0.3 installation upgrading to v0.0.4 locally. Movement checked from 270×540 and 480×215 through 1280×720. Actual Tank Mini hardware remains untested for this version.
+assets/mill.webp contains original generated resource, intermediate and station sprites. See README for the route. Keep the new evercraft-v4 slot separate from historical saves.
 
-Interiors are interactive room layouts. They use tap-to-place and fixed slots. Exterior building positions remain fixed, and outfits still share a walking sprite. Next playtest the XP pace, thumb reach, furniture layout and sleep rewards. Keep abundance generous and avoid weight and durability mechanics. Combat, escape, potions, agriculture, automation, vehicles, defenses, Two Legacies and New Game Plus remain future work.
+Run node tests/world.cjs and node tests/journey.cjs. The latter walks five fresh worlds through a fine axe with normal actions and checks save round trips. These automated routes return home frequently. Their turn counts are a comparison baseline, not predicted player times.
+
+Verified both suites, a cached v0.0.4 to v0.0.5 update with the old save intact, and Chromium touch emulation at 270×540. Replayed the journey between touch checks for workshop construction, blocked upgrades, artisan upgrade, fine axe, bag pages and offline resume. Inspected 480×215 landscape menus. Actual Tank Mini hardware still needs a player test.
+
+Next test whether players find the spindle, whether the first lumber feels earned and whether the outcrop supply encourages exploration. Part two includes upgrading or reclaiming old tools and deeper furniture progression. Keep inventory weightless and skip durability. Farming, combat, automation and vehicles remain future systems.

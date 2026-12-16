@@ -3,31 +3,56 @@ const World = (() => {
   const clothes = ['Wizard robe','BDUs','Overalls']
   const tools = ['Hatchet','Hammer','Shovel']
   const choose = list => list[Math.floor(Math.random()*list.length)]
-  const recipes = {
-    straw:['Straw pallet',2,0,5,0,'Sleep • +10 stamina'],
-    timber:['Wooden bed',2,0,6,5,'Sleep • +25 stamina'],
-    quilt:['Quilted bed',0,0,15,8,'Sleep • +45 stamina'],
-    cottage:['Cottage',6,12,6,16,'Expand to 9 spaces'],
-    flowers:['Wildflowers',1,1,2,0,'Potted blooms'],
-    rug:['Woven rug',0,0,5,0,'Teal wool'],
-    lamp:['Lantern',2,2,1,0,'Warm light'],
-    books:['Bookcase',1,0,2,4,'Library shelf'],
-    axe: ['Stone axe',2,3,1,0,'Cut trees for wood'],
-    pick: ['Stone pick',2,4,1,0,'Triple stone yield'],
-    knife: ['Stone knife',1,2,1,0,'Triple fiber yield'],
-    lining: ['Coat lining',0,0,5,2,'Enter the tundra'],
-    shack: ['Shack',6,4,4,0,'+20 max stamina'],
-    bench: ['Workbench',2,2,1,3,'Unlock tailoring'],
-    chest: ['Chest',2,1,2,3,'Store 3 stacks each'],
-    workshop: ['Workshop',4,8,5,8,'Unlock fine tools'],
-    robe: ['Wizard robe',0,0,8,1,'+20 max mana'],
-    uniform: ['BDUs',0,2,8,0,'+15 stamina'],
-    bibs: ['Overalls',2,0,6,0,'+2 pack slots'],
-    steel: ['Fine axe',2,6,3,4,'5 wood per tree'],
-    drill: ['Fine pick',3,8,2,4,'5 stones per pile'],
-    shears: ['Fine knife',2,5,4,3,'5 fiber per plant']
+  // Each entry carries its actual bill of materials. No recipe can exchange
+  // surplus raw stock for an intermediate or skip the station check.
+  const recipes={
+    axe:['Stone axe',{sticks:2,stones:3,fiber:1},'Chop trees'],
+    pick:['Stone pick',{sticks:2,stones:4,fiber:1},'Mine outcrops'],
+    knife:['Stone knife',{sticks:1,stones:2,fiber:1},'Triple fiber yield'],
+    lining:['Coat lining',{cloth:3,thread:2},'Enter the tundra','loom'],
+    shack:['Shack',{sticks:6,stones:4,fiber:4},'+20 max stamina'],
+    bench:['Crude bench',{wood:4,sticks:3,stones:2,fiber:3},'Saw lumber • cut stone'],
+    chest:['Chest',{wood:3,sticks:2,fiber:2},'Store 3 stacks'],
+    workshop:['Workshop',{wood:6,lumber:5,cut:3,fiber:4},'Spindle • bench upgrades','bench'],
+    spindle:['Spindle',{lumber:3,sticks:3,fiber:3},'Spin thread','workshop'],
+    carpenter:['Carpenter bench',{lumber:8,cut:5,thread:4},'Make parts • build loom','spindle'],
+    loom:['Loom',{parts:3,lumber:5,thread:4},'Weave cloth • outfits','carpenter'],
+    artisan:['Artisan bench',{parts:6,masonry:4,cloth:3,charcoal:4},'Fine tools • brocade','loom'],
+    lumber:['Lumber',{wood:2},'Boards for building','bench'],
+    parts:['Parts',{lumber:2,cut:1},'Precision fittings','carpenter'],
+    cut:['Cut stone',{stones:3},'Shape blocks','bench'],
+    masonry:['Masonry',{cut:2,charcoal:1},'Finish stonework','carpenter'],
+    kindling:['Kindling',{sticks:2},'Quick-burning fuel'],
+    charcoal:['Charcoal',{kindling:1,wood:2},'Fire the kiln','workshop'],
+    thread:['Thread',{fiber:3},'Spin plant fiber','spindle'],
+    cloth:['Cloth',{thread:3},'Weave thread','loom'],
+    brocade:['Brocade',{cloth:2,thread:2},'Advanced textile','artisan'],
+    robe:['Wizard robe',{brocade:2,thread:3},'+20 max mana','artisan'],
+    uniform:['BDUs',{cloth:4,thread:3},'+15 stamina','loom'],
+    bibs:['Overalls',{cloth:3,thread:2},'+2 pack slots','loom'],
+    steel:['Fine axe',{parts:3,cut:3,charcoal:2,cloth:1},'5 wood per tree','artisan'],
+    drill:['Fine pick',{parts:3,masonry:2,charcoal:3},'5 stones per strike','artisan'],
+    shears:['Fine knife',{parts:2,cut:2,charcoal:2},'5 fiber per plant','artisan'],
+    straw:['Straw pallet',{sticks:2,fiber:5},'Sleep • +10 stamina'],
+    timber:['Wooden bed',{lumber:4,thread:3},'Sleep • +25 stamina','spindle'],
+    quilt:['Quilted bed',{brocade:2,cloth:2,parts:2},'Sleep • +45 stamina','artisan'],
+    cottage:['Cottage',{parts:4,masonry:4,lumber:8},'Expand to 9 spaces','carpenter'],
+    flowers:['Wildflowers',{sticks:1,stones:1,fiber:2},'Potted blooms'],
+    rug:['Woven rug',{cloth:2},'Teal wool','loom'],
+    lamp:['Lantern',{sticks:2,stones:2,kindling:1},'Warm light'],
+    books:['Bookcase',{lumber:3,parts:1},'Library shelf','carpenter']
   }
-  const items=['food','water','sticks','stones','fiber','wood']
+  const refined=['thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade']
+  const items=['food','water','sticks','stones','fiber','wood',...refined]
+  const stations=['bench','spindle','loom','anvil']
+  const upgrades=['spindle','carpenter','loom','artisan']
+  const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
+  const outputs={lumber:2,kindling:2,thread:2,charcoal:2}
+  const title=id=>recipes[id]?.[0]||id
+  function price(s,id){
+    const bill=recipes[id][1]
+    return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,Math.max(1,n-s.perks.thrift)]))
+  }
   const outfits=['robe','uniform','bibs']
   const structures=['shack','bench','chest','workshop']
   const implementsList=['axe','pick','knife','steel','drill','shears']
@@ -43,7 +68,10 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=2
+    s.version=4
+    for(const id of refined) s[id]=0
+    for(const id of upgrades) s[id]=false
+    s.mined={}
     s.worn=true
     s.hand=['axe','pick','knife'].find(k=>s[k])||s.tool
     s.insulated=s.lining
@@ -86,6 +114,7 @@ const World = (() => {
   const stock=(s,k)=>s[k]+(home(s)?s.chests.reduce((n,b)=>n+b[k],0):0)
   function need(s,id){
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
+    if(!home(s)&&!['axe','pick','knife'].includes(id)) return 'Return to (0, 0)'
     if(furnishings.includes(id)){
       if(!home(s)||!s.shack) return 'Enter your shack'
       if(id==='cottage'&&s.cottage) return 'Owned'
@@ -96,14 +125,15 @@ const World = (() => {
       if(id!=='cottage'&&!s.rooms.shack.includes('')&&!(beds.includes(id)&&bedRank(s))) return 'Expand or store decor'
     }else if(outfits.includes(id)){
       if(s.wardrobe.includes(recipes[id][0])) return 'Owned'
-      if(!s.bench) return 'Build a workbench'
-    }else if(id!=='chest'&&s[id]) return 'Owned'
-    if((structures.includes(id)||outfits.includes(id)||implementsList.slice(3).includes(id))&&!home(s)) return 'Return to (0, 0)'
-    if(id==='workshop'&&(!s.shack||!s.bench)) return 'Need shack + bench'
-    if(implementsList.slice(3).includes(id)&&!s.workshop) return 'Build a workshop'
+    }else if(!refined.includes(id)&&id!=='chest'&&s[id]) return 'Owned'
     if(decor.includes(id)&&s.stored[id]) return ''
-    if(items.slice(2).some((k,i)=>stock(s,k)<price(s,id)[i+1])) return 'Need materials'
-    return s.st?'':'Rest or eat first'
+    if(id==='workshop'&&!s.shack) return 'Build a shack first'
+    const gate=recipes[id][3]
+    if(gate&&!s[gate]) return 'Need '+title(gate)
+    for(const [k,n] of Object.entries(price(s,id))){
+      if(stock(s,k)<n) return 'Short '+(n-stock(s,k))+' '+title(k)
+    }
+    return ''
   }
   function craft(s,id){
     const reason=need(s,id)
@@ -113,18 +143,22 @@ const World = (() => {
       s.rooms.shack[s.rooms.shack.indexOf('')]=id
       return 'Placed from storage'
     }
-    const [name,...cost]=price(s,id)
-    items.slice(2).forEach((k,i)=>{
-      let remaining=cost[i]
+    const name=title(id)
+    for(const [k,n] of Object.entries(price(s,id))){
+      let remaining=n
       for(const src of [s,...(home(s)?s.chests:[])]){
         const used=Math.min(src[k],remaining)
         src[k]-=used
         remaining-=used
         if(!remaining) break
       }
-    })
-    s.st--
+    }
     s.turn++
+    if(refined.includes(id)){
+      const amount=outputs[id]||1
+      s[id]+=amount
+      return '+'+amount+' '+name+' • '+stock(s,id)+' available'
+    }
     const cells=s.rooms.shack
     const repeat=(id==='chest'&&s.chests.length)||decor.includes(id)
     if(id==='cottage'){
@@ -138,11 +172,12 @@ const World = (() => {
     else s[id]=true
     if(implementsList.includes(id)) s.hand=id
     if(id==='lining') s.insulated=true
-    if(id==='workshop') s.rooms.workshop.splice(0,3,...stations)
+    const station={workshop:'bench',spindle:'spindle',loom:'loom',artisan:'anvil'}[id]
+    if(station) s.rooms.workshop[s.rooms.workshop.indexOf('')]=station
     const xp=repeat?2:structures.includes(id)||id==='cottage'?12:6
     return award(s,xp)||name+' • +'+xp+' XP'
   }
-  const drops = {stick:['sticks',40],stone:['stones',80],fiber:['fiber',24],tree:['wood',60],food:['food',30]}
+  const drops={stick:['sticks',3],stone:['stones',0],deposit:['stones',0],tree:['wood',14],fiber:['fiber',5],food:['food',4]}
   const foods = ['Berries','Mushrooms','Wild roots','Cloudberries']
   const dirs = [[1,0],[-1,0],[0,1],[0,-1]]
   const threshold=n=>25*n+5*n*n
@@ -155,11 +190,7 @@ const World = (() => {
   const beds=['straw','timber','quilt']
   const decor=['flowers','rug','lamp','books']
   const furnishings=[...beds,...decor,'cottage']
-  const stations=['bench','loom','anvil']
   function settle(s){
-    const rank=Math.floor(s.xp/10)
-    s.xp=threshold(rank)+Math.floor((s.xp%10)*(30+10*rank)/10)
-    s.version=3
     s.stats={hp:0,st:0,mp:0}
     s.perks={focus:0,thrift:0,harvest:0}
     s.survey=0
@@ -167,7 +198,6 @@ const World = (() => {
     s.rested=0
     s.cottage=false
     s.rooms={shack:Array(6).fill(''),workshop:Array(6).fill('')}
-    if(s.workshop) s.rooms.workshop.splice(0,3,...stations)
     s.st=Math.min(s.st,cap(s))
   }
   function spend(s,id){
@@ -193,14 +223,10 @@ const World = (() => {
     return true
   }
   const bedRank=s=>beds.findIndex(id=>s.rooms.shack.includes(id))+1
-  function price(s,id){
-    const [name,a,b,c,d,effect]=recipes[id]
-    return [name,a,b,c,d,effect].map((v,i)=>i>0&&i<5&&v>1?Math.max(1,v-s.perks.thrift):v)
-  }
-  const slots = s => s.worn&&s.outfit==='Overalls'?10:8
+  const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({sticks:0,stones:0,fiber:0,wood:0,food:0})
   function start(){
-    let s = {version:1,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {version:4,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,food:choose([2,3,4]),water:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -208,18 +234,53 @@ const World = (() => {
     settle(s)
     s.st=cap(s)
     s.mp=mana(s)
-    // Roll another seed if ponds surround the starting square.
-    while(dirs.every(([x,y])=>tile(s,x,y).k==='water')) s.seed++
+    while(!viable(s)) s.seed++
     return s
   }
-  function tile(s,x=s.x,y=s.y){
+  function roll(s,x,y){
     let n=Math.imul(x,374761393)^Math.imul(y,668265263)^s.seed
     n=Math.imul(n^(n>>>13),1274126177)
-    const r=((n^(n>>>16))>>>0)/4294967296
+    return ((n^(n>>>16))>>>0)/4294967296
+  }
+  const isTree=r=>r>=.133&&r<.193
+  function tile(s,x=s.x,y=s.y){
+    const r=roll(s,x,y),key=x+','+y
     const zone=Math.min(3,Math.floor(Math.max(Math.abs(x),Math.abs(y))/48))
-    const k=!x&&!y?'home':r<.07?'water':r<.13?'food':r<.22?'stone':r<.34?'stick':r<.43?'tree':r<.51?'fiber':'ground'
-    return {k,zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],
-      name:k==='food'?foods[zone]:k[0].toUpperCase()+k.slice(1),wait:Math.max(0,(s.used[x+','+y]||0)-s.turn)}
+    let k=!x&&!y?'home':r<.044?'water':r<.085?'food':r<.12?'stone':r<.133?'deposit':isTree(r)?'tree':r<.247?'fiber':r<.285?'stick':'ground'
+    // Fallen branches collect beside mature trees. Other scattered sticks are finite.
+    let nearby=false,live=false
+    if(k==='stick'||(r>=.285&&r<.37)){
+      for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
+        const a=x+dx,b=y+dy
+        if((a||b)&&isTree(roll(s,a,b))){
+          nearby=true
+          if(!(s.used[a+','+b]>s.day)) live=true
+        }
+      }
+      if(nearby) k='stick'
+    }
+    const mark=s.used[key]||0
+    const wait=Math.max(0,mark-s.day)
+    if(mark===-1||k==='stick'&&mark&&!live) k='ground'
+    const name=k==='food'?foods[zone]:k==='deposit'?'Outcrop':k[0].toUpperCase()+k.slice(1)
+    return {k,zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],name,wait,nearby}
+  }
+  function viable(s){
+    // Check reachability, not just counts across a pond.
+    const queue=[[0,0]],seen=new Set(['0,0']),counts={}
+    for(const [x,y] of queue){
+      for(const [dx,dy] of dirs){
+        const a=x+dx,b=y+dy,key=a+','+b
+        if(Math.max(Math.abs(a),Math.abs(b))>10||seen.has(key)) continue
+        seen.add(key)
+        const {k}=tile(s,a,b)
+        if(k==='water') continue
+        counts[k]=(counts[k]||0)+1
+        queue.push([a,b])
+        if(counts.stone>=8&&counts.stick>=6&&counts.fiber>=5&&counts.tree>=3&&counts.deposit&&counts.food) return true
+      }
+    }
+    return false
   }
   function near(s){
     return dirs.some(([x,y])=>tile(s,s.x+x,s.y+y).k==='water')
@@ -288,21 +349,26 @@ const World = (() => {
     }
     if(key==='gather'){
       if(!drops[t.k]) return 'Stand on a resource'
-      if(t.wait) return 'Regrows in '+t.wait+' turns'
+      if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
       if(t.k==='tree'&&!['axe','steel','Hatchet'].includes(s.hand)) return 'Equip an axe in Bag'
+      if(t.k==='deposit'&&!['pick','drill'].includes(s.hand)) return 'Equip a pick to mine'
       const [item,time]=drops[t.k]
-      const fine={tree:'steel',stone:'drill',fiber:'shears'}
-      const basic={stone:'pick',fiber:'knife'}
+      const fine={tree:'steel',deposit:'drill',fiber:'shears'}
+      const basic={deposit:'pick',fiber:'knife'}
       const base=s.hand===fine[t.k]?5:t.k==='tree'||s.hand===basic[t.k]?3:
-        (s.hand==='Hammer'&&t.k==='stone')||(s.hand==='Shovel'&&t.k==='food')?2:1
-      const count=base+Math.floor(s.skill[item]/5)+s.perks.harvest
-      s.used[s.x+','+s.y]=s.turn+time
+        (s.hand==='Shovel'&&t.k==='food')?2:1
+      const count=t.k==='stone'?(s.hand==='Hammer'?2:1):base+Math.floor(s.skill[item]/12)+s.perks.harvest
+      const pos=s.x+','+s.y
+      if(t.k==='deposit'){
+        s.mined[pos]=(s.mined[pos]||0)+1
+        if(s.mined[pos]>=5) s.used[pos]=-1
+      }else s.used[pos]=!time||t.k==='stick'&&!t.nearby?-1:s.day+time
       s[item]+=count
       s.skill[item]++
       s.st-=2
       s.turn++
-      return '+'+count+' '+(item==='food'?t.name:item)+(s.skill[item]%5?'':' • Skill up')
+      return '+'+count+' '+(item==='food'?t.name:item)+(s.skill[item]%12?'':' • Skill up')
     }
     return craft(s,key)
   }
@@ -311,19 +377,20 @@ const World = (() => {
     const valid=(n,min=0)=>Number.isSafeInteger(n)&&n>=min
     const check=b=>{if(!b) throw Error('Invalid save')}
     check(v&&typeof v==='object'&&v.used&&typeof v.used==='object'&&!Array.isArray(v.used))
-    const old=v.version===undefined
-    check(old||[1,2,3].includes(v.version))
-    const s=old?{version:1,skill:practice(),day:1,fiber:0,wood:0,fullUntil:0,axe:false,pick:false,knife:false,lining:false,...v}:v
+    check(v.version===4)
+    const s=v
+    check(refined.every(k=>valid(s[k]))&&upgrades.every(k=>typeof s[k]==='boolean'))
+    for(const k of upgrades) check(!s[k]||s[recipes[k][3]])
+    check(!(s.steel||s.drill||s.shears)||s.artisan)
+    check(s.mined&&typeof s.mined==='object'&&!Array.isArray(s.mined))
+    for(const [pos,count] of Object.entries(s.mined)){
+      check(/^-?\d+,-?\d+$/.test(pos)&&valid(count,1)&&count<=5&&(count===5)===(s.used[pos]===-1))
+    }
     check(clothes.includes(s.outfit)&&tools.includes(s.tool)&&valid(s.day,1))
     for(const k of ['seed','turn','xp','hp','st','mp','food','water','fiber','sticks','stones','wood','fullUntil']) check(valid(s[k]))
     for(const k of ['axe','pick','knife','lining']) check(typeof s[k]==='boolean')
     for(const k of Object.keys(practice())) check(valid(s.skill?.[k]))
     check(Number.isSafeInteger(s.x)&&Number.isSafeInteger(s.y))
-    if(s.version===1) upgrade(s)
-    if(s.version===2){
-      check(s.st<=100+2*Math.floor(s.xp/10)+(s.worn&&s.outfit==='BDUs'?15:0)+(s.shack?20:0))
-      settle(s)
-    }
     check(valid(s.xp)&&valid(s.survey)&&s.survey<25)
     check(['hp','st','mp'].every(k=>valid(s.stats?.[k]))&&points(s)>=0)
     check(['focus','thrift','harvest'].every(k=>valid(s.perks?.[k]))&&perks(s)>=0)
@@ -333,7 +400,7 @@ const World = (() => {
     check(Array.isArray(hall)&&hall.length===(s.cottage?9:6)&&hall.every(k=>k===''||s.shack&&[...beds,...decor].includes(k)))
     check(hall.filter(k=>beds.includes(k)).length<=1&&[0,10,25,45].indexOf(s.rested)>=0&&[0,10,25,45].indexOf(s.rested)<=bedRank(s))
     check(Array.isArray(shop)&&shop.length===6&&shop.every(k=>k===''||stations.includes(k)))
-    check(stations.every(k=>shop.filter(id=>id===k).length===(s.workshop?1:0)))
+    check(stations.every((k,i)=>shop.filter(id=>id===k).length===Number([s.workshop,s.spindle,s.loom,s.artisan][i])))
     for(const k of ['worn','insulated','shack','bench','workshop','steel','drill','shears']) check(typeof s[k]==='boolean')
     check(!s.insulated||s.lining)
     check(!s.workshop||(s.shack&&s.bench))
@@ -347,11 +414,10 @@ const World = (() => {
     check(tile(s).k!=='water'&&(s.insulated||tile(s).zone<3))
     for(const [key,value] of Object.entries(s.used)){
       check(/^-?\d+,-?\d+$/.test(key))
-      if(old&&value===true) s.used[key]=s.turn+40
-      else check(valid(value))
+      check(value===-1||valid(value))
     }
     return s
   }
-  return {health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

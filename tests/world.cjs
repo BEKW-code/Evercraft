@@ -13,30 +13,42 @@ function find(k,zone=0){
 const here=k=>Object.assign(s,find(k))
 const act=(...args)=>W.act(s,...args)
 for(let i=0;i<4;i++) assert(find('food',i))
-here('stick')
-act('gather')
-act('gather')
-assert.equal(s.sticks,1)
-s.turn+=40
-act('gather')
-assert.equal(s.sticks,2)
 here('stone')
-for(let i=0;i<4;i++){act('gather');s.turn+=80}
-act('pick')
-assert(!s.pick)
-here('fiber')
 act('gather')
+s.turn+=1000
+s.day+=100
+assert.equal(W.tile(s).k,'ground')
+act('gather')
+assert.equal(s.stones,1)
+assert.equal(W.tile(W.parse(JSON.stringify({...s,x:0,y:0})),s.x,s.y).k,'ground')
+here('deposit')
+assert.match(act('gather'),/pick/)
+Object.assign(s,{sticks:2,stones:4,fiber:1})
 act('pick')
 assert(s.pick)
 assert.equal(s.sticks+s.stones+s.fiber,0)
-here('stone')
+for(let i=0;i<5;i++){
+  act("gather")
+  assert.equal(W.parse(JSON.stringify({...s,x:0,y:0})).mined[s.x+","+s.y],i+1)
+}
+assert.equal(s.stones,15)
+assert.equal(W.tile(s).k,'ground')
+here('tree')
+s.tool=s.hand='Hatchet'
 act('gather')
-assert.equal(s.stones,3)
-s.turn+=80
+assert.equal(W.tile(s).wait,14)
+s.turn+=2000
+assert.equal(W.tile(s).wait,14)
+s.day+=14
+assert.equal(W.tile(s).wait,0)
+here('food')
 act('gather')
-assert.equal(s.stones,7)
-s.turn+=80
+assert.equal(W.tile(s).wait,4)
+s.day+=4
+assert.equal(W.tile(s).wait,0)
+here('fiber')
 act('gather')
+assert.equal(W.tile(s).wait,5)
 assert.equal(W.level(s),0)
 s.st=1
 act('eat')
@@ -48,7 +60,7 @@ act('rest')
 assert.equal(s.st,12)
 Object.assign(s,{x:0,y:0})
 act('rest')
-assert.equal(s.day,2)
+assert.equal(s.day,120)
 assert.equal(s.st,W.cap(s))
 const water=find('water')
 s.x=water.x-1
@@ -67,13 +79,13 @@ act('move',1,0)
 assert.equal(s.x,143)
 s.wood=2
 s.fiber=5
-act('lining')
+s.lining=s.insulated=true
 act('move',1,0)
 assert.equal(s.x,144)
 assert.deepEqual(W.parse(JSON.stringify(s)),s)
 const old={x:0,y:0,hp:100,st:100,mp:100,xp:3,seed:321,food:3,water:1,sticks:2,stones:2,turn:10,used:{'1,2':true},outfit:'BDUs',tool:'Hammer'}
-assert.equal(W.parse(JSON.stringify(old)).used['1,2'],50)
-for(const patch of [{version:4},{used:{bad:2}},{food:-1},{x:null},{knife:3},{skill:[]},{day:0}]){
+assert.throws(()=>W.parse(JSON.stringify(old)))
+for(const patch of [{version:3},{used:{bad:2}},{food:-1},{x:null},{knife:3},{skill:[]},{day:0}]){
   assert.throws(()=>W.parse(JSON.stringify({...s,...patch})))
 }
 console.log('World tests passed')
@@ -109,9 +121,14 @@ W.transfer(s,1,'stones',false,false)
 assert.equal(s.stones,1)
 const beforeWood=W.stock(s,'wood')
 act('bench')
-assert.equal(W.stock(s,'wood'),beforeWood-3)
+assert.equal(W.stock(s,'wood'),beforeWood-4)
 act('shack')
+assert.match(act('workshop'),/Lumber/)
+for(const id of W.refined) s[id]=50
 act('workshop')
+assert.match(act('steel'),/Artisan/)
+assert.match(act('artisan'),/Loom/)
+for(const id of W.upgrades) act(id)
 act('steel')
 assert(s.workshop&&s.bench&&s.shack&&s.steel)
 assert.equal(s.hand,'steel')
@@ -131,9 +148,6 @@ s.mp=79
 assert.equal(act('recall'),'Need 80 mana')
 assert(!W.home(s))
 assert.match(W.transfer(s,0,'wood',false,true),/Return/)
-const legacy={...old,version:1,used:{},skill:s.skill,day:4,knife:true,pick:true,axe:false,lining:true,fiber:2,wood:3,fullUntil:25}
-const migrated=W.parse(JSON.stringify(legacy))
-assert(migrated.insulated&&migrated.knife&&migrated.pick&&migrated.version===3)
 for(const patch of [{chests:[{}]},{seen:{}},{wardrobe:[]},{hand:'unknown'}]) assert.throws(()=>W.parse(JSON.stringify({...s,...patch})))
 console.log('Homestead tests passed')
 const camp=W.start()
@@ -142,6 +156,8 @@ const doAtHome=id=>W.act(camp,id)
 assert.match(doAtHome('straw'),/shack/)
 doAtHome('shack')
 assert.match(doAtHome('quilt'),/first/)
+for(const id of W.refined) camp[id]=100
+for(const id of ['bench','workshop',...W.upgrades]) doAtHome(id)
 for(const [i,id] of W.beds.entries()){
   doAtHome(id)
   assert.equal(W.bedRank(camp),i+1)
@@ -149,7 +165,7 @@ for(const [i,id] of W.beds.entries()){
   assert.equal(camp.rested,[10,25,45][i])
   assert.equal(camp.st,W.cap(camp))
 }
-assert.equal(W.level(camp),1)
+camp.xp=W.threshold(1)
 assert.equal(W.points(camp),3)
 for(const id of ['hp','st','mp']) W.spend(camp,id)
 assert.equal(W.points(camp),0)
@@ -163,29 +179,22 @@ assert.equal(full,JSON.stringify(camp))
 doAtHome('cottage')
 assert(W.swap(camp,'shack',0,8))
 assert.equal(camp.rooms.shack[8],'quilt')
-doAtHome('bench')
-doAtHome('workshop')
-assert(W.swap(camp,'workshop',1,5))
+assert(W.swap(camp,'workshop',2,5))
 assert.equal(camp.rooms.workshop[5],'loom')
 assert.deepEqual(W.parse(JSON.stringify(camp)),camp)
 camp.xp=W.threshold(5)
 assert.equal(W.perks(camp),1)
 W.spend(camp,'thrift')
-assert.equal(W.price(camp,'axe')[1],1)
-assert.equal(W.price(camp,'axe')[3],1)
+assert.equal(W.price(camp,'axe').sticks,1)
+assert.equal(W.price(camp,'axe').fiber,1)
 assert.equal(W.perks(camp),0)
-const v2=W.parse(JSON.stringify({...camp,version:2,xp:52,st:80,hp:85,mp:70}))
-assert.equal(W.level(v2),5)
-assert.equal(W.points(v2),15)
-assert.equal(W.perks(v2),1)
-assert.deepEqual(v2.rooms.workshop.slice(0,3),['bench','loom','anvil'])
-for(const patch of [{rooms:null},{stats:{hp:20,mp:0,st:0}},{perks:{focus:2,thrift:0,harvest:0}},{rested:45}]){
-  assert.throws(()=>W.parse(JSON.stringify({...v2,...patch})))
+for(const patch of [{rooms:null},{stats:{hp:20,mp:0,st:0}},{perks:{focus:2,thrift:0,harvest:0}},{rested:46},{mined:null},{loom:false},{cloth:-1}]){
+  assert.throws(()=>W.parse(JSON.stringify({...camp,...patch})))
 }
 const learner=W.start()
 learner.seed=s.seed
 Object.assign(learner,find('food'))
-for(let i=0;i<20;i++){W.act(learner,'gather');learner.turn+=30}
+for(let i=0;i<20;i++){W.act(learner,'gather');learner.day+=4}
 assert.equal(learner.skill.food,20)
 assert.equal(learner.xp,0)
 assert.equal(W.level(learner),0)
@@ -193,3 +202,13 @@ assert.equal(W.level({xp:29}),0)
 assert.equal(W.level({xp:30}),1)
 assert.equal(W.level({xp:W.threshold(1000)}),1000)
 console.log('Room and advancement tests passed')
+
+const rich=W.start()
+Object.assign(rich,{sticks:500,stones:500,wood:500,fiber:500})
+for(const id of ['shack','bench']) W.act(rich,id)
+assert(rich.shack&&rich.bench)
+for(const id of ['workshop','spindle','carpenter','loom','artisan','steel','quilt']){
+  const before=JSON.stringify(rich)
+  W.act(rich,id)
+  assert.equal(JSON.stringify(rich),before,id+' cannot skip refinement')
+}

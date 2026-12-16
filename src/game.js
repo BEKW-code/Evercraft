@@ -1,9 +1,9 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v3'
+const key='evercraft-v4'
 let state, warning='', blocked=false
 try {
-  const data=localStorage.getItem(key)??localStorage.getItem('evercraft-v2')??localStorage.getItem('evercraft-v1')??localStorage.getItem('evercraft-prototype')
+  const data=localStorage.getItem(key)
   if(data) state=World.parse(data)
 } catch {
   blocked=true
@@ -21,6 +21,10 @@ function save(){
   }
 }
 const gold='#ffdb85', white='#fff5d6', mint='#9bf4ce'
+const millFrames={thread:0,cloth:1,lumber:2,parts:3,cut:4,masonry:5,kindling:6,charcoal:7,deposit:8,stump:9,bush:10,spindle:11,bench:12,carpenter:13,artisan:14,brocade:15}
+const millImage=(scene,id,x,y,size)=>scene.add.image(x,y,'mill',String(millFrames[id])).setDisplaySize(size,size)
+const material=(scene,id,x,y,size)=>World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,[7,9,4,5,6,8][World.items.indexOf(id)],size)
+const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
 const frames={stick:4,stone:5,fiber:6,tree:8,water:9}
 const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],
   w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}
@@ -85,12 +89,12 @@ class Title extends View {
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
-    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill']) this.load.image(id,'assets/'+id+'.webp')
   }
   create(){
     const atlas=this.textures.get('atlas')
     if(atlas.has('0')) return this.redraw()
-    for(const [id,n] of [['build',2],['gear',3],['furniture',3]]){
+    for(const [id,n] of [['build',2],['gear',3],['furniture',3],['mill',4]]){
       const sheet=this.textures.get(id),img=sheet.getSourceImage(),size=Math.floor(img.width/n)
       for(let i=0;i<n*n;i++) sheet.add(String(i),0,(i%n)*size,Math.floor(i/n)*size,size,size)
     }
@@ -120,11 +124,11 @@ class Title extends View {
     const logo=this.label(w/2,h*.21,'EVERCRAFT',size,gold,w*.94)
     logo.setFontFamily('Georgia, serif').setStroke('#381d19',size*.095).setShadow(1,4,'#131727',0,true,true)
     if(logo.displayWidth>w*.95) logo.setScale(w*.95/logo.width)
-    this.label(w/2,h*.21+size*.7,'S T I C K S    &    S T O N E S',Math.min(19,size*.32))
+    this.label(w/2,h*.21+size*.7,'E A R N   Y O U R   K E E P',Math.min(19,size*.32))
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.4   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.5   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -147,7 +151,7 @@ class Field extends View {
     else if(k==='j'&&state.workshop&&World.home(state)) this.scene.start('Interior',{room:'workshop'})
     else if(k==='m') this.scene.start('Chart')
     else if(arrows[k]) this.walk(arrows[k])
-    else if(k==='i'||k==='c'||k==='Escape') this.scene.start(({i:'Bag',c:'Craft',Escape:'Menu'})[k])
+    else if(k==='i'||k==='c'||k==='Escape') this.scene.start(({i:'Bag',c:'Craft',Escape:'Menu'})[k],{})
     else if(['e','f','r',' '].includes(k)) this.action(({e:this.context,f:'eat',r:'drink',' ':'rest'})[k])
   }
   walk(dir,pointer){
@@ -216,7 +220,7 @@ class Field extends View {
       const unit=Math.min(w*.35,field*.32)
       if(s.shack) gearImage(this,'shack',cx-unit*.84,field*.41,unit)
       if(s.workshop) gearImage(this,'workshop',cx+unit*.8,field*.39,unit*1.12)
-      if(s.bench) gearImage(this,'bench',cx+unit*.53,field*.51,unit*.5)
+      if(s.bench) gearImage(this,benchId(s),cx+unit*.53,field*.51,unit*.5)
       if(s.chests.length) gearImage(this,'chest',cx-unit*.47,field*.51,unit*.48)
     }
     const layer=this.add.container(0,0)
@@ -225,12 +229,13 @@ class Field extends View {
       for(let i=-range;i<=range;i++){
         const x=cx+i*stride+(i===0?(j===0?.36:.31)*stride:0),y=cy+j*depth
         const r=World.tile(s,s.x+i,s.y+j)
-        if(r.k==='ground'||r.wait) continue
+        if(r.k==='ground'||r.wait&&r.k!=='tree'&&!(r.k==='food'&&[0,3].includes(r.zone))) continue
+        const special=r.wait?(r.k==='tree'?'stump':'bush'):r.k==='deposit'?'deposit':''
         const index=r.k==='food'?[7,10,11,12][r.zone]:frames[r.k]
-        const size=stride*(r.k==='tree'?(i?1.16:.82):r.k==='water'?.92:.66)
+        const size=stride*(special?.78:r.k==='tree'?(i?1.16:.82):r.k==='water'?.92:.66)
         if(r.k==='home'&&(i||j)) layer.add(this.label(x,y-6,'HOME',13,gold))
         else if(r.k!=='home'){
-          const item=this.sprite(x,y+4,index,size).setOrigin(.5,.85)
+          const item=(special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
           layer.add(this.add.ellipse(x,y,size*.85,depth*.27,0x07190d,.46))
           layer.add(item)
           if(!i&&!j) item.setAlpha(.95)
@@ -270,8 +275,8 @@ class Field extends View {
       }
     }
     this.context=!s.x&&!s.y?'rest':s.st<2?'rest':t.k==='ground'&&World.near(s)?'drink':'gather'
-    const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='drink'?'Drink':t.wait?'Grows '+t.wait:t.k==='ground'?'Gather':t.k==='tree'?'Chop':'Gather'
-    const hint=t.wait?'Regrowth • '+t.wait:t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='drink'?'Drink':t.wait?t.wait+' days':t.k==='deposit'?'Mine':t.k==='ground'?'Gather':t.k==='tree'?'Chop':'Gather'
+    const hint=t.wait?'Returns in '+t.wait+' days':t.k==='deposit'?'Outcrop • '+(5-(s.mined[s.x+','+s.y]||0))+' strikes left':t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. '+status
     const hud=Math.min(154,w*.48)
@@ -312,7 +317,7 @@ class Field extends View {
     this.button(right,base-pad,sw*2,pad,verb,()=>this.action(this.context),true,18)
     for(const [i,label,fn] of [
       [0,'Eat '+s.food,()=>this.action('eat')],[1,World.near(s)?'Pond':'Sip '+s.water,()=>this.action('drink')],
-      [2,'Bag',()=>this.scene.start('Bag')],[3,'Craft',()=>this.scene.start('Craft')]]){
+      [2,'Bag',()=>this.scene.start('Bag',{})],[3,'Craft',()=>this.scene.start('Craft',{})]]){
       this.button(right+(i%2-.5)*sw,base+(i>>1)*pad,sw,pad,label,fn)
     }
   }
@@ -341,6 +346,7 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  if(Object.hasOwn(millFrames,id)) return millImage(scene,id,x,y,size)
   const furniture=[...World.beds,...World.decor,'anvil','loom'].indexOf(id)
   if(furniture>=0) return scene.add.image(x,y,'furniture',String(furniture)).setDisplaySize(size,size)
   if(id==='cottage') id='shack'
@@ -355,6 +361,7 @@ class Book extends Sheet {
   create(data={}){
     this.room=data.room
     this.page=data.page||0
+    this.chunk=0
     this.box=0
     this.put=true
     this.all=true
@@ -396,7 +403,13 @@ class Bag extends Book {
   constructor(){super('Bag')}
   draw(){
     const s=state,{w,h,p}=this
-    this.frame('Inventory')
+    this.frame(this.page===1?'Inventory':'')
+    if(this.page!==1){
+      const cycle=()=>{this.chunk=(this.chunk+1)%3;this.note='';this.redraw()}
+      this.shortcuts.m=cycle
+      this.button(this.left+(this.width-76)/2,30,this.width-95,40,['Raw  1/3  ›','Refined  2/3  ›','Fuel & fabric  3/3  ›'][this.chunk],cycle,false,15)
+    }
+    this.list=World.items.slice(this.chunk*6,this.chunk*6+6)
     this.tabs(['Pack','Gear','Chest'])
     if(this.page===2) return this.storage()
     if(this.page===1){
@@ -413,16 +426,17 @@ class Bag extends Book {
       return
     }
     const used=World.items.filter(k=>s[k]).length
-    this.grid(World.items,p?3:6,p?2:1,p?128:45,(k,x,y,a,b,i)=>{
+    this.grid(this.list,p?3:6,p?2:1,p?128:45,(k,x,y,a,b,i)=>{
       this.panel(x,y,a,b,0x203b49,0x678f8f)
-      this.sprite(x,y-10,[7,9,4,5,6,8][i],Math.min(a-6,b-24,82))
+      material(this,k,x,y-10,Math.min(a-6,b-24,82))
       this.label(x,y+b/2-14,k+' '+s[k],14,white,a-3)
       return ()=>{
+        if(this.chunk) return this.changed(World.title(k)+' • '+World.recipes[k][2])
         if(i<2){
           const msg=World.act(s,i?'drink':'eat')
           save()
           this.close(msg)
-        }else this.changed(k+' • '+s.skill[k]+' harvests • +'+Math.floor(s.skill[k]/5)+' yield')
+        }else this.changed(k+' • '+s.skill[k]+' harvests • +'+Math.floor(s.skill[k]/12)+' yield')
       }
     })
     if(p){
@@ -430,7 +444,7 @@ class Bag extends Book {
       this.label(w/2,h-76,'Lv '+World.level(s)+'   •   '+s.xp+' XP   •   Turn '+s.turn)
       this.label(w/2,h-50,used+'/'+World.slots(s)+' slots • '+s.chests.length+' chests')
     }else this.label(w/2,h-38,used+'/'+World.slots(s)+' slots  •  '+s.xp+' XP  •  '+gearName(s.hand))
-    this.foot('Tap food or water to use')
+    this.foot(this.chunk?'Tap the heading to cycle stacks':'Tap food or water to use')
   }
   storage(){
     const {w,h,p}=this,s=state,n=s.chests.length
@@ -450,9 +464,9 @@ class Bag extends Book {
       this.shortcuts[['n','t','a'][i]]=fn
       this.button(this.left+8+step*(i+.5),h-53,step-2,43,name,fn,i===1)
     })
-    this.grid(World.items,p?2:6,p?3:1,76,(id,x,y,a,b,i)=>{
+    this.grid(this.list,p?2:6,p?3:1,76,(id,x,y,a,b,i)=>{
       this.panel(x,y,a,b,0x153044,box[id]?0xf4c571:0x578794)
-      if(b>=75) this.sprite(x,y-18,[7,9,4,5,6,8][i],Math.min(52,b-39))
+      if(b>=75) material(this,id,x,y-18,Math.min(52,b-39))
       this.label(x,y+b/2-28,id,14,gold,a-4)
       this.label(x,y+b/2-11,s[id]+'  /  '+box[id],15,white,a-4)
       return ()=>this.changed(World.transfer(s,this.box,id,this.put,this.all))
@@ -460,38 +474,68 @@ class Bag extends Book {
     this.foot('Pack / chest • Tap to '+(this.put?'store':'take'))
   }
 }
+const sections=[
+  ['Tools',['axe','pick','knife','lining']],
+  ['Build',World.structures],
+  ['Mill',['lumber','cut','parts','masonry']],
+  ['Shop',World.upgrades],
+  ['Fuel',['kindling','charcoal']],
+  ['Weave',['thread','cloth','brocade']],
+  ['Gear',World.outfits],
+  ['Fine',World.implementsList.slice(3)]
+]
 class Craft extends Book {
   constructor(){super('Craft')}
   draw(){
-    const s=state,p=this.p
-    const house=this.room==='shack'
-    this.frame(house?'Furnish':this.room?'Workshop':World.home(s)?'Home craft':'Trail craft')
-    this.tabs(house?['Beds & space','Decor']:['Tools','Build','Outfits','Fine'])
-    const entries=house?[[...World.beds,'cottage'],World.decor][this.page]:[['axe','pick','knife','lining'],World.structures,World.outfits,World.implementsList.slice(3)][this.page]
+    const s=state,p=this.p,house=this.room==='shack'
+    this.frame(house?'Furnish':World.home(s)?World.tier(s)+' craft':'Trail craft')
+    if(house) this.tabs(['Beds & space','Decor'])
+    else{
+      const start=this.page<4?0:4,step=(this.width-14)/5
+      for(let i=0;i<5;i++){
+        const page=i===4?4-start:start+i
+        const go=()=>{this.page=page;this.note='';this.redraw()}
+        const label=i===4?(start?'‹ Main':'More ›'):sections[page][0]
+        this.button(this.left+7+step*(i+.5),74,step-1,42,label,go,page===this.page,14)
+        this.shortcuts[['t','b','m','s','u','w','g','f'][page]]=go
+        if(i===4) this.shortcuts['Tab']=go
+      }
+    }
+    const entries=house?[[...World.beds,'cottage'],World.decor][this.page]:sections[this.page][1]
     this.grid(entries,p?1:2,p?entries.length:2,31,(key,x,y,a,b)=>{
-      const [name,...cost]=World.price(s,key)
+      const [name,,effect]=World.recipes[key]
       const why=World.need(s,key)
-      const ingredients=World.items.slice(2).map((item,j)=>[item,cost[j],[4,5,6,8][j]]).filter(([,qty])=>qty)
+      const ingredients=Object.entries(World.price(s,key))
+      const made=World.refined.includes(key)
       this.panel(x,y,a,b,why?0x183140:0x215448,why?0x6e8f98:0xffc85b)
       const size=Math.min(a*.24,b-7,67)
       gearImage(this,key,x-a/2+size/2+3,y,size)
       const tx=x+size/2,tw=a-size-8,line=Math.min(23,b*.31)
-      this.label(tx,y-line,name+(why==='Owned'?' ✓':why?'':'  ▸'),15,gold,tw)
-      this.label(tx,y,why&&why!=='Need materials'&&why!=='Owned'?why:cost[4],13,white,tw)
+      const suffix=made?' ×'+(World.outputs[key]||1)+'  ['+World.stock(s,key)+']':why==='Owned'?' ✓':why?'':'  ▸'
+      this.label(tx,y-line,name+suffix,15,gold,tw)
+      this.label(tx,y,why&&why!=='Owned'?why:effect,13,white,tw)
       if(s.stored[key]) this.label(tx,y+line,'Place stored ×'+s.stored[key],13,mint,tw)
       else if(why==='Owned') this.label(tx,y+line,'Owned',13,mint,tw)
       else {
-        const span=Math.min(74,tw/ingredients.length),icon=Math.min(21,line,span*.4)
-        ingredients.forEach(([item,qty,index],i)=>{
+        const span=Math.min(80,tw/ingredients.length),icon=Math.min(22,line,span*.4)
+        ingredients.forEach(([item,qty],i)=>{
           const amount=World.stock(s,item),left=tx+span*(i-ingredients.length/2)
-          this.sprite(left+icon/2,y+line,index,icon)
-          const count=amount>99?'99+':amount
-          this.label(left+(span+icon)/2,y+line,count+'/'+qty,13,amount>=qty?mint:'#ffa18a',span-icon)
+          material(this,item,left+icon/2,y+line,icon)
+          this.label(left+(span+icon)/2,y+line,(amount>99?'99+':amount)+'/'+qty,13,amount>=qty?mint:'#ffa18a',span-icon)
         })
       }
-      return ()=>this.changed(World.act(s,key))
+      return ()=>{
+        if(why&&why!=='Owned'){
+          const shortage=ingredients.filter(([k,n])=>World.stock(s,k)<n).map(([k,n])=>(n-World.stock(s,k))+' '+World.title(k))
+          const gate=World.recipes[key][3]
+          const location={bench:'Build',workshop:'Build',spindle:'Shop',carpenter:'Shop',loom:'Shop',artisan:'Shop'}
+          this.note=why.startsWith('Short')?'Need '+shortage.join(', '):why+(gate&&!s[gate]?' • '+location[gate]:'')
+          this.redraw()
+        }else this.changed(World.act(s,key))
+      }
     })
-    this.foot(World.home(s)?'Have / need • Pack + chests':'Have / need • Build at 0, 0')
+    this.foot(!World.home(s)?'Build and refine at (0, 0)':house?'Have / need • Pack + chests':
+      ['More → Fuel & Weave','Start with a crude bench','Shop upgrades your bench','Upgrade in place • More → Weave','Kindling fires charcoal','Shop → Spindle, then Loom','Weave makes cloth','Shop → Artisan bench'][this.page])
   }
 }
 class Growth extends Book {
@@ -550,7 +594,7 @@ class Interior extends View {
       }
       this.redraw()
     }else if(World.beds.includes(id)) this.sleep()
-    else if(['anvil','loom','bench'].includes(id)) this.open({anvil:3,loom:2,bench:0}[id])
+    else if(['anvil','loom','bench','spindle'].includes(id)) this.open({anvil:7,loom:5,bench:2,spindle:5}[id])
     else if(id){
       this.edit=true
       this.use(i)
@@ -570,10 +614,10 @@ class Interior extends View {
     this.add.image(cx,bottom/2,'rooms',house?'house':'shop').setDisplaySize(Math.max(w,bottom*1.5),bottom)
     this.panel(cx,23,w-10,39)
     this.label(54,23,house?s.cottage?'Cottage':'Shack':'Workshop',16,gold,88)
-    this.label(cx+9,23,'ST '+s.st+'/'+World.cap(s),14,mint,w-182)
+    this.label(cx+9,23,house?'ST '+s.st+'/'+World.cap(s):World.tier(s),14,mint,w-182)
     this.keys={x:()=>this.leave()}
     this.button(w-38,23,67,40,'Exit',this.keys.x)
-    const msg=this.note||(this.edit?'Pick an item, then a space':house?(World.bedRank(s)?'Tap a bed to sleep • Arrange to move':'Beds → Craft a straw pallet'):'Tap a station to craft')
+    const msg=this.note||(this.edit?'Pick an item, then a space':house?(World.bedRank(s)?'Tap a bed to sleep • Arrange to move':'Beds → Craft a straw pallet'):s.artisan?'Artisan • Fine tools unlocked':!s.spindle?'Upgrade → Spindle':!s.carpenter?'Upgrade → Carpenter bench':!s.loom?'Upgrade → Loom':'Upgrade → Artisan bench')
     this.label(cx,Math.max(54,top*.68),msg,14,white,w-10)
     document.querySelector('#live').textContent=room+' • '+msg
     cells.forEach((id,i)=>{
@@ -589,8 +633,8 @@ class Interior extends View {
           const glow=this.add.circle(x,y,size*.56,0xffbc48,.23).setBlendMode(Phaser.BlendModes.ADD)
           this.tweens.add({targets:glow,alpha:.08,duration:920,yoyo:true,repeat:-1})
         }
-        gearImage(this,id,x,y-(house?0:dy*.1),size)
-        if(!house) this.label(x,y+dy*.32,{bench:'Tools',anvil:'Fine tools',loom:'Outfits'}[id],13,gold,dx-3)
+        gearImage(this,id==='bench'?benchId(s):id,x,y-(house?0:dy*.1),size)
+        if(!house) this.label(x,y+dy*.32,{bench:'Mill',anvil:'Fine tools',loom:'Loom',spindle:'Spindle'}[id],13,gold,dx-3)
       }
       this.keys[i+1]=()=>this.use(i)
       this.add.zone(x,y,dx,dy).setInteractive().on('pointerdown',this.keys[i+1])
@@ -610,7 +654,7 @@ class Interior extends View {
           this.redraw()
         }])
       }else opts.push(['Sleep','s',()=>this.sleep()])
-    }else opts.push(['Build','b',()=>this.open(1)],['Storage','s',()=>this.scene.start('Bag',{room,page:2})])
+    }else opts.push(['Upgrade','b',()=>this.open(3)],['Fuel','f',()=>this.open(4)],['Storage','s',()=>this.scene.start('Bag',{room,page:2})])
     const step=Math.min(161,(w-6)/opts.length)
     opts.forEach(([name,k,fn],i)=>{
       this.keys[k]=fn
@@ -652,7 +696,8 @@ class Chart extends Sheet {
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(step>=6&&!t.wait&&World.drops[t.k]&&(x!==s.x||y!==s.y)){
         const idx=t.k==='food'?[7,10,11,12][t.zone]:frames[t.k]
-        this.sprite(px,py,idx,step*.93)
+        if(t.k==='deposit') millImage(this,'deposit',px,py,step*.93)
+        else this.sprite(px,py,idx,step*.93)
       }
     }
     for(const [x,y,label,color] of [[0,0,'H',gold],[s.x,s.y,'◆',mint]]){
@@ -691,7 +736,7 @@ class Menu extends Sheet {
       try {
         const raw=await input.files[0].text()
         if(this.scene.isActive()) this.replace(World.parse(raw))
-      }catch{this.note='Invalid file • Save unchanged';this.redraw()}
+      }catch{this.note='Need a v0.0.5 save • Unchanged';this.redraw()}
     }
     input.click()
   }

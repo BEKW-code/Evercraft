@@ -92,3 +92,6 @@ Both ore types and both hoes used low-detail recolored patterns inconsistent wit
 
 ## 2026-12-16 • EC-0020 • v0.0.11
 Playtest reported the harvesting grip appears to emerge from the torso. Cause unverified. Animation adjustment deferred by request.
+
+## 2026-12-16 • EC-0021 • v0.0.12 → v0.0.13
+Playtest found empty inventory entries, scattered categories and excessive repeat taps. Fixed static pack listing, tier menus and single-run crafting. Updated old furnace and anvil page targets found during development. Batch and simulated menu tests passed. Visual touch review pending.

@@ -86,3 +86,6 @@ New ponds span five by seven tiles, rotated by seed, with dry travel corridors. 
 
 ## v0.0.12 • Wild wheat and tools
 Retire the hand slot. Only clothing and lining toggle. Tools work from the pack and can go straight into storage. Wild wheat occupies previously clear Highland ground. Reap with the best carried sickle. Apply standard metal yields, practice and harvest bonuses. Regrowth takes five days. Wheat is a material. Cultivation remains future work.
+
+## 2026-12-16 • Crafting and pack
+Prioritize unlocked tool tiers. Keep lower tiers reachable. Hide absent items while retaining empty owned vessels. Batch selectors multiply recipe runs, costs, outputs and turns. Check the entire bill and available slots before spending. MAX uses available materials including home storage and resets to single after success.

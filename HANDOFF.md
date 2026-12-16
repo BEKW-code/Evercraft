@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.12
+# Evercraft • 2026-12-16 • v0.0.13
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -34,3 +34,6 @@ Use evercraft-v8. Run all seven tests/*.cjs. Fresh start pond at (7,0), west ban
 
 ## v0.0.12 • 2026-12-16
 Current key evercraft-v9. Run all nine tests/*.cjs with Node. Local simulation, storage, migration and frame routing passed. Inspected reduced sprites. Local Chromium executable missing and cloud browser could not reach local preview. Verify actual field, bag, map and craft screens on device. The swing origin is deferred. New sheets are assets/highlands.webp and assets/hoes.webp.
+
+## v0.0.13 • 2026-12-16
+Keep evercraft-v9. Run node on every tests/*.cjs. All 11 passed, including batch parity and simulated menu handlers at 270×540, 480×228 and 1280×800. Chromium launcher lacks its binary. Verify text, taps, updated cache and save on device.

@@ -1,10 +1,14 @@
 # EVERCRAFT
 
+## v0.0.13 • Pack and crafting
+
+Open I for carried items only. Tap the pack heading or press M for more. Empty vessels can still be filled. Open C for Tools, Mill & Parts, Fuel & Forge and other crafts. Use the header arrows or left/right for more recipes. Lining lives under Gear. Choose ×1, ×5, ×10 or MAX (Z, X, B, V), then tap a stackable recipe. Multipliers count recipe runs. MAX resets after use. Buildings and equipment stay single.
+
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
 ## v0.0.12 • Highland harvest
 
-Craft a sickle under Copper or Iron at home. Reap golden wheat in the Highlands with E or Reap. Copper yields six and iron nine before bonuses. Patches return after five days. Wheat stacks in the pack and chests. Gear automatically uses the best carried tool. Checkmarks are for worn clothing and lining.
+Craft a copper or iron sickle under Tools at home. Reap golden wheat in the Highlands with E or Reap. Copper yields six and iron nine before bonuses. Patches return after five days. Wheat stacks in the pack and chests. Gear automatically uses the best carried tool. Checkmarks are for worn clothing and lining.
 
 ## v0.0.11 • Beyond the shore
 

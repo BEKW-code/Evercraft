@@ -73,3 +73,6 @@ Added pick, axe and knife animations with impact particles and reduced-motion su
 
 ## 2026-12-16 • v0.0.12
 Removed single-tool selection. Added Highland wheat, copper and iron sickles, and original artwork for oxidized ore deposits and both hoes. Migrated saves to schema 9.
+
+## v0.0.13 • 2026-12-16
+Combined tool tiers, milling with parts and fuel with forge. Moved lining to Gear. Pack shows carried stacks with counts. Added batch crafting and page arrows. Preserved schema 9.

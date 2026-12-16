@@ -186,7 +186,19 @@ const World = (() => {
     return (put?'Stored ':'Took ')+n+' '+title(id)
   }
   const stock=(s,k)=>s[k]+(home(s)?s.chests.reduce((n,b)=>n+b[k],0):0)
-  function need(s,id){
+  function batchPrice(s,id,count){
+    return Object.fromEntries(Object.entries(price(s,id)).map(([k,n])=>[k,n*count]))
+  }
+  function maxCraft(s,id){
+    if(!refined.includes(id)) return 0
+    const limit=Math.min(Number.MAX_SAFE_INTEGER-s.turn,
+      Math.floor((Number.MAX_SAFE_INTEGER-s[id])/(outputs[id]||1)),
+      ...Object.entries(price(s,id)).map(([k,n])=>Math.floor(Math.min(Number.MAX_SAFE_INTEGER,stock(s,k))/n)))
+    return limit>0&&!need(s,id,limit)?limit:0
+  }
+  function need(s,id,count=1){
+    if(!Number.isSafeInteger(count)||count<1||(count!==1&&!refined.includes(id))) return 'Invalid batch'
+    if(!Number.isSafeInteger(s.turn+count)) return 'Turn limit'
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
     if(!home(s)&&!['axe','pick','knife'].includes(id)) return 'Return to (0, 0)'
     if(id==='canteen'&&[s,...s.chests].some(b=>has(b,id))) return 'Owned'
@@ -206,17 +218,18 @@ const World = (() => {
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
     if(id in dishes&&!s.campfire) return 'Build campfire • Cook'
-    for(const [k,n] of Object.entries(price(s,id))){
+    for(const [k,n] of Object.entries(batchPrice(s,id,count))){
+      if(!Number.isSafeInteger(n)) return 'Batch too large'
       if(stock(s,k)<n) return 'Short '+(n-stock(s,k))+' '+title(k)
     }
     // Pack ingredients are spent first. A consumed stack can make space.
     if((refined.includes(id)||containers.includes(id))&&full(s,id)&&
-      !Object.entries(price(s,id)).some(([k,n])=>s[k]>0&&s[k]<=n)) return packFull
-    if(refined.includes(id)&&!Number.isSafeInteger(s[id]+(outputs[id]||1))) return 'Stack full'
+      !Object.entries(batchPrice(s,id,count)).some(([k,n])=>s[k]>0&&s[k]<=n)) return packFull
+    if(refined.includes(id)&&!Number.isSafeInteger(s[id]+count*(outputs[id]||1))) return 'Stack full'
     return ''
   }
-  function craft(s,id){
-    const reason=need(s,id)
+  function craft(s,id,count=1){
+    const reason=need(s,id,count)
     if(reason) return reason
     if(decor.includes(id)&&s.stored[id]){
       s.stored[id]--
@@ -224,7 +237,7 @@ const World = (() => {
       return 'Placed from storage'
     }
     const name=title(id)
-    for(const [k,n] of Object.entries(price(s,id))){
+    for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       let remaining=n
       for(const src of [s,...(home(s)?s.chests:[])]){
         const used=Math.min(src[k],remaining)
@@ -233,9 +246,9 @@ const World = (() => {
         if(!remaining) break
       }
     }
-    s.turn++
+    s.turn+=count
     if(refined.includes(id)){
-      const amount=outputs[id]||1
+      const amount=count*(outputs[id]||1)
       s[id]+=amount
       return '+'+amount+' '+name+' • '+stock(s,id)+' available'
     }
@@ -602,6 +615,6 @@ const World = (() => {
     }
     return s
   }
-  return {chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

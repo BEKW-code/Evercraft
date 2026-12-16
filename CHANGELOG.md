@@ -59,3 +59,7 @@ Target first release: v0.0.1 — Sticks & Stones.
 ## v0.0.8 • 2026-12-16
 - Added finite copper and iron, ore practice, a furnace, charcoal smelting and six tools. Migrated saves to schema 6.
 - Removed slot counts from Back and Exit and the persistent field equipment line. Action results expire automatically.
+
+## 2026-12-16 • v0.0.9
+
+v0.0.9 adds direct craft navigation, six tools per metal, grade II and III components, campfire and pot cooking, three edible recipes and schema 7. Limited the homestead test fixture to its original materials to keep it within pack capacity.

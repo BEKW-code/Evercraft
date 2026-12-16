@@ -74,3 +74,7 @@ Each foraged food has a distinct inventory ID. Gathering still trains the shared
 
 ## v0.0.8 • The first metals
 The Forest and Tundra each convert a 1.5% band of previously bare terrain to copper and iron respectively. Ore follows the outcrop five-strike rule. No respawns. Practice is separate per metal. Stone and fine picks can mine copper. Copper or iron picks can mine iron. Coat lining protects against the cold. A furnace is a movable workshop station and burns charcoal per ingot. Tools persist and auto-selection favors iron, copper, fine, then stone. Pack counts belong on Bag and in inventory. Action feedback expires after 2.2 seconds.
+
+## 2026-12-16 • v0.0.9
+
+Each tier upgrades parts and masonry in batches. Every metal tool consumes matching parts. Picks and hammers also use matching masonry. Permanent home campfire and copper pot unlock cooking. Each batch consumes kindling. Hoes precede farming.

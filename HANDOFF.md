@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.8
+# Evercraft • 2026-12-16 • v0.0.9
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -19,3 +19,7 @@ This release used evercraft-v5 with schema 4 fallback. See SAVE_SCHEMA.md. Run n
 
 ## v0.0.8 • The first metals
 Current save key is evercraft-v6. Run node tests/world.cjs, node tests/inventory.cjs, node tests/journey.cjs and node tests/metals.cjs. All passed. The metals test uses fixtures for travel and nonmetal supplies after a fresh artisan journey. Chromium mobile emulation covered migration from v5, mining, timed notices, forge navigation, portrait 270×540, landscape 480×215 and offline reload. Physical Tank Mini testing and a full manual ore progression run remain open. Watch fuel costs and pack pressure. Terrain editing and farming remain future work.
+
+## 2026-12-16 • v0.0.9
+
+Current build v0.0.9, evercraft-v7. See README for new progression. Run all five tests/*.cjs with Node. All passed. cook.cjs supplies materials after a normal journey. Chromium checked categories at 270×540, 480×215 and 900×600, touch selection, campfire crafting with supplied materials, bag paging and offline reload. Physical devices and an unaided full metal journey remain untested. Watch small landscape tap targets and resource costs.

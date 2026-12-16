@@ -2,7 +2,16 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
-## v0.0.8 • The first metals
+## v0.0.9 • Workshop & campfire
+
+Open **Craft** at home. Every category is on the left. Tap a recipe or use its number. Tab advances one category.
+
+1. Make a stone pick in Tools. Mine finite forest copper. Build the workshop and upgrade through Carpenter in Shop. Use Fuel for charcoal and Forge for the furnace and ingots.
+2. Make ordinary parts and masonry in Mill. In Parts, combine those with copper for Parts II and Masonry II. Each batch yields six. A copper pick costs four ingots, two Parts II and two Masonry II before perks. Budget eight ingots including the two batches.
+3. Choose Copper for pick, axe, knife, hammer, shovel and hoe. Hammers gather loose stone and shovels forage. Hoes can be equipped ahead of farming. Use the lining and copper pick in the tundra. Combine iron and grade II components at Artisan for grade III and the matching Iron set.
+4. In Cook, build a campfire and make the reusable copper pot. Bring kindling for each batch of two portions. Berry jam restores 40 stamina, cloudberry jelly 50 and root stew 55 per portion. Choose a meal in Bag.
+
+## v0.0.8 • The first metals (historical menu and prices)
 
 1. Take a stone pick to the Forest. Look for orange copper veins. Each vein gives five strikes, then disappears permanently.
 2. Build a workshop at home. Open **Craft → More → Metal → Forge**. Build a furnace with cut stone, lumber and kindling. Make charcoal under **More → Fuel**. Tap the furnace in the workshop to smelt ore with charcoal.

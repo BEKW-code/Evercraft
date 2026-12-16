@@ -70,3 +70,9 @@ The drink action described a flask but decremented loose water. Added actual ves
 
 ## EC-0014 • 2026-12-16 • Resolved in v0.0.8
 Repeated slot counts on Back and Exit and a permanent equipment and XP line crowded small displays. Removed the duplicate labels, kept capacity on Bag and added a 2.2-second timeout for action feedback. Verified in Chromium phone emulation.
+
+## 2026-12-16 • EC-0015
+
+EC-0015 • v0.0.8 • Resolved in v0.0.9
+
+Players could not find the copper pick through the rotating Craft banner. The recipe existed behind two category switches. Replaced these with persistent left controls. Verified category rendering and direct touch selection in Chromium. Related to EC-0014.

@@ -37,12 +37,15 @@ const World = (() => {
     furnace:['Furnace',{cut:5,lumber:3,kindling:2},'Smelt ore at home','workshop'],
     copper:['Copper ingot',{copperOre:3,charcoal:1},'Smelt forest ore','furnace'],
     iron:['Iron ingot',{ironOre:4,charcoal:2},'Smelt tundra ore','furnace'],
-    copperPick:['Copper pick',{copper:2,lumber:2},'Mine iron • 6 per hit','furnace'],
-    copperAxe:['Copper axe',{copper:2,lumber:2},'6 wood per tree','furnace'],
-    copperKnife:['Copper knife',{copper:1,lumber:1},'6 fiber per plant','furnace'],
-    ironPick:['Iron pick',{iron:2,parts:2},'9 per strike','artisan'],
-    ironAxe:['Iron axe',{iron:2,parts:2},'9 wood per tree','artisan'],
-    ironKnife:['Iron knife',{iron:1,parts:1},'9 fiber per plant','artisan'],
+    parts2:['Parts II',{parts:1,copper:1},'Copper fittings','furnace'],
+    masonry2:['Masonry II',{masonry:1,copper:1},'Copper ties','furnace'],
+    parts3:['Parts III',{parts2:1,iron:1},'Iron fittings','artisan'],
+    masonry3:['Masonry III',{masonry2:1,iron:1},'Iron ties','artisan'],
+    pot:['Copper pot',{copper:1,parts2:1,masonry2:1},'Unlock cooking','furnace'],
+    campfire:['Campfire',{stones:3,sticks:3},'Home cooking fire'],
+    jam:['Berry jam',{berries:2,kindling:1},'+40 stamina','pot'],
+    jelly:['Cloudberry jelly',{cloudberries:2,kindling:1},'+50 stamina','pot'],
+    stew:['Root stew',{roots:1,mushrooms:1,kindling:1},'+55 stamina','pot'],
     straw:['Straw pallet',{sticks:2,fiber:5},'Sleep • +10 stamina'],
     timber:['Wooden bed',{lumber:4,thread:3},'Sleep • +25 stamina','spindle'],
     quilt:['Quilted bed',{brocade:2,cloth:2,parts:2},'Sleep • +45 stamina','artisan'],
@@ -52,9 +55,23 @@ const World = (() => {
     lamp:['Lantern',{sticks:2,stones:2,kindling:1},'Warm light'],
     books:['Bookcase',{lumber:3,parts:1},'Library shelf','carpenter']
   }
-  const refined=['thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
+  const dishes={jam:40,jelly:50,stew:55}
+  const additions=['parts2','masonry2','parts3','masonry3',...Object.keys(dishes)]
+  const metalTools=[]
+  for(const [metal,tier,yieldCount,gate] of [['copper',2,6,'furnace'],['iron',3,9,'artisan']]){
+    const name=metal==='iron'?'Iron':'Copper'
+    for(const [tool,job] of Object.entries({Pick:'per strike',Axe:'wood per tree',Knife:'fiber per plant',Hammer:'loose stone',Shovel:'food per patch',Hoe:''})){
+      const id=metal+tool
+      const bill={[metal]:tool==='Knife'?1:2,['parts'+tier]:1}
+      if(tool==='Hammer'||tool==='Pick') bill['masonry'+tier]=1
+      const effect=id==='copperPick'?'Mine iron • 6 per hit':job?yieldCount+' '+job:'Farming coming later'
+      recipes[id]=[name+' '+tool.toLowerCase(),bill,effect,gate]
+      metalTools.push(id)
+    }
+  }
+  const refined=[...additions,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
   const crops=['berries','mushrooms','roots','cloudberries']
-  const meals=['rations',...crops]
+  const meals=['rations',...crops,...Object.keys(dishes)]
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
   const vessels={flask:3,canteen:6}
   const containers=Object.keys(vessels)
@@ -71,7 +88,7 @@ const World = (() => {
   const stations=['bench','spindle','loom','anvil','furnace']
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
-  const outputs={lumber:2,kindling:2,thread:2,charcoal:2}
+  const outputs={parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
   const title=id=>recipes[id]?.[0]||({copperOre:'Copper ore',ironOre:'Iron ore'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
@@ -79,7 +96,7 @@ const World = (() => {
   }
   const outfits=['robe','uniform','bibs']
   const structures=['shack','bench','chest','workshop']
-  const metalTools=['copperPick','copperAxe','copperKnife','ironPick','ironAxe','ironKnife']
+  const cooking=['campfire','pot']
   const implementsList=['axe','pick','knife','steel','drill','shears',...metalTools]
   const home=s=>!s.x&&!s.y
   const seenKey=(x,y)=>x+','+y
@@ -93,7 +110,7 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=6
+    s.version=7
     for(const id of refined) s[id]=0
     for(const id of upgrades) s[id]=false
     s.mined={}
@@ -104,7 +121,7 @@ const World = (() => {
     s.seen={}
     s.chests=[]
     s.nextMeal=0
-    for(const id of ['shack','bench','workshop','steel','drill','shears','furnace',...metalTools]) s[id]=false
+    for(const id of ['shack','bench','workshop','steel','drill','shears','furnace',...cooking,...metalTools]) s[id]=false
     reveal(s,0,0)
     reveal(s)
     return s
@@ -163,6 +180,7 @@ const World = (() => {
     if(id==='workshop'&&!s.shack) return 'Build a shack first'
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
+    if(id in dishes&&!s.campfire) return 'Build campfire • Cook'
     for(const [k,n] of Object.entries(price(s,id))){
       if(stock(s,k)<n) return 'Short '+(n-stock(s,k))+' '+title(k)
     }
@@ -220,7 +238,7 @@ const World = (() => {
     tree:['ironAxe','copperAxe','steel','axe','Hatchet'],
     deposit:['ironPick','copperPick','drill','pick'],
     copperOre:['ironPick','copperPick','drill','pick'], ironOre:['ironPick','copperPick'],
-    fiber:['ironKnife','copperKnife','shears','knife'], stone:['Hammer'], food:['Shovel']
+    fiber:['ironKnife','copperKnife','shears','knife'], stone:['ironHammer','copperHammer','Hammer'], food:['ironShovel','copperShovel','Shovel']
   }
   function gatherTool(s,kind){
     return gatherTools[kind]?.find(id=>id===s.tool||s[id]===true)||''
@@ -274,7 +292,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:6,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:7,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -390,8 +408,8 @@ const World = (() => {
       s.nextMeal=Date.now()+4000
       s.hp=Math.min(health(s),s.hp+10)
       s.mp=Math.min(mana(s),s.mp+8)
-      s.st=Math.min(cap(s),s.st+25)
-      return 'Ate '+meal+' • 4s cooldown'
+      s.st=Math.min(cap(s),s.st+(dishes[meal]||25))
+      return 'Ate '+title(meal)+' • 4s cooldown'
     }
     if(key==='fill'){
       if(!near(s)) return 'Fill at a pond'
@@ -418,7 +436,7 @@ const World = (() => {
       const tool=gatherTool(s,t.k)
       if(t.k==='tree'&&!tool) return 'Craft an axe • Tools'
       if(t.k==='ironOre'&&!s.insulated) return 'Too cold • Equip lining'
-      if(t.k==='ironOre'&&!tool) return 'Need copper pick • Metal'
+      if(t.k==='ironOre'&&!tool) return 'Need copper pick • Copper'
       if((t.k==='deposit'||t.k==='copperOre')&&!tool) return 'Craft a pick • Tools'
       const [item,time]=drops[t.k]
       const base=tool.startsWith('iron')?9:tool.startsWith('copper')?6:['steel','drill','shears'].includes(tool)?5:
@@ -468,10 +486,16 @@ const World = (() => {
       for(const id of ['furnace',...metalTools]) v[id]=false
       v.version=6
     }
-    check(v.version===6)
+    if(v.version===6){
+      for(const bag of [v,...v.chests]) for(const id of additions) bag[id]=0
+      for(const id of [...cooking,...metalTools.filter(k=>/Hammer|Shovel|Hoe/.test(k))]) v[id]=false
+      v.version=7
+    }
+    check(v.version===7)
+    check(!v.pot||v.furnace)
     check(!v.furnace||v.workshop)
     for(const id of metalTools) check(!v[id]||(v.furnace&&v[recipes[id][3]]))
-    check(!(v.iron||v.ironOre||metalTools.slice(3).some(id=>v[id]))||v.copperPick)
+    check(!(v.iron||v.ironOre||metalTools.filter(k=>k.startsWith("iron")).some(id=>v[id]))||v.copperPick)
     const bags=[v,...v.chests]
     for(const bag of bags){
       check(bag&&!('food' in bag)&&!('water' in bag))
@@ -502,7 +526,7 @@ const World = (() => {
     check(hall.filter(k=>beds.includes(k)).length<=1&&[0,10,25,45].indexOf(s.rested)>=0&&[0,10,25,45].indexOf(s.rested)<=bedRank(s))
     check(Array.isArray(shop)&&shop.length===6&&shop.every(k=>k===''||stations.includes(k)))
     check(stations.every((k,i)=>shop.filter(id=>id===k).length===Number([s.workshop,s.spindle,s.loom,s.artisan,s.furnace][i])))
-    for(const k of ['worn','insulated','shack','bench','workshop','steel','drill','shears','furnace',...metalTools]) check(typeof s[k]==='boolean')
+    for(const k of ['worn','insulated','shack','bench','workshop','steel','drill','shears','furnace',...cooking,...metalTools]) check(typeof s[k]==='boolean')
     check(!s.insulated||s.lining)
     check(!s.workshop||(s.shack&&s.bench))
     check(Array.isArray(s.wardrobe)&&s.wardrobe.includes(s.outfit)&&s.wardrobe.every(id=>clothes.includes(id))&&new Set(s.wardrobe).size===s.wardrobe.length)

@@ -44,3 +44,7 @@ Pack and chests use berries, mushrooms, roots, cloudberries and rations as nonne
 
 ## Active schema 6 • 2026-12-16
 Read evercraft-v6 first, then evercraft-v5 and evercraft-v4 only for missing keys. Save to v6. Apply 4 → 5 first when needed. Initialize copperOre, ironOre, copper and iron stacks in pack and chests to zero, plus copperOre and ironOre skill counters. Initialize furnace and the six metal tool flags to false. A built furnace must occupy exactly one workshop cell. Preserve seed, used, mined, seen and existing gear. The fifth hit records mined[position] = 5 and used[position] = -1 permanently.
+
+## 2026-12-16 • v0.0.9
+
+Schema 7 uses evercraft-v7 with fallback to v6, v5 and v4. Migration initializes parts2, masonry2, parts3, masonry3, jam, jelly and stew to zero in pack and chests. New flags default false for campfire, pot and both metals’ Hammer, Shovel and Hoe. Existing tools and depleted veins carry forward. The pot requires a furnace. Cooking checks both flags.

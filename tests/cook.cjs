@@ -52,7 +52,7 @@ old.version=6
 old.hand=old.tool
 for(const id of ['pot','campfire','jam','jelly','stew','parts2','parts3','masonry2','masonry3',...W.implementsList.filter(k=>/Hammer|Shovel|Hoe/.test(k))]) delete old[id]
 const migrated=W.parse(JSON.stringify(old))
-assert.equal(migrated.version,9)
+assert.equal(migrated.version,10)
 assert.equal(migrated.pot,false)
 assert.equal(migrated.jam,0)
 assert.throws(()=>W.parse(JSON.stringify({...migrated,pot:true})))

@@ -1,5 +1,30 @@
 # EVERCRAFT
 
+## v0.0.14 • Craft House
+
+At home, open **Build** for construction and the former Shop upgrades. With an artisan bench and furnace, upgrade your workshop in place. The room grows from six spaces to nine. Use the heading arrows to see more recipes. Prices below are before Thrift.
+
+| Build | Parts III | Masonry III | Iron | Other |
+|---|---:|---:|---:|---|
+| Craft House | 30 | 30 | 10 | 20 lumber, 6 brocade |
+| Oven | 12 | 24 | 8 | 20 charcoal |
+| Alchemy bench | 18 | 12 | 10 | 8 brocade |
+| Enchantment table | 30 | 30 | 16 | 12 brocade |
+
+Build each station separately in any order. Alchemy and Tier I enchantment stations can be built and arranged. Potion and enchantment recipes are still pending.
+
+In **Mill & Parts**, mill 4 wheat into 4 grain at a bench. Tap the oven or open **Bake**. Spend 4 grain and 2 kindling for 2 loaves. Add 4 berries for the berry bread recipe. Batch buttons multiply the whole recipe.
+
+| Food | HP | Stamina |
+|---|---:|---:|
+| Bread | 35 | 15 |
+| Berry bread | 50 | 20 |
+| Berry jam | 12 | 40 |
+| Cloudberry jelly | 12 | 50 |
+| Root stew | 12 | 55 |
+
+Eat from the pack to choose a specific food. When only HP is low, quick eat prefers bread. Recovery stops at each stat's cap. The four-second cooldown and 8 mana recovery still apply.
+
 ## v0.0.13 • Pack and crafting
 
 Open I for carried items only. Tap the pack heading or press M for more. Empty vessels can still be filled. Open C for Tools, Mill & Parts, Fuel & Forge and other crafts. Use the header arrows or left/right for more recipes. Lining lives under Gear. Choose ×1, ×5, ×10 or MAX (Z, X, B, V), then tap a stackable recipe. Multipliers count recipe runs. MAX resets after use. Buildings and equipment stay single.
@@ -24,7 +49,7 @@ Gear is separate from pack slots. Store a supply stack or vessel to free a slot.
 
 Open **Craft** at home. Every category is on the left. Tap a recipe or use its number. Tab advances one category.
 
-1. Make a stone pick in Tools. Mine finite forest copper. Build the workshop and upgrade through Carpenter in Shop. Use Fuel for charcoal and Forge for the furnace and ingots.
+1. Make a stone pick in Tools. Mine finite forest copper. Build the workshop and upgrade through Carpenter in Build. Use Fuel for charcoal and Forge for the furnace and ingots.
 2. Make ordinary parts and masonry in Mill. In Parts, combine those with copper for Parts II and Masonry II. Each batch yields six. A copper pick costs four ingots, two Parts II and two Masonry II before perks. Budget eight ingots including the two batches.
 3. Choose Copper for pick, axe, knife, hammer, shovel and hoe. Hammers gather loose stone and shovels forage. Hoes are reserved for future farming. Use the lining and copper pick in the tundra. Combine iron and grade II components at Artisan for grade III and the matching Iron set.
 4. In Cook, build a campfire and make the reusable copper pot. Bring kindling for each batch of two portions. Berry jam restores 40 stamina, cloudberry jelly 50 and root stew 55 per portion. Choose a meal in Bag.
@@ -32,7 +57,7 @@ Open **Craft** at home. Every category is on the left. Tap a recipe or use its n
 ## v0.0.8 • The first metals (historical menu and prices)
 
 1. Take a stone pick to the Forest. Look for orange copper veins. Each vein gives five strikes, then disappears permanently.
-2. Build a workshop at home. Open **Craft → More → Metal → Forge**. Build a furnace with cut stone, lumber and kindling. Make charcoal under **More → Fuel**. Tap the furnace in the workshop to smelt ore with charcoal.
+2. Build a workshop at home. Open **Craft → More → Metal → Forge**. Build a furnace with cut stone, lumber and kindling. Make charcoal under **Fuel & Forge**. Tap the furnace in the workshop to smelt ore with charcoal.
 3. Under **Copper**, make a copper pick first. A fresh stone pick yields 3 per strike, so the first pick takes two veins at base rates. Copper tools gather 6 per use and iron tools gather 9 before bonuses.
 4. Weave cloth and craft a coat lining under **Tools**. Wear it into the Tundra. Mine blue iron veins with your copper pick, smelt the ore at home and unlock the artisan bench for iron tools.
 
@@ -51,8 +76,8 @@ Gather borrows the best carried tool. Double ingredient costs still apply.
 
 1. Gather sticks, stones and fiber. Make a pick and an axe under **Craft → Tools**. Gather uses a pick on outcrops and an axe on trees. A starter hatchet can already chop.
 2. Return to (0, 0). Make a shack and crude bench in **Craft → Build**. Turn wood into lumber and stones into cut stone under **Mill**. Go back to **Build** for the workshop.
-3. **Shop** shows the upgrade path. Build a spindle, upgrade the bench to carpenter, build the loom and upgrade to artisan. You can also tap the workshop and choose **Upgrade**.
-4. Use **More → Weave** for thread, cloth and brocade. **More → Fuel** turns sticks into kindling and combines it with wood for charcoal. **Mill** also makes parts and masonry. Fine tools require an artisan bench.
+3. **Build** shows the upgrade path. Build a spindle, upgrade the bench to carpenter, build the loom and upgrade to artisan.
+4. Use **Weave** for thread, cloth and brocade. **Fuel & Forge** turns sticks into kindling and combines it with wood for charcoal. **Mill** also makes parts and masonry. Fine tools require an artisan bench.
 5. Tap the heading in your pack or chest to change pages. Recipe cards show available amounts over required amounts. At home this includes stored stacks.
 
 | Previous v0.0.5 costs | Carpenter workshop | Refined stacks |
@@ -80,8 +105,8 @@ These three earlier captures show v0.0.4. The workshop now starts with only the 
 - At (0, 0), open **Craft → Build**. A shack needs 12 sticks, 8 stones and 8 fiber. Carry an axe to gather wood. A loom unlocks basic outfits.
 - Open **Bag → Gear** to toggle an outfit, tool or lining. **Bag → Chest** switches between storage and withdrawal at home. Tap the chest number to cycle chests. Home recipes use carried materials first, then storage.
 - Tap **Map** in the direction pad or press M to see explored land. Tap terrain to pan. Zoom cycles scales and Me recenters. Recall sends you home for 80 MP. Sleep at home to refill mana.
-- Food restores up to 25 stamina, 10 HP and 8 mana, with a four-second cooldown. Eating stops at full stamina.
-- Craft shortcuts are T, B, M, S, U, W, G and F for Tools, Build, Mill, Shop, Fuel, Weave, Gear and Fine. M cycles pack and chest materials. Numbers select items in reading order. In storage use N for next chest, T to toggle direction and A to switch quantity. Escape returns to the field.
+- Basic food restores up to 25 stamina, 10 HP and 8 mana, with a four-second cooldown. Eating stops when both HP and stamina are full. See the table above for prepared meals.
+- Craft shortcuts are T, B, M, A, U, W, G and K for Tools, Build, Mill & Parts, Bake, Fuel & Forge, Weave, Gear and Cook. M cycles pack and chest materials. Numbers select items in reading order. In storage use N for next chest, T to toggle direction and A to switch quantity. Escape returns to the field.
 
 Evercraft runs in Phaser 3.90. Tap a resource to walk to it, then Gather. Hold an arrow for repeated steps. Try crafting a knife from two sticks, four stones and two fiber. Sleep at (0, 0). Camp appears away from home at low stamina. Tap ☰ for fullscreen, saves and Errata. Portrait puts controls below the field. Landscape places them at the sides.
 

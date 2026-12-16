@@ -15,7 +15,7 @@ assert.equal(s.chests[0].sticks,2)
 assert.deepEqual(W.parse(JSON.stringify(s)),s)
 for(const id of W.refined){
   const a=W.start()
-  for(const gate of ['campfire','pot','bench','carpenter','workshop','furnace','loom','artisan','spindle']) a[gate]=true
+  for(const gate of ['campfire','pot','bench','carpenter','workshop','furnace','loom','artisan','oven','craftHouse','spindle']) a[gate]=true
   a.perks.thrift=1
   for(const [k,n] of Object.entries(W.price(a,id))) a[k]=n*10
   assert.equal(W.maxCraft(a,id),10,id)

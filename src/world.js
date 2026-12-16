@@ -15,6 +15,13 @@ const World = (() => {
     bench:['Crude bench',{wood:4,sticks:3,stones:2,fiber:3},'Saw lumber • cut stone'],
     chest:['Chest',{wood:3,sticks:2,fiber:2},'Store 10 stacks or gear'],
     workshop:['Workshop',{wood:6,lumber:5,cut:3,fiber:4},'Spindle • bench upgrades','bench'],
+    craftHouse:['Craft House',{parts3:15,masonry3:15,lumber:10,iron:5,brocade:3},'Expand workshop • 9 spaces','artisan'],
+    oven:['Oven',{masonry3:12,parts3:6,iron:4,charcoal:10},'Bake bread • Bake','craftHouse'],
+    alchemy:['Alchemy bench',{parts3:9,masonry3:6,iron:5,brocade:4},'Potion recipes pending','craftHouse'],
+    enchant:['Enchantment table',{parts3:15,masonry3:15,iron:8,brocade:6},'Tier I recipes pending','craftHouse'],
+    grain:['Grain',{wheat:2},'Mill wheat for baking','bench'],
+    bread:['Bread',{grain:2,kindling:1},'','oven'],
+    berryBread:['Berry bread',{grain:2,berries:2,kindling:1},'','oven'],
     spindle:['Spindle',{lumber:3,sticks:3,fiber:3},'Spin thread','workshop'],
     carpenter:['Carpenter bench',{lumber:8,cut:5,thread:4},'Make parts • build loom','spindle'],
     loom:['Loom',{parts:3,lumber:5,thread:4},'Weave cloth • outfits','carpenter'],
@@ -43,9 +50,9 @@ const World = (() => {
     masonry3:['Masonry III',{masonry2:1,iron:1},'Iron ties','artisan'],
     pot:['Copper pot',{copper:1,parts2:1,masonry2:1},'Unlock cooking','furnace'],
     campfire:['Campfire',{stones:3,sticks:3},'Home cooking fire'],
-    jam:['Berry jam',{berries:2,kindling:1},'+40 stamina','pot'],
-    jelly:['Cloudberry jelly',{cloudberries:2,kindling:1},'+50 stamina','pot'],
-    stew:['Root stew',{roots:1,mushrooms:1,kindling:1},'+55 stamina','pot'],
+    jam:['Berry jam',{berries:2,kindling:1},'','pot'],
+    jelly:['Cloudberry jelly',{cloudberries:2,kindling:1},'','pot'],
+    stew:['Root stew',{roots:1,mushrooms:1,kindling:1},'','pot'],
     straw:['Straw pallet',{sticks:2,fiber:5},'Sleep • +10 stamina'],
     timber:['Wooden bed',{lumber:4,thread:3},'Sleep • +25 stamina','spindle'],
     quilt:['Quilted bed',{brocade:2,cloth:2,parts:2},'Sleep • +45 stamina','artisan'],
@@ -55,7 +62,12 @@ const World = (() => {
     lamp:['Lantern',{sticks:2,stones:2,kindling:1},'Warm light'],
     books:['Bookcase',{lumber:3,parts:1},'Library shelf','carpenter']
   }
-  const dishes={jam:40,jelly:50,stew:55}
+  const dishes={jam:[12,40],jelly:[12,50],stew:[12,55]}
+  const baked={bread:[35,15],berryBread:[50,20]}
+  const nutrition={...dishes,...baked}
+  for(const [id,[hp,st]] of Object.entries(nutrition)) recipes[id][2]='+'+hp+' HP • +'+st+' ST'
+  const houseStations=['oven','alchemy','enchant']
+  const houseItems=['grain',...Object.keys(baked)]
   const additions=['parts2','masonry2','parts3','masonry3',...Object.keys(dishes)]
   const metalTools=[]
   for(const [metal,tier,yieldCount,gate] of [['copper',2,6,'furnace'],['iron',3,9,'artisan']]){
@@ -69,9 +81,9 @@ const World = (() => {
       metalTools.push(id)
     }
   }
-  const refined=[...additions,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
+  const refined=[...houseItems,...additions,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
   const crops=['berries','mushrooms','roots','cloudberries']
-  const meals=['rations',...crops,...Object.keys(dishes)]
+  const meals=['rations',...crops,...Object.keys(nutrition)]
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
   const vessels={flask:3,canteen:6}
   const containers=Object.keys(vessels)
@@ -85,10 +97,10 @@ const World = (() => {
   const full=(s,id)=>!has(s,id)&&usedSlots(s)>=slots(s)
   const packFull='Pack full • Store a stack'
   const emptyBag=()=>Object.fromEntries(items.map(k=>[k,empty(k)]))
-  const stations=['bench','spindle','loom','anvil','furnace']
+  const stations=['bench','spindle','loom','anvil','furnace',...houseStations]
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
-  const outputs={parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
+  const outputs={grain:4,bread:2,berryBread:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
   const title=id=>recipes[id]?.[0]||({copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
@@ -110,7 +122,7 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=9
+    s.version=10
     for(const id of refined) s[id]=0
     for(const id of upgrades) s[id]=false
     s.mined={}
@@ -120,7 +132,7 @@ const World = (() => {
     s.seen={}
     s.chests=[]
     s.nextMeal=0
-    for(const id of ['shack','bench','workshop','steel','drill','shears','furnace',...cooking,...metalTools]) s[id]=false
+    for(const id of ['shack','bench','workshop','steel','drill','shears','furnace','craftHouse',...houseStations,...cooking,...metalTools]) s[id]=false
     reveal(s,0,0)
     reveal(s)
     return s
@@ -217,6 +229,7 @@ const World = (() => {
     if(id==='workshop'&&!s.shack) return 'Build a shack first'
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
+    if(id==='craftHouse'&&!s.furnace) return 'Need furnace • Fuel & Forge'
     if(id in dishes&&!s.campfire) return 'Build campfire • Cook'
     for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       if(!Number.isSafeInteger(n)) return 'Batch too large'
@@ -265,7 +278,8 @@ const World = (() => {
     else if(id==='chest') s.chests.push({...emptyBag(),gear:[]})
     else s[id]=true
     if(id==='lining') s.insulated=true
-    const station={workshop:'bench',spindle:'spindle',loom:'loom',artisan:'anvil',furnace:'furnace'}[id]
+    if(id==='craftHouse') s.rooms.workshop.push('','','')
+    const station=houseStations.includes(id)?id:{workshop:'bench',spindle:'spindle',loom:'loom',artisan:'anvil',furnace:'furnace'}[id]
     if(station) s.rooms.workshop[s.rooms.workshop.indexOf('')]=station
     const xp=repeat?2:structures.includes(id)||id==='cottage'?12:6
     return award(s,xp)||name+' • +'+xp+' XP'
@@ -330,7 +344,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:9,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:10,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -453,16 +467,19 @@ const World = (() => {
       return 'Day '+s.day+' • Fully rested'
     }
     if(key==='eat'){
-      if(s.st>=cap(s)) return 'Stamina full'
+      if(s.st>=cap(s)&&s.hp>=health(s)) return 'HP and stamina full'
       if(s.nextMeal>Date.now()) return 'Digesting • '+Math.ceil((s.nextMeal-Date.now())/1000)+'s'
-      const meal=dx===undefined?meals.find(k=>s[k]):dx
+      const preferBread=s.hp<health(s)&&s.st>=cap(s)
+      const meal=dx??(preferBread&&Object.keys(baked).find(k=>s[k])||meals.find(k=>s[k]))
       if(!meals.includes(meal)||!s[meal]) return 'No food left'
       s[meal]--
       s.nextMeal=Date.now()+4000
-      s.hp=Math.min(health(s),s.hp+10)
+      const [hp,st]=nutrition[meal]||[10,25]
+      const gainHP=Math.min(hp,health(s)-s.hp),gainST=Math.min(st,cap(s)-s.st)
+      s.hp+=gainHP
       s.mp=Math.min(mana(s),s.mp+8)
-      s.st=Math.min(cap(s),s.st+(dishes[meal]||25))
-      return 'Ate '+title(meal)+' • 4s cooldown'
+      s.st+=gainST
+      return title(meal)+' • +'+gainHP+' HP +'+gainST+' ST • 4s'
     }
     if(key==='fill'){
       if(!near(s)) return 'Fill at a pond'
@@ -557,7 +574,14 @@ const World = (() => {
       v.copperSickle=v.ironSickle=false
       v.version=9
     }
-    check(v.version===9&&!Object.hasOwn(v,'hand'))
+    if(v.version===9){
+      for(const bag of [v,...v.chests]) for(const id of houseItems) bag[id]=0
+      for(const id of ['craftHouse',...houseStations]) v[id]=false
+      v.version=10
+    }
+    check(v.version===10&&!Object.hasOwn(v,'hand'))
+    check(!v.craftHouse||(v.furnace&&v.artisan))
+    check(v.craftHouse||houseStations.every(id=>!v[id]))
     check(!v.pot||v.furnace)
     check(!v.furnace||v.workshop)
     for(const id of metalTools) check(!v[id]||(v.furnace&&v[recipes[id][3]]))
@@ -590,9 +614,9 @@ const World = (() => {
     const hall=s.rooms?.shack,shop=s.rooms?.workshop
     check(Array.isArray(hall)&&hall.length===(s.cottage?9:6)&&hall.every(k=>k===''||s.shack&&[...beds,...decor].includes(k)))
     check(hall.filter(k=>beds.includes(k)).length<=1&&[0,10,25,45].indexOf(s.rested)>=0&&[0,10,25,45].indexOf(s.rested)<=bedRank(s))
-    check(Array.isArray(shop)&&shop.length===6&&shop.every(k=>k===''||stations.includes(k)))
-    check(stations.every((k,i)=>shop.filter(id=>id===k).length===Number([s.workshop,s.spindle,s.loom,s.artisan,s.furnace][i])))
-    for(const k of ['worn','insulated','shack','bench','workshop','steel','drill','shears','furnace',...cooking,...metalTools]) check(typeof s[k]==='boolean')
+    check(Array.isArray(shop)&&shop.length===(s.craftHouse?9:6)&&shop.every(k=>k===''||stations.includes(k)))
+    check(stations.every((k,i)=>shop.filter(id=>id===k).length===Number([s.workshop,s.spindle,s.loom,s.artisan,s.furnace,...houseStations.map(id=>s[id])][i])))
+    for(const k of ['worn','insulated','shack','bench','workshop','steel','drill','shears','furnace','craftHouse',...houseStations,...cooking,...metalTools]) check(typeof s[k]==='boolean')
     check(!s.insulated||s.lining)
     check(!s.workshop||(s.shack&&s.bench))
     check(Array.isArray(s.wardrobe)&&s.wardrobe.includes(s.outfit)&&s.wardrobe.every(id=>clothes.includes(id))&&new Set(s.wardrobe).size===s.wardrobe.length)
@@ -615,6 +639,6 @@ const World = (() => {
     }
     return s
   }
-  return {craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

@@ -97,8 +97,8 @@ assert.equal(s.mp,prev-80)
 assert.equal(act('recall'),'Already home')
 assert.equal(s.mp,prev-80)
 s.st=W.cap(s)
-s.hp=10
-assert.equal(act('eat'),'Stamina full')
+s.hp=W.health(s)
+assert.equal(act('eat'),'HP and stamina full')
 s.st=10
 s.berries=5
 s.nextMeal=0

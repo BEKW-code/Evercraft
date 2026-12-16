@@ -89,3 +89,6 @@ Retire the hand slot. Only clothing and lining toggle. Tools work from the pack 
 
 ## 2026-12-16 • Crafting and pack
 Prioritize unlocked tool tiers. Keep lower tiers reachable. Hide absent items while retaining empty owned vessels. Batch selectors multiply recipe runs, costs, outputs and turns. Check the entire bill and available slots before spending. MAX uses available materials including home storage and resets to single after success.
+
+## 2026-12-16 • Craft House
+Upgrade in place after artisan and furnace. Charge the house and each station independently using T3 parts and masonry at the agreed pre-perk prices in README. The player chooses station order. Mill wheat at the bench. The oven makes health-first meals, the copper pot stamina-first meals. Only block eating for full stats when both HP and stamina are full. No new combat mechanics. Potion and Tier I enchantment recipes await design.

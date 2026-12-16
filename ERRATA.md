@@ -95,3 +95,9 @@ Playtest reported the harvesting grip appears to emerge from the torso. Cause un
 
 ## 2026-12-16 • EC-0021 • v0.0.12 → v0.0.13
 Playtest found empty inventory entries, scattered categories and excessive repeat taps. Fixed static pack listing, tier menus and single-run crafting. Updated old furnace and anvil page targets found during development. Batch and simulated menu tests passed. Visual touch review pending.
+
+## 2026-12-16 • EC-0022 • v0.0.13 → v0.0.14
+The stamina-only eating check blocked healing while injured with full stamina. Check both caps. Verified partial HP recovery, no wasted serving at both caps and cooldown in tests/house.cjs. Resolved in simulation.
+
+## 2026-12-16 • EC-0023 • v0.0.14 development
+Initial Craft House validation required a copper pick forever, although a player can spend remaining iron and discard the pick. This could reject a legal save. Removed the extra ownership requirement before release. Verified discard and reload in tests/house.cjs. Resolved.

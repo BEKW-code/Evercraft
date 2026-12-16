@@ -2,8 +2,8 @@
 const W=require('../src/world.js'), assert=require('node:assert/strict')
 const source=require('node:fs').readFileSync(require.resolve('../src/game.js'),'utf8')
 const s=W.start()
-const {Craft,Bag,sections}=require('node:vm').runInNewContext(
-  source.slice(0,source.indexOf('const game=new Phaser.Game'))+';state=fixture;({Craft,Bag,sections})',
+const {Craft,Bag,Interior,sections}=require('node:vm').runInNewContext(
+  source.slice(0,source.indexOf('const game=new Phaser.Game'))+';state=fixture;({Craft,Bag,Interior,sections})',
   {fixture:s,World:W,document:{querySelector:()=>({})},localStorage:{getItem(){},setItem(){}},Phaser:{Scene:class{}}})
 const image=new Proxy({},{get:()=>()=>image})
 for(const [w,h] of [[270,540],[480,228],[1280,800]]){
@@ -41,3 +41,17 @@ for(const [w,h] of [[270,540],[480,228],[1280,800]]){
   assert.equal(c.batch,1)
 }
 console.log('Menu geometry, navigation and crafting handlers passed')
+const build=sections.find(([name])=>name==='Build')[1]
+assert(!sections.some(([name])=>name==='Shop'))
+for(const id of [...W.upgrades,'craftHouse',...W.houseStations]) assert(build.includes(id))
+const room=new Interior()
+room.room='workshop'
+s.rooms.workshop=['oven','alchemy','enchant']
+room.redraw=()=>{}
+room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread'])
+room.use(0)
+room.use(1)
+assert.match(room.note,/potion/)
+room.use(2)
+assert.match(room.note,/Tier I/)
+console.log('Merged build menu and station interaction passed')

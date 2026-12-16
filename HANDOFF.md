@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.13
+# Evercraft • 2026-12-16 • v0.0.14
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -37,3 +37,6 @@ Current key evercraft-v9. Run all nine tests/*.cjs with Node. Local simulation, 
 
 ## v0.0.13 • 2026-12-16
 Keep evercraft-v9. Run node on every tests/*.cjs. All 11 passed, including batch parity and simulated menu handlers at 270×540, 480×228 and 1280×800. Chromium launcher lacks its binary. Verify text, taps, updated cache and save on device.
+
+## v0.0.14 • 2026-12-16
+Current slot evercraft-v10. The original workshop ID remains. Run every tests/*.cjs with Node. 12 suites passed locally, including supplied-material Craft House progression, save migration, copper pick discard regression, nutrition, menu routes and batch parity. Rendered the seven new icons with a canvas harness. Live browser and physical touch review pending. Alchemy and enchantment stations await recipe design. Use GitHub Pages for playtesting.

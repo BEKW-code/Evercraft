@@ -76,3 +76,6 @@ Removed single-tool selection. Added Highland wheat, copper and iron sickles, an
 
 ## v0.0.13 • 2026-12-16
 Combined tool tiers, milling with parts and fuel with forge. Moved lining to Gear. Pack shows carried stacks with counts. Added batch crafting and page arrows. Preserved schema 9.
+
+## v0.0.14 • 2026-12-16
+Merged Shop into Build. Added Craft House expansion, separately built oven, alchemy bench and enchantment table. Added milling wheat, baking bread and berry bread, and healing at full stamina. Copper pot meals gain two HP per serving. Potion and enchantment recipes remain undecided.

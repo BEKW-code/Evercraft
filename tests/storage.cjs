@@ -10,7 +10,7 @@ s.hand=s.tool
 for(const box of s.chests) delete box.gear
 s.chests[0].wood=3
 s=round(s)
-assert.equal(s.version,9)
+assert.equal(s.version,10)
 assert.equal(s.chests[0].wood,3)
 const [a,b]=s.chests
 Object.assign(s,{sticks:1,stones:1,fiber:1,wood:1})

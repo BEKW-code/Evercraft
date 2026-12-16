@@ -58,3 +58,6 @@ oldTiles is an object of previously surveyed coordinates mapped to true. Fresh g
 
 ## v0.0.12 • Schema 9
 Read evercraft-v9 first with v8 through v4 fallback. Write v9 separately. Validate and retire the legacy hand selection. Initialize wheat in each bag and skill.wheat to zero and copperSickle and ironSickle to false. Validate as normal stacks, skill and metal tools. Preserve explored terrain masks, equipment ownership and gear locations.
+
+## v0.0.14 • Schema 10
+Write evercraft-v10, read v10 first then v9 through v4. Migration adds grain, bread and berryBread at zero to pack and chests. Initialize craftHouse, oven, alchemy and enchant to false. Keep workshop and existing station positions. Upgrading appends three spaces. Require furnace and artisan for the expanded room, and one matching room entry per built station. A consumed iron bill does not impose permanent copper pick ownership.

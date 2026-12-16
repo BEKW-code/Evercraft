@@ -67,3 +67,6 @@ Biome names were display-only. All harvests incremented food and lost their iden
 
 ## EC-0013 • 2026-12-16 • Resolved in v0.0.7
 The drink action described a flask but decremented loose water. Added actual vessels with capacity, storage and refill actions. Verified direct drinking without a vessel, empty vessel occupancy, stored fills, migration and offline resume.
+
+## EC-0014 • 2026-12-16 • Resolved in v0.0.8
+Repeated slot counts on Back and Exit and a permanent equipment and XP line crowded small displays. Removed the duplicate labels, kept capacity on Bag and added a 2.2-second timeout for action feedback. Verified in Chromium phone emulation.

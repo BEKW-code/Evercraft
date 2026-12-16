@@ -125,7 +125,7 @@ act('bench')
 assert.equal(W.stock(s,'wood'),beforeWood-8)
 act('shack')
 assert.match(act('workshop'),/Lumber/)
-for(const id of W.refined) s[id]=50
+for(const id of W.refined.filter(k=>!['copper','iron'].includes(k))) s[id]=50
 act('workshop')
 assert.match(act('steel'),/Artisan/)
 assert.match(act('artisan'),/Loom/)
@@ -157,7 +157,7 @@ const doAtHome=id=>W.act(camp,id)
 assert.match(doAtHome('straw'),/shack/)
 doAtHome('shack')
 assert.match(doAtHome('quilt'),/first/)
-for(const id of W.refined) camp[id]=100
+for(const id of W.refined.filter(k=>!['copper','iron'].includes(k))) camp[id]=100
 for(const id of ['bench','workshop',...W.upgrades]) doAtHome(id)
 for(const [i,id] of W.beds.entries()){
   doAtHome(id)

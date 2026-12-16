@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.7
+# Evercraft • 2026-12-16 • v0.0.8
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -15,4 +15,7 @@ For v0.0.6, test pacing after the cost increase and whether players find the spi
 v0.0.6 continues schema 4. Both Node suites passed with no equip calls in the journey. Five fresh runs to the fine axe required 258–260 harvests. Compared all 35 prices against v0.0.5 for Thrift ranks 0–9. Chromium touch emulation covered workshop upgrades, a fine axe, offline reload, 270×540 portrait and 480×215 landscape. Check on physical hardware during playtesting.
 
 ## v0.0.7 • Provisions
-Current storage is evercraft-v5 with schema 4 fallback. See SAVE_SCHEMA.md. Run node tests/inventory.cjs alongside world and journey. All three passed, including five fresh fine-axe routes. Chromium emulation covered 270×540 portrait and 480×215 landscape, migrating a previous build save, touch selection of mushrooms, shore refill and offline reload. Physical device testing remains open. Watch discoverability of the pack heading and refill controls. Later water quality, cooking and multiple copies of a vessel type remain future work.
+This release used evercraft-v5 with schema 4 fallback. See SAVE_SCHEMA.md. Run node tests/inventory.cjs alongside world and journey. All three passed, including five fresh fine-axe routes. Chromium emulation covered 270×540 portrait and 480×215 landscape, migrating a previous build save, touch selection of mushrooms, shore refill and offline reload. Physical device testing remains open. Watch discoverability of the pack heading and refill controls. Later water quality, cooking and multiple copies of a vessel type remain future work.
+
+## v0.0.8 • The first metals
+Current save key is evercraft-v6. Run node tests/world.cjs, node tests/inventory.cjs, node tests/journey.cjs and node tests/metals.cjs. All passed. The metals test uses fixtures for travel and nonmetal supplies after a fresh artisan journey. Chromium mobile emulation covered migration from v5, mining, timed notices, forge navigation, portrait 270×540, landscape 480×215 and offline reload. Physical Tank Mini testing and a full manual ore progression run remain open. Watch fuel costs and pack pressure. Terrain editing and farming remain future work.

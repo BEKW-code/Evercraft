@@ -2,6 +2,15 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
+## v0.0.8 • The first metals
+
+1. Take a stone pick to the Forest. Look for orange copper veins. Each vein gives five strikes, then disappears permanently.
+2. Build a workshop at home. Open **Craft → More → Metal → Forge**. Build a furnace with cut stone, lumber and kindling. Make charcoal under **More → Fuel**. Tap the furnace in the workshop to smelt ore with charcoal.
+3. Under **Copper**, make a copper pick first. A fresh stone pick yields 3 per strike, so the first pick takes two veins at base rates. Copper tools gather 6 per use and iron tools gather 9 before bonuses.
+4. Weave cloth and craft a coat lining under **Tools**. Wear it into the Tundra. Mine blue iron veins with your copper pick, smelt the ore at home and unlock the artisan bench for iron tools.
+
+Your existing save carries forward. Bag shows pack capacity. Gear shows your outfit. Tool and XP notices clear automatically.
+
 ## v0.0.7 • Provisions
 
 The Bag button shows occupied slots and capacity. Carry 16 stacks, or 18 in overalls. Gear stays separate. Dim icons are catalogue entries and take no space. Tap the heading or press M to cycle pages.
@@ -9,7 +18,7 @@ The Bag button shows occupied slots and capacity. Carry 16 stacks, or 18 in over
 - Tap berries, mushrooms, wild roots or cloudberries to choose a meal. F eats mixed rations first, then the first available forage type.
 - R or Pond drinks directly at the shore. Away from water, R uses the flask first, then the canteen. Tap a specific vessel in the pack to sip inland or refill at the shore. V fills the first vessel with room. Filling works even at full stamina.
 - The starter flask holds 3 sips. Craft a 6-sip wooden canteen at home via Craft → More → Gear after building a crude bench. Empty vessels still occupy one slot. Store them in chests with their contents.
-- Continue a v0.0.5 or v0.0.6 save. Old food becomes mixed rations on page 2, and existing water moves into the flask. The old browser slot stays intact. Import accepts schema 4 or 5.
+- Continue a v0.0.5 or v0.0.6 save. Old food becomes mixed rations on page 2, and existing water moves into the flask. The old browser slot stays intact. Import accepts schemas 4 through 6.
 
 Gather borrows the best carried tool. Double ingredient costs still apply.
 

@@ -71,3 +71,6 @@ Use the highest-yield carried tool per resource without an equip turn. Trees sti
 
 ## v0.0.7 • Provisions
 Each foraged food has a distinct inventory ID. Gathering still trains the shared food skill. Meals retain their recovery and cooldown. The field displays combined portions and sips for quick actions. All existing ponds remain fresh. A flask and a wooden canteen hold 3 and 6 sips respectively, one of each per world. Drink directly or refill from shore. Gear occupies a separate collection. Pack capacity checks include empty containers, transfers and crafting after ingredient consumption. A full pack can add to existing stacks. Removing overalls requires fitting into 16 slots first.
+
+## v0.0.8 • The first metals
+The Forest and Tundra each convert a 1.5% band of previously bare terrain to copper and iron respectively. Ore follows the outcrop five-strike rule. No respawns. Practice is separate per metal. Stone and fine picks can mine copper. Copper or iron picks can mine iron. Coat lining protects against the cold. A furnace is a movable workshop station and burns charcoal per ingot. Tools persist and auto-selection favors iron, copper, fine, then stone. Pack counts belong on Bag and in inventory. Action feedback expires after 2.2 seconds.

@@ -38,6 +38,9 @@ v0.0.5 deliberately starts a separate world in evercraft-v4. Changed terrain and
 - Inventory and chests accept lumber, cut, parts, masonry, kindling, charcoal, thread, cloth and brocade alongside raw stacks.
 - spindle, carpenter, loom and artisan form a boolean prerequisite sequence after workshop. The room keeps the same bench slot and adds spindle, loom and anvil as earned. The new workshop starts with one bench.
 
-## Active schema 5 • 2026-12-16
+## Schema 5 • 2026-12-16
 Read evercraft-v5, falling back to evercraft-v4 only when absent. Save to evercraft-v5. Imports pass through the same parser. Schema 4 food moves to rations per location. Pool old water into the carried flask, including stored water. Schema 4 supplied at most three sips with no refill. Reject over-capacity totals. Preserve skill.food.
 Pack and chests use berries, mushrooms, roots, cloudberries and rations as nonnegative integer stacks. flask and canteen are null when absent, otherwise integer fills from 0 to 3 and 0 to 6 respectively. Exactly one flask and at most one canteen per world. No loose food or water keys. Validate 16 or 18 pack slots and three per chest.
+
+## Active schema 6 • 2026-12-16
+Read evercraft-v6 first, then evercraft-v5 and evercraft-v4 only for missing keys. Save to v6. Apply 4 → 5 first when needed. Initialize copperOre, ironOre, copper and iron stacks in pack and chests to zero, plus copperOre and ironOre skill counters. Initialize furnace and the six metal tool flags to false. A built furnace must occupy exactly one workshop cell. Preserve seed, used, mined, seen and existing gear. The fifth hit records mined[position] = 5 and used[position] = -1 permanently.

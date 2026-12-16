@@ -55,3 +55,7 @@ Target first release: v0.0.1 — Sticks & Stones.
 ## v0.0.7 • 2026-12-16
 - Enforced pack slots, added persistent counts and separated four edible harvests.
 - Added refillable flask, craftable canteen, direct pond drinking and schema 4 migration to a new save slot.
+
+## v0.0.8 • 2026-12-16
+- Added finite copper and iron, ore practice, a furnace, charcoal smelting and six tools. Migrated saves to schema 6.
+- Removed slot counts from Back and Exit and the persistent field equipment line. Action results expire automatically.

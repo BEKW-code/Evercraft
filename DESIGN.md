@@ -1,6 +1,6 @@
 # Evercraft — Working Design
 
-Status: proposals, not implemented mechanics. README.md is the vision.
+See HANDOFF.md for current scope. Earlier proposals below preserve design history.
 
 ## v0.0.1
 Single portable HTML file with simulation state separated from rendering. Tile-based overworld; keyboard and on-screen movement; gather sticks and stones; inventory; stamina and XP; unlimited levels; sleep at starting location; at least one primitive tool recipe. Local persistence and portable validated save import/export. Accessible Errata reporting. Choose and document map dimensions, action costs, XP curve, recipe inputs and recovery values during implementation. Avoid softlocks when stamina runs out away from home.
@@ -36,3 +36,11 @@ Confirmed: the home compound and player-built infrastructure survive either deat
 Confirmed feature direction: New Game Plus, inspired by Resident Evil (especially 4) and Mega Man, and a Mercenaries-inspired replay/challenge mode. New Game Plus allows a fresh playthrough with meaningful carryover from prior progression. Exact unlock conditions, carryover selection, world reset rules, difficulty scaling, challenge scoring and rewards remain undecided. These are distinct from ordinary death and the Two Legacies mechanic. Do not assume a mandatory campaign ending or finite progression cap. Deferred until core gameplay exists.
 
 Food cannot be consumed when full; prevent ARK-style spam healing. Prototype uses a provisional 12-turn fullness interval and rejects eating when all three recovery pools are full. Future nutrition/satiety and gradual recovery balancing remain open.
+
+## v0.0.2 • Phaser field • 2026-12-15
+
+Phaser draws every scene, HUD and control. One walking sprite represents all outfits in this pass. Three visible depth lanes scroll across the unbounded seeded tile field. A tap queues horizontal then vertical turns and stops at obstructions. A pond tap stops at shore. A held arrow repeats. The scene switches at maximum absolute coordinate 12, 24 and 36. A lining costs 5 fiber and 2 wood and unlocks the tundra.
+
+Movement costs 1 stamina and one turn. Harvest costs 2 stamina and one turn. Berries, mushrooms, roots and cloudberries share a food stack. Respawn takes 30 turns for food, 60 for trees, 24 for fiber, 40 for sticks and 80 for stone. Each harvest earns 1 XP. Each 10 XP gives a level and 2 max stamina. Every 5 harvests per material add one to future yields. Base yields are one, three for wood or three with a pick on rock or knife on fiber. Trees require Hatchet or axe. Crafting costs one turn and one stamina. See src/world.js for recipes.
+
+BDUs give 15 extra stamina, robes give 20 extra mana, overalls give two extra slots. Six material stacks currently fit every pack. Gear is equipped separately. Eating restores up to 25 stamina, 10 HP and 8 mana. Drinking restores up to 20 stamina. Sleeping advances 20 turns and one day, refilling all pools. Away from home at 2 stamina or less, field camp advances 12 turns and sets stamina to 12.

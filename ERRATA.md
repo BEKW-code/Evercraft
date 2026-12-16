@@ -1,6 +1,6 @@
 # Evercraft — Permanent Errata Ledger
 
-No game implementation exists yet; no gameplay defects have been assessed. This is not a claim that the project is defect-free.
+At project founding no game implementation existed, no gameplay defects have been assessed. This is not a claim that the project is defect-free.
 
 Assign sequential IDs EC-0001, EC-0002, etc. Never delete resolved history or reuse identifiers. Record recurring patterns and link related entries.
 
@@ -17,4 +17,16 @@ Assign sequential IDs EC-0001, EC-0002, etc. Never delete resolved history or re
 - Status:
 - Related entries / systemic improvements:
 
-Report through repository issues or the game's planned accessible Errata mechanism. Do not include private information in public reports.
+Report through repository issues or the in-game menu. Do not include private information in public reports.
+
+## EC-0001 • 2026-12-15 • Resolved in v0.0.2
+
+The prototype mixed HTML controls and a fixed grid. On narrow screens, the field shrank independently of the buttons. Phaser scenes now lay out touch controls and the field together. Chromium touch tests included 270 × 540 and 600 × 270. Physical device testing remains open.
+
+## EC-0002 • 2026-12-15 • Resolved in v0.0.2
+
+Exhaustion without supplies or nearby water could strand the player because only home allowed rest. Field camp restores mobility. Covered in tests/world.cjs.
+
+## EC-0003 • 2026-12-15 • Resolved during v0.0.2 testing
+
+The walker covered resources on the center line and browser fonts rendered some arrows as emoji. Offset the sprites and draw directional triangles directly. Rechecked portrait and landscape captures.

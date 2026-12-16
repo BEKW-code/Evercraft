@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 2026-12-15
+## Founding notes — 2026-12-15
 - Established project vision, design scope, continuity protocol, contributor instructions, save requirements and Errata ledger.
 - No playable game or save schema implemented yet.
 
@@ -22,3 +22,9 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Confirmed persistent player-built compound and preparation-driven expedition risk.
 
 - Recorded New Game Plus and Mercenaries-inspired replay modes as confirmed future features.
+
+## v0.0.2 • 2026-12-15 • Sticks & Stones
+
+- Replaced the hybrid prototype with Phaser Title, Field, Bag, Craft and Menu scenes. Added original illustrated sprites, four landscapes, walking animation, touch travel and responsive controls.
+- Added versioned autosave, prototype migration, export/import, local engine and offline cache.
+- Added practice yields, levels, outfit bonuses, lining, field camp and simulated days. Added simulation regression tests and updated handoff.

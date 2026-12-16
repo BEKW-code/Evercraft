@@ -1,0 +1,18 @@
+// Bump for every release to replace the complete game together.
+const name='evercraft-game-v0.0.2'
+const files=['./','index.html','vendor/phaser.min.js','src/world.js','src/game.js',
+  'assets/meadow.webp','assets/atlas.webp','assets/lands.webp']
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(name).then(cache=>cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))))
+})
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('evercraft-game-')&&k!==name).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim()))
+})
+self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET'||!event.request.url.startsWith(self.registration.scope)) return
+  event.respondWith(caches.open(name).then(async cache=>{
+    const hit=await cache.match(event.request,{ignoreSearch:true})
+    return hit||fetch(event.request)
+  }))
+})

@@ -1,23 +1,9 @@
-# Evercraft — Current Handoff
+# Evercraft • 2026-12-15 • v0.0.2
 
-Date: 2026-12-15
-Status: foundation documentation only; no playable build yet.
-Target: v0.0.1 Sticks & Stones. Save schema: not implemented.
+[Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Run locally by opening index.html or serving the repo with python3 -m http.server. For browser caching, use HTTPS or localhost. Bump the cache name in sw.js for each release and close old tabs to activate updates.
 
-Read README.md, AGENTS.md, DESIGN.md, SAVE_SCHEMA.md, CHANGELOG.md and ERRATA.md. Inspect repository contents before changing anything.
+Read AGENTS.md and README.md first. index.html boots local MIT Phaser 3.90 in vendor/. src/world.js owns simulation and saves. src/game.js owns scenes, controls and presentation. assets/*.webp contain original generated stage art and a sprite sheet. Earlier experimental meadow SVGs remain unused. See DESIGN.md and SAVE_SCHEMA.md for mechanics and migration.
 
-Next task: implement the first offline HTML workstation with tile movement, gathering, inventory, stamina, XP, sleep, crafting, local save/load, portable save import/export and accessible Errata. Test the full loop and invalid imports before declaring release. No gameplay tests have been run because no game exists yet.
+Verified locally with node tests/world.cjs and Chromium touch emulation. A seeded prototype save migrated, then touch travel, harvesting, knife crafting, fullness, sleep, offline reload, file export, malformed import, new world and valid restore passed. Checked movement after resizing across 270×540, 600×270, 480×215, 320×580, 360×740 and 1280×720 CSS pixels. Also started the field from file offline. Keyboard shortcuts and a live status region exist. Screen reader usability, actual Tank Mini performance, Android file pickers and fullscreen still need physical testing.
 
-Deferred: cave, agriculture, real-time production, vehicles, industrial logistics and tower defense. Exact balancing and controls remain open. Update this file with actual implementation, test results, known defects, changed files and next task after each meaningful milestone.
-
-Founding design additions: Fifty Oil Drum Doctrine (slot inventory, no weight limits); Oblivion-inspired use-based skill mastery with improved returns; 7 Days to Die-inspired fuel and battery consumption; Mindustry-inspired congestion and backpressure. Include basic use-based gathering progression in v0.0.1; powered machinery and logistics remain deferred. No implementation or tests yet.
-
-New direction: user selected GitHub Pages deployment and Phaser as proposed renderer. Deployment not independently verified; no playable implementation yet. New game begins with amnesia and randomized persistent starting clothing. Include a minimal starting outfit system when practical; defer advanced climate gates, embroidery and item-world mechanics. No gear durability or repair for now.
-
-First build should include randomized persistent starting tools, clothing, food and water, and health/stamina/mana state with basic consumable recovery. Advanced cooking and magic follow later; death rules remain undecided.
-
-Death design: Two Legacies choice (gear versus leveling); no corpse runs. Skill XP, world persistence and non-equipment inventory handling require confirmation before implementation.
-
-Confirmed home compound and player-built infrastructure persist through either death choice. Expedition risk should reward preparation and capability; learning through consequences is intended.
-
-Confirmed future features: New Game Plus and Mercenaries-inspired challenge mode. Keep separate from Two Legacies death choices. Unlocks, carryover and challenge rules remain open; prioritize core playable build first.
+Next check thumb reach and art scale on hardware. One wizard animation represents every outfit. Additional clothing art, starter tool differences, cave, agriculture, real-time production, automation, vehicles, defense, Two Legacies, New Game Plus and challenge mode remain future work. Preserve the Fifty Oil Drum Doctrine, persistent home and no durability.

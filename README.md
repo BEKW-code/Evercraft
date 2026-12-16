@@ -2,6 +2,12 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
+## v0.0.10 • Home storage
+
+At home open Bag → Chest. All chests shows every stored stack and spare item with its chest number. Tap the heading for the next page. Each chest holds ten stacks or gear pieces. Tap Take to switch to Store, then tap a carried item. All routes deposits to an existing stack or the first available space. Tap All to choose a specific chest. Use the lower Gear button (E) to filter tools and clothing. Tap Stack to switch to one unit.
+
+Gear is separate from pack slots. Store a supply stack or vessel to free a slot. Unequip active gear before storing it. Bag → Gear → Discard tool asks for confirmation before removing a spare crafted tool. Starting equipment can be stored. Home crafting counts the pack and every chest, even if a single chest is selected. Output still needs room.
+
 ## v0.0.9 • Workshop & campfire
 
 Open **Craft** at home. Every category is on the left. Tap a recipe or use its number. Tab advances one category.
@@ -35,7 +41,7 @@ Gather borrows the best carried tool. Double ingredient costs still apply.
 2. Return to (0, 0). Make a shack and crude bench in **Craft → Build**. Turn wood into lumber and stones into cut stone under **Mill**. Go back to **Build** for the workshop.
 3. **Shop** shows the upgrade path. Build a spindle, upgrade the bench to carpenter, build the loom and upgrade to artisan. You can also tap the workshop and choose **Upgrade**.
 4. Use **More → Weave** for thread, cloth and brocade. **More → Fuel** turns sticks into kindling and combines it with wood for charcoal. **Mill** also makes parts and masonry. Fine tools require an artisan bench.
-5. Tap the heading in your pack or chest to cycle through materials. Recipe cards show available amounts over required amounts. At home this includes stored stacks.
+5. Tap the heading in your pack or chest to change pages. Recipe cards show available amounts over required amounts. At home this includes stored stacks.
 
 | Previous v0.0.5 costs | Carpenter workshop | Refined stacks |
 |---|---|---|

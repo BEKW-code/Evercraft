@@ -51,7 +51,7 @@ This increment supersedes the previous field distances, passive tools and fullne
 
 One hand slot, one clothing slot and one insulation slot are active at a time. Hatchet cuts trees. Hammer gets two stones and shovel gathers two food before practice bonuses. Fine tools yield five wood, stones or fiber. A lining cannot be removed in the tundra. Meals use a four-second wall clock cooldown and require missing stamina. Home sleep clears digestion. Other recovery amounts remain unchanged.
 
-Build at the origin, with fixed positions. A shack adds 20 to the stamina cap. Workbench allows tailoring. Both unlock workshop construction. The workshop enables fine tools. Build any number of independent three-stack chests. Stack size has no gameplay limit. Recipes consume carried materials before home storage. Trail crafting cannot use storage. Recipe inputs in src/world.js are ordered sticks, stones, fiber, wood.
+Build at the origin, with fixed positions. A shack adds 20 to the stamina cap. Workbench allows tailoring. Both unlock workshop construction. The workshop enables fine tools. Build any number of ten-slot chests with a shared overview. Stack size has no gameplay limit. Recipes consume carried materials before home storage. Trail crafting cannot use storage. Recipe inputs in src/world.js are ordered sticks, stones, fiber, wood.
 
 ## v0.0.4 • Room to Grow • 2026-12-16
 
@@ -78,3 +78,5 @@ The Forest and Tundra each convert a 1.5% band of previously bare terrain to cop
 ## 2026-12-16 • v0.0.9
 
 Each tier upgrades parts and masonry in batches. Every metal tool consumes matching parts. Picks and hammers also use matching masonry. Permanent home campfire and copper pot unlock cooking. Each batch consumes kindling. Hoes precede farming.
+
+Each stored gear item uses one chest slot. Gear in storage is unavailable for gathering or equipping. Owned flags still prevent duplicate crafting.

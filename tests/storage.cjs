@@ -1,0 +1,54 @@
+const W=require('../src/world.js'),assert=require('node:assert/strict')
+const round=s=>W.parse(JSON.stringify(s))
+let s=W.start()
+for(let i=0;i<2;i++){
+  Object.assign(s,W.price(s,'chest'))
+  W.act(s,'chest')
+}
+s.version=7
+for(const box of s.chests) delete box.gear
+s.chests[0].wood=3
+s=round(s)
+assert.equal(s.version,8)
+assert.equal(s.chests[0].wood,3)
+const [a,b]=s.chests
+Object.assign(s,{sticks:1,stones:1,fiber:1,wood:1})
+Object.assign(a,{sticks:2,stones:2,fiber:1})
+Object.assign(b,{sticks:2,stones:2,fiber:1})
+const hand=s.hand
+s.x=1
+assert.match(W.need(s,'knife'),/Short/)
+s.x=0
+assert.equal(W.need(s,'knife'),'')
+assert.equal(s.hand,hand)
+W.act(s,'knife')
+assert(s.knife)
+assert.deepEqual([s.stones,a.stones,b.stones],[0,0,1])
+assert.deepEqual([s.sticks,a.sticks,b.sticks],[0,1,2])
+Object.assign(s,{pick:true,axe:true})
+W.equip(s,'axe')
+for(const k of W.items){
+  if(W.usedSlots(s)===W.slots(s)) break
+  if(!(k in W.vessels)) s[k]=1
+}
+assert.equal(W.usedSlots(s),W.slots(s))
+assert.match(W.transfer(s,1,'axe',true),/Unequip/)
+assert.match(W.transfer(s,1,'pick',true),/Stored/)
+assert.equal(W.gatherTool(s,'deposit'),'')
+assert.equal(round(s).hand,'axe')
+assert.match(W.transfer(s,1,'pick',false),/Took/)
+assert.equal(W.gatherTool(s,'deposit'),'pick')
+assert.match(W.transfer(s,1,'pick',true),/Stored/)
+for(const k of W.items){
+  if(W.occupied(b)===10) break
+  if(W.has(s,k)) W.transfer(s,1,k,true,true)
+}
+assert.equal(W.occupied(round(s).chests[1]),10)
+assert.match(W.transfer(s,1,'knife',true),/full/)
+assert.match(W.transfer(s,1,'sticks',true,true),/Stored|None/)
+a.gear.push('pick')
+assert.throws(()=>round(s))
+a.gear.pop()
+assert.match(W.discard(s,'knife'),/Discarded/)
+assert.equal(round(s).knife,false)
+console.log('Storage and on-site crafting passed')

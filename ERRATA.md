@@ -76,3 +76,7 @@ Repeated slot counts on Back and Exit and a permanent equipment and XP line crow
 EC-0015 • v0.0.8 • Resolved in v0.0.9
 
 Players could not find the copper pick through the rotating Craft banner. The recipe existed behind two category switches. Replaced these with persistent left controls. Verified category rendering and direct touch selection in Chromium. Related to EC-0014.
+
+## 2026-12-16 • EC-0016 • v0.0.9 → v0.0.10
+
+The chest accepted only material and vessel IDs, excluding spare tools. Three-slot validation and individual chest paging made stored supplies hard to locate. Added ten-slot validation, combined browsing, gear locations and confirmed discard for crafted tools. Resolved in local tests including migration, touch transfer, reload, active gear preservation and crafting across two chests. Related to EC-0015.

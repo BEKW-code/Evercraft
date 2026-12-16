@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.9
+# Evercraft • 2026-12-16 • v0.0.10
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -23,3 +23,8 @@ Current save key is evercraft-v6. Run node tests/world.cjs, node tests/inventory
 ## 2026-12-16 • v0.0.9
 
 Current build v0.0.9, evercraft-v7. See README for new progression. Run all five tests/*.cjs with Node. All passed. cook.cjs supplies materials after a normal journey. Chromium checked categories at 270×540, 480×215 and 900×600, touch selection, campfire crafting with supplied materials, bag paging and offline reload. Physical devices and an unaided full metal journey remain untested. Watch small landscape tap targets and resource costs.
+
+
+## v0.0.10 • 2026-12-16
+
+Current save key evercraft-v8. Run all six tests/*.cjs with Node. All passed, including chest capacity, split crafting, copper equipment and migration. Local Chromium at 270×540 passed touch deposit, reload, retrieval and discard cancellation and confirmation. No physical device test.

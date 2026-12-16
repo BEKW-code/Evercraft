@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v7'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v8'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -185,7 +185,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.9   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.10   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -437,8 +437,11 @@ class Book extends Sheet {
     this.room=data.room
     this.page=data.page||0
     this.chunk=0
-    this.box=0
-    this.put=true
+    this.box=-1
+    this.storagePage=0
+    this.gearOnly=false
+    this.discardMode=false
+    this.put=false
     this.all=true
     super.create()
   }
@@ -449,7 +452,7 @@ class Book extends Sheet {
   tabs(names){
     const step=(this.width-16)/names.length
     names.forEach((name,i)=>{
-      const go=()=>{this.page=i;this.note='';this.redraw()}
+      const go=()=>{this.page=i;this.discardMode=false;this.note='';this.redraw()}
       this.button(this.left+8+step*(i+.5),74,step-2,42,name,go,this.page===i,14)
       this.shortcuts[name[0].toLowerCase()]=go
     })
@@ -480,8 +483,8 @@ class Bag extends Book {
   constructor(){super('Bag')}
   draw(){
     const s=state,{w,h,p}=this
-    this.frame(this.page===1?'Inventory':'')
-    if(this.page!==1){
+    this.frame('')
+    if(this.page===0){
       const pages=Math.ceil(World.items.length/6)
       const category=['Provisions','Supplies','Materials','Goods'][this.chunk]||'Items'
       const cycle=()=>{this.chunk=(this.chunk+1)%pages;this.note='';this.redraw()}
@@ -492,16 +495,24 @@ class Bag extends Book {
     this.tabs(['Pack','Gear','Chest'])
     if(this.page===2) return this.storage()
     if(this.page===1){
-      const ids=[...s.wardrobe,s.tool,...World.implementsList.filter(id=>s[id])]
-      if(s.lining) ids.push('lining')
+      const ids=World.carried(s)
+      const toggle=()=>{this.discardMode=!this.discardMode;this.note='';this.redraw()}
+      this.shortcuts.d=toggle
+      this.button(this.left+(this.width-76)/2,30,this.width-95,40,this.discardMode?'Cancel discard':'Discard tool…',toggle,this.discardMode,15)
       this.grid(ids,p?3:6,p?Math.max(3,Math.ceil(ids.length/3)):Math.max(2,Math.ceil(ids.length/6)),32,(id,x,y,a,b)=>{
         const active=id===s.hand||id===s.outfit&&s.worn||id==='lining'&&s.insulated
         this.panel(x,y,a,b,active?0x215546:0x193448,active?0xffcc64:0x668592)
         gearImage(this,id,x,y-8,Math.min(a-8,b-17,74))
         this.label(x,y+b/2-10,(active?'✓ ':'')+gearName(id),13,active?gold:white,a-2)
-        return ()=>this.changed(World.equip(s,id))
+        return ()=>{
+          if(!this.discardMode) return this.changed(World.equip(s,id))
+          if(active||!World.implementsList.includes(id)) return this.changed('Select a spare crafted tool')
+          this.discardMode=false
+          if(window.confirm('Discard '+gearName(id)+' permanently?')) this.changed(World.discard(s,id))
+          else this.redraw()
+        }
       })
-      this.foot('Gather uses best tool automatically')
+      this.foot(this.discardMode?'Choose a spare crafted tool':'Gather uses best tool automatically')
       return
     }
     const used=World.usedSlots(s)
@@ -533,25 +544,51 @@ class Bag extends Book {
       this.foot(n?'Visit home (0, 0) to open':'Craft → Build → Chest at home')
       return
     }
-    const box=s.chests[this.box]
-    const step=(this.width-16)/3
+    const boxes=s.chests, selected=boxes[this.box]
+    const scope=selected?[this.box]:boxes.map((_,i)=>i)
+    const count=scope.reduce((sum,i)=>sum+World.occupied(boxes[i]),0)
+    const rows=[]
+    const add=(bag,index)=>{
+      const gear=bag===s?World.carried(s):bag.gear
+      const stock=World.items.filter(id=>World.has(bag,id))
+      for(const id of this.gearOnly?gear:[...stock,...gear]) rows.push({id,index,bag})
+    }
+    if(this.put) add(s,-1)
+    else scope.forEach(i=>add(boxes[i],i))
+    const pages=Math.max(1,Math.ceil(rows.length/6))
+    this.storagePage=Math.min(this.storagePage,pages-1)
+    const next=()=>{this.storagePage=(this.storagePage+1)%pages;this.note='';this.redraw()}
+    this.shortcuts.m=next
+    const label=(selected?'#'+(this.box+1):'All chests')+' '+count+'/'+(scope.length*World.chestSize)
+    this.button(this.left+(this.width-76)/2,30,this.width-95,40,label+'  •  '+(this.storagePage+1)+'/'+pages+' ›',next,false,15)
+    const step=(this.width-16)/4
     const options=[
-      ['Chest '+(this.box+1)+'/'+n,()=>this.box=(this.box+1)%n],
+      [selected?'#'+(this.box+1)+' ›':'All ›',()=>this.box=(this.box+2)%(n+1)-1],
       [this.put?'Store ↓':'Take ↑',()=>this.put=!this.put],
-      [this.all?'All':'One',()=>this.all=!this.all]]
+      [this.gearOnly?'Gear ✓':'Gear',()=>this.gearOnly=!this.gearOnly],
+      [this.all?'Stack':'One',()=>this.all=!this.all]]
     options.forEach(([name,toggle],i)=>{
-      const fn=()=>{toggle();this.note='';this.redraw()}
-      this.shortcuts[['n','t','a'][i]]=fn
-      this.button(this.left+8+step*(i+.5),h-53,step-2,43,name,fn,i===1)
+      const fn=()=>{toggle();this.storagePage=0;this.note='';this.redraw()}
+      this.shortcuts[['n','t','e','a'][i]]=fn
+      this.button(this.left+8+step*(i+.5),h-53,step-2,43,name,fn,i===1||i===2&&this.gearOnly)
     })
-    this.grid(this.list,p?2:6,p?3:1,76,(id,x,y,a,b,i)=>{
-      this.panel(x,y,a,b,0x153044,World.has(box,id)?0xf4c571:0x578794)
-      if(b>=75) material(this,id,x,y-18,Math.min(52,b-39))
-      this.label(x,y+b/2-28,itemName(id),14,gold,a-4)
-      this.label(x,y+b/2-11,amount(s,id)+'  |  '+amount(box,id),15,white,a-4)
-      return ()=>this.changed(World.transfer(s,this.box,id,this.put,this.all))
+    if(!rows.length) this.label(w/2,(h+22)/2,this.put?'Nothing to store':'Empty • Switch to Store',15,mint,this.width-20)
+    this.grid(rows.slice(this.storagePage*6,this.storagePage*6+6),p?2:6,p?3:1,76,({id,index,bag},x,y,a,b)=>{
+      const gear=!World.items.includes(id),active=gear&&World.equipped(s,id)
+      const dest=selected?this.box:boxes.findIndex(box=>!gear&&World.has(box,id))
+      const target=dest>=0?dest:boxes.findIndex(box=>World.occupied(box)<World.chestSize)
+      const loc=this.put?(active?'Equipped':target<0?'Full':'→ #'+(target+1)):'#'+(index+1)
+      this.panel(x,y,a,b,0x153044,active?0xf4c571:0x578794)
+      if(b>=75) (gear?gearImage:material)(this,id,x,y-18,Math.min(52,b-39))
+      this.label(x,y+b/2-28,gear?gearName(id):itemName(id),14,gold,a-4)
+      this.label(x,y+b/2-11,(gear?'':amount(bag,id)+'  ')+loc,14,white,a-4)
+      return ()=>{
+        const i=this.put?target:index
+        this.changed(i<0?'Chests full':World.transfer(s,i,id,this.put,this.all)+' • #'+(i+1))
+      }
     })
-    this.foot('Pack / chest • Tap to '+(this.put?'store':'take'))
+    this.foot((this.put?'Tap to store':'Tap to take')+' • Heading flips page')
+
   }
 }
 const sections=[
@@ -583,7 +620,7 @@ class Craft extends Book {
       const dy=Math.min(50,(this.h-84)/rows)
       inset=cols*dx+4
       sections.forEach(([name],i)=>{
-        const go=()=>{this.page=i;this.note='';this.redraw()}
+        const go=()=>{this.page=i;this.discardMode=false;this.note='';this.redraw()}
         this.button(this.left+7+dx*(Math.floor(i/rows)+.5),53+dy*(i%rows+.5),dx,dy,name,go,i===this.page,14)
         this.shortcuts['tbmsuwgfoprak'[i]]=go
         if(i===(this.page+1)%sections.length) this.shortcuts.Tab=go

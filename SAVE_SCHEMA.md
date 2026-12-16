@@ -48,3 +48,7 @@ Read evercraft-v6 first, then evercraft-v5 and evercraft-v4 only for missing key
 ## 2026-12-16 • v0.0.9
 
 Schema 7 uses evercraft-v7 with fallback to v6, v5 and v4. Migration initializes parts2, masonry2, parts3, masonry3, jam, jelly and stew to zero in pack and chests. New flags default false for campfire, pot and both metals’ Hammer, Shovel and Hoe. Existing tools and depleted veins carry forward. The pot requires a furnace. Cooking checks both flags.
+
+## 2026-12-16 • Schema 8
+
+Read evercraft-v8 before v7, v6, v5 and v4. Write only v8. After earlier migrations, add an empty gear array to each v7 chest. Each entry references an owned gear ID, globally unique among chests and unequipped. Count stacks, vessels and gear toward the ten-slot chest limit. Pack slot rules are unchanged.

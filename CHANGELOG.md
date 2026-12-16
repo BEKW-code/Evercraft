@@ -63,3 +63,7 @@ Target first release: v0.0.1 — Sticks & Stones.
 ## 2026-12-16 • v0.0.9
 
 v0.0.9 adds direct craft navigation, six tools per metal, grade II and III components, campfire and pot cooking, three edible recipes and schema 7. Limited the homestead test fixture to its original materials to keep it within pack capacity.
+
+## 2026-12-16 • v0.0.10
+
+Expanded every chest to ten slots. Added combined storage, numbered locations, automatic deposit routing, gear transfers and confirmed removal of spare crafted tools. Preserved home-wide ingredient pooling.

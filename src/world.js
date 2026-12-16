@@ -13,7 +13,7 @@ const World = (() => {
     lining:['Coat lining',{cloth:3,thread:2},'Enter the tundra','loom'],
     shack:['Shack',{sticks:6,stones:4,fiber:4},'+20 max stamina'],
     bench:['Crude bench',{wood:4,sticks:3,stones:2,fiber:3},'Saw lumber • cut stone'],
-    chest:['Chest',{wood:3,sticks:2,fiber:2},'Store 3 stacks'],
+    chest:['Chest',{wood:3,sticks:2,fiber:2},'Store 10 stacks or gear'],
     workshop:['Workshop',{wood:6,lumber:5,cut:3,fiber:4},'Spindle • bench upgrades','bench'],
     spindle:['Spindle',{lumber:3,sticks:3,fiber:3},'Spin thread','workshop'],
     carpenter:['Carpenter bench',{lumber:8,cut:5,thread:4},'Make parts • build loom','spindle'],
@@ -110,7 +110,7 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=7
+    s.version=8
     for(const id of refined) s[id]=0
     for(const id of upgrades) s[id]=false
     s.mined={}
@@ -126,7 +126,20 @@ const World = (() => {
     reveal(s)
     return s
   }
+  const chestSize=10
+  const ownedGear=s=>[...s.wardrobe,s.tool,...implementsList.filter(id=>s[id]),...(s.lining?['lining']:[])]
+  const storedIn=(s,id)=>s.chests.findIndex(box=>box.gear.includes(id))
+  const carried=s=>ownedGear(s).filter(id=>storedIn(s,id)<0)
+  const equipped=(s,id)=>id===s.hand||id===s.outfit&&s.worn||id==='lining'&&s.insulated
+  const occupied=box=>usedSlots(box)+box.gear.length
+  function discard(s,id){
+    if(!implementsList.includes(id)||!carried(s).includes(id)||equipped(s,id)) return 'Keep equipped or starting gear'
+    if(id==='copperPick'&&(s.iron||s.ironOre||s.chests.some(b=>b.iron||b.ironOre)||metalTools.some(k=>k.startsWith('iron')&&s[k]))) return 'Needed for iron progress'
+    s[id]=false
+    return 'Discarded '+title(id)
+  }
   function equip(s,id){
+    if(storedIn(s,id)>=0) return 'Take from chest first'
     if(s.wardrobe.includes(id)){
       if(s.worn&&s.outfit==='Overalls'&&usedSlots(s)>16) return 'Free '+(usedSlots(s)-16)+' slots first'
       s.worn=!(s.worn&&s.outfit===id)
@@ -144,11 +157,24 @@ const World = (() => {
   function transfer(s,index,id,put,all){
     if(!home(s)) return 'Return to (0, 0)'
     const box=s.chests[index]
-    if(!box||!items.includes(id)) return 'Select a chest'
+    if(!box) return 'Select a chest'
+    if(!items.includes(id)){
+      if(!ownedGear(s).includes(id)) return 'Gear unavailable'
+      if(put){
+        if(equipped(s,id)) return 'Unequip in Gear first'
+        if(storedIn(s,id)>=0) return 'Already stored'
+        if(occupied(box)>=chestSize) return 'Chest full • Try another'
+        box.gear.push(id)
+      }else{
+        if(!box.gear.includes(id)) return 'None to move'
+        box.gear.splice(box.gear.indexOf(id),1)
+      }
+      return (put?'Stored ':'Took ')+title(id)
+    }
     const from=put?s:box,to=put?box:s
     if(!has(from,id)) return 'None to move'
     if(!put&&full(s,id)) return packFull
-    if(put&&!has(box,id)&&usedSlots(box)>=3) return 'Chest full • Try another'
+    if(put&&!has(box,id)&&occupied(box)>=chestSize) return 'Chest full • Try another'
     if(containers.includes(id)){
       to[id]=from[id]
       from[id]=null
@@ -224,7 +250,7 @@ const World = (() => {
       const index=beds.includes(id)&&bedRank(s)?cells.findIndex(k=>beds.includes(k)):cells.indexOf('')
       cells[index]=id
     }else if(outfits.includes(id)) s.wardrobe.push(name)
-    else if(id==='chest') s.chests.push(emptyBag())
+    else if(id==='chest') s.chests.push({...emptyBag(),gear:[]})
     else s[id]=true
     if(implementsList.includes(id)) s.hand=id
     if(id==='lining') s.insulated=true
@@ -241,7 +267,7 @@ const World = (() => {
     fiber:['ironKnife','copperKnife','shears','knife'], stone:['ironHammer','copperHammer','Hammer'], food:['ironShovel','copperShovel','Shovel']
   }
   function gatherTool(s,kind){
-    return gatherTools[kind]?.find(id=>id===s.tool||s[id]===true)||''
+    return gatherTools[kind]?.find(id=>(id===s.tool||s[id]===true)&&storedIn(s,id)<0)||''
   }
   const drops={copperOre:['copperOre',0],ironOre:['ironOre',0],stick:['sticks',3],stone:['stones',0],deposit:['stones',0],tree:['wood',14],fiber:['fiber',5],food:['food',4]}
   const foods = ['Berries','Mushrooms','Wild roots','Cloudberries']
@@ -292,7 +318,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:7,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:8,seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -491,7 +517,11 @@ const World = (() => {
       for(const id of [...cooking,...metalTools.filter(k=>/Hammer|Shovel|Hoe/.test(k))]) v[id]=false
       v.version=7
     }
-    check(v.version===7)
+    if(v.version===7){
+      for(const box of v.chests) box.gear=[]
+      v.version=8
+    }
+    check(v.version===8)
     check(!v.pot||v.furnace)
     check(!v.furnace||v.workshop)
     for(const id of metalTools) check(!v[id]||(v.furnace&&v[recipes[id][3]]))
@@ -531,7 +561,10 @@ const World = (() => {
     check(!s.workshop||(s.shack&&s.bench))
     check(Array.isArray(s.wardrobe)&&s.wardrobe.includes(s.outfit)&&s.wardrobe.every(id=>clothes.includes(id))&&new Set(s.wardrobe).size===s.wardrobe.length)
     check(s.hand===''||s.hand===s.tool||(implementsList.includes(s.hand)&&s[s.hand]))
-    check(usedSlots(s)<=slots(s)&&s.chests.every(b=>usedSlots(b)<=3))
+    check(s.chests.every(b=>Array.isArray(b.gear)&&occupied(b)<=chestSize))
+    const stored=s.chests.flatMap(b=>b.gear)
+    check(new Set(stored).size===stored.length&&stored.every(id=>ownedGear(s).includes(id)&&!equipped(s,id)))
+    check(usedSlots(s)<=slots(s))
     check(valid(s.nextMeal))
     check(s.seen&&typeof s.seen==='object'&&!Array.isArray(s.seen)&&s.seen['0,0']&&s.seen[seenKey(s.x,s.y)])
     for(const [k,value] of Object.entries(s.seen)) check(/^-?\d+,-?\d+$/.test(k)&&value===true)
@@ -543,6 +576,6 @@ const World = (() => {
     }
     return s
   }
-  return {crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

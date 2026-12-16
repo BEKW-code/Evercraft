@@ -92,3 +92,6 @@ Prioritize unlocked tool tiers. Keep lower tiers reachable. Hide absent items wh
 
 ## 2026-12-16 • Craft House
 Upgrade in place after artisan and furnace. Charge the house and each station independently using T3 parts and masonry at the agreed pre-perk prices in README. The player chooses station order. Mill wheat at the bench. The oven makes health-first meals, the copper pot stamina-first meals. Only block eating for full stats when both HP and stamina are full. No new combat mechanics. Potion and Tier I enchantment recipes await design.
+
+## Mimics • v0.0.15
+Roll once per eligible gather, including individual mining attempts. Each attack draws a counter unless it wins. Eating successfully costs a turn. Recall spends 80 MP. The strongest carried implement attacks automatically. Worn clothing absorbs two and equipped lining another three. Base damage is 5 plus 5 per biome beyond Meadow plus one per 12 tiles of Chebyshev distance. Damage bottoms out at one. Defeat leaves the resource untouched and retains gear. These are playtest values.

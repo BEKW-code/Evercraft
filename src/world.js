@@ -423,7 +423,73 @@ const World = (() => {
   function near(s){
     return dirs.some(([x,y])=>tile(s,s.x+x,s.y+y).k==='water')
   }
-  function act(s,key,dx,dy){
+  const mimics={
+    tree:'Ent',stick:'Twig Imp',stone:'Pebble Toad',deposit:'Cragjaw',
+    copperOre:'Copper Claw',ironOre:'Ironback',fiber:'Briar Lash',wheat:'Scarecrow'
+  }
+  const foragers=['Berry Biter','Sporecap','Root Wriggler','Frost Bloom']
+  function opponent(s){
+    const {k,zone}=tile(s)
+    const distance=Math.max(Math.abs(s.x),Math.abs(s.y))
+    const power=id=>id.startsWith('iron')?20:id.startsWith('copper')?14:
+      ['steel','drill','shears'].includes(id)?11:implementsList.includes(id)?8:5
+    const weapon=carried(s).filter(id=>id===s.tool||implementsList.includes(id))
+      .sort((a,b)=>power(b)-power(a))[0]
+    const defense=(s.worn?2:0)+(s.insulated?3:0)
+    const hit=5+zone*5+Math.floor(distance/12)
+    return {name:k==='food'?foragers[zone]:mimics[k],weapon,defense,
+      attack:weapon?power(weapon):3,damage:Math.max(1,hit-defense),
+      max:14+zone*12+(k==='tree'||k==='deposit'?5:0)}
+  }
+  function duel(s,key){
+    const foe=opponent(s)
+    let note
+    if(key==='recall'){
+      if(s.mp<recallCost) return 'Need 80 mana'
+      delete s.fight
+      return act(s,'recall')
+    }
+    if(key==='eat'){
+      const meal=meals.filter(id=>s[id]).sort((a,b)=>(nutrition[b]?.[0]??10)-(nutrition[a]?.[0]??10))[0]
+      const before=s.hp,stock=s[meal]
+      note=eat(s,meal)
+      if(s[meal]===stock) return note
+      note=title(meal)+' +'+(s.hp-before)+' HP'
+    }else if(key==='attack'){
+      s.fight-=foe.attack
+      if(s.fight<=0){
+        delete s.fight
+        // Complete the original harvest exactly once, without another roll.
+        return foe.name+' defeated • '+act(s,'gather',0,0,()=>1)
+      }
+      note='Hit for '+foe.attack
+    }else return 'Fight, eat or recall'
+    s.turn++
+    s.hp-=foe.damage
+    if(s.hp>0) return note+' • Took '+foe.damage
+    delete s.fight
+    s.x=s.y=0
+    s.hp=1
+    reveal(s)
+    return 'Home • 1 HP • Gear safe • Sleep to heal'
+  }
+  function eat(s,dx){
+      if(s.st>=cap(s)&&s.hp>=health(s)) return 'HP and stamina full'
+      if(s.nextMeal>Date.now()) return 'Digesting • '+Math.ceil((s.nextMeal-Date.now())/1000)+'s'
+      const preferBread=s.hp<health(s)&&s.st>=cap(s)
+      const meal=dx??(preferBread&&Object.keys(baked).find(k=>s[k])||meals.find(k=>s[k]))
+      if(!meals.includes(meal)||!s[meal]) return 'No food left'
+      s[meal]--
+      s.nextMeal=Date.now()+4000
+      const [hp,st]=nutrition[meal]||[10,25]
+      const gainHP=Math.min(hp,health(s)-s.hp),gainST=Math.min(st,cap(s)-s.st)
+      s.hp+=gainHP
+      s.mp=Math.min(mana(s),s.mp+8)
+      s.st+=gainST
+      return title(meal)+' • +'+gainHP+' HP +'+gainST+' ST • 4s'
+  }
+  function act(s,key,dx,dy,random=Math.random){
+    if(s.fight) return duel(s,key)
     let t=tile(s)
     if(key==='recall'){
       if(home(s)) return 'Already home'
@@ -466,21 +532,7 @@ const World = (() => {
       s.hp=health(s)
       return 'Day '+s.day+' • Fully rested'
     }
-    if(key==='eat'){
-      if(s.st>=cap(s)&&s.hp>=health(s)) return 'HP and stamina full'
-      if(s.nextMeal>Date.now()) return 'Digesting • '+Math.ceil((s.nextMeal-Date.now())/1000)+'s'
-      const preferBread=s.hp<health(s)&&s.st>=cap(s)
-      const meal=dx??(preferBread&&Object.keys(baked).find(k=>s[k])||meals.find(k=>s[k]))
-      if(!meals.includes(meal)||!s[meal]) return 'No food left'
-      s[meal]--
-      s.nextMeal=Date.now()+4000
-      const [hp,st]=nutrition[meal]||[10,25]
-      const gainHP=Math.min(hp,health(s)-s.hp),gainST=Math.min(st,cap(s)-s.st)
-      s.hp+=gainHP
-      s.mp=Math.min(mana(s),s.mp+8)
-      s.st+=gainST
-      return title(meal)+' • +'+gainHP+' HP +'+gainST+' ST • 4s'
-    }
+    if(key==='eat') return eat(s,dx)
     if(key==='fill'){
       if(!near(s)) return 'Fill at a pond'
       const id=dx??containers.find(k=>has(s,k)&&s[k]<vessels[k])
@@ -517,6 +569,11 @@ const World = (() => {
       const stack=item==='food'?crops[t.zone]:item
       if(full(s,stack)) return packFull
       if(!Number.isSafeInteger(s[stack]+count)) return 'Stack full'
+      if(random()<.01){
+        const foe=opponent(s)
+        s.fight=foe.max
+        return foe.name+' • Mimic!'
+      }
       const pos=s.x+','+s.y
       if(t.k==='deposit'||t.k.endsWith('Ore')){
         s.mined[pos]=(s.mined[pos]||0)+1
@@ -637,8 +694,15 @@ const World = (() => {
       check(/^-?\d+,-?\d+$/.test(key))
       check(value===-1||valid(value))
     }
+    if(Object.hasOwn(s,'fight')){
+      const t=tile(s)
+      check(drops[t.k]&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
+      const probe={...s,used:{...s.used},mined:{...s.mined},skill:{...s.skill}}
+      delete probe.fight
+      check(act(probe,'gather',0,0,()=>1).startsWith('+'))
+    }
     return s
   }
-  return {houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

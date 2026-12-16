@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const W=require('../src/world.js')
+const W=require('./peace.cjs')
 const round=s=>W.parse(JSON.stringify(s))
 const fresh=()=>Object.assign(W.start(),{seed:4321,outfit:'BDUs',wardrobe:['BDUs','Overalls'],st:10,mp:10})
 const s=fresh()

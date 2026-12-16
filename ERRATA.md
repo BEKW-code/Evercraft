@@ -101,3 +101,6 @@ The stamina-only eating check blocked healing while injured with full stamina. C
 
 ## 2026-12-16 • EC-0023 • v0.0.14 development
 Initial Craft House validation required a copper pick forever, although a player can spend remaining iron and discard the pick. This could reject a legal save. Removed the extra ownership requirement before release. Verified discard and reload in tests/house.cjs. Resolved.
+
+## 2026-12-16 • EC-0024 • v0.0.15 development
+Early combat test fixtures teleported without marking the tile explored, assumed constant Meadow damage and reused a defeated mimic across screen sizes. Corrected the fixtures, retained save validation and verified distance-adjusted hits and all three layouts in tests/mimics.cjs. Resolved in simulation. Actual browser animation review remains open.

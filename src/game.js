@@ -189,12 +189,13 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.14   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.15   •   Touch or Enter',13)
   }
 }
 class Field extends View {
   constructor(){super('Field')}
   create(data){
+    if(state.fight){this.scene.start('Battle');return}
     this.route=[]
     this.hold=null
     this.until=0
@@ -207,6 +208,7 @@ class Field extends View {
     this.redraw()
   }
   keypress(k){
+    if(state.fight) return
     if(k==='l') this.scene.start('Growth')
     else if(k==='h'&&state.shack&&World.home(state)) this.scene.start('Interior',{room:'shack'})
     else if(k==='j'&&state.workshop&&World.home(state)) this.scene.start('Interior',{room:'workshop'})
@@ -226,6 +228,7 @@ class Field extends View {
     this.clearAt=this.time.now+2200
   }
   update(now){
+    if(state.fight) return
     if(this.message&&now>=this.clearAt){
       this.message=''
       this.redraw()
@@ -320,6 +323,10 @@ class Field extends View {
     const kind=k==='gather'&&World.tile(state).k
     const tool=kind&&World.gatherTool(state,kind)
     const before=state.xp,result=World.act(state,k,dx,dy)
+    if(state.fight){
+      save()
+      return this.scene.start('Battle')
+    }
     const xp=state.xp-before
     this.notice([tool&&result.startsWith('+')&&gearName(tool),result,xp&&'+'+xp+' XP'].filter(Boolean).join(' • '))
     this.mealWait=k==='eat'&&state.nextMeal>Date.now()?Math.ceil((state.nextMeal-Date.now())/1000):0
@@ -468,6 +475,106 @@ class Field extends View {
       [2,'Bag '+loadText(s),()=>this.scene.start('Bag',{})],[3,'Craft',()=>this.scene.start('Craft',{})]]){
       this.button(right+(i%2-.5)*sw,base+(i>>1)*pad,sw,pad,label,fn)
     }
+  }
+}
+// Resource silhouettes grow eyes, jaws and articulated limbs on reveal.
+// One motion profile per harvest type: lift, rotation, reach and idle period.
+const motion={
+  tree:[.07,-32,.28,910],stick:[.21,48,.23,360],stone:[.37,-90,.17,670],
+  deposit:[.05,16,.35,1050],copperOre:[.18,-48,.29,510],ironOre:[.32,20,.23,870],
+  wheat:[.13,-55,.38,720],fiber:[.04,32,.42,460],food:[.29,-16,.27,550]
+}
+class Battle extends View {
+  constructor(){super('Battle')}
+  create(){
+    this.busy=false
+    this.note='Mimic! You strike first.'
+    this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    this.redraw()
+    if(!this.reduced) this.tweens.add({targets:this.monster,scaleX:{from:.25,to:1},scaleY:{from:.1,to:1},duration:380,ease:'Back.Out'})
+  }
+  keypress(k){
+    const command={e:'attack',Enter:'attack',' ':'attack',f:'eat',r:'recall'}[k]
+    if(command) this.playTurn(command)
+  }
+  playTurn(command){
+    if(this.busy||!state.fight) return
+    const turn=state.turn
+    this.note=World.act(state,command)
+    save()
+    const finish=()=>{
+      this.busy=false
+      if(state.fight) this.redraw()
+      else this.scene.start('Field',{message:this.note})
+    }
+    if(this.reduced||turn===state.turn||command==='recall') return finish()
+    this.busy=true
+    const u=this.unit,[lift,tilt,reach]=this.profile
+    this.tweens.killAll()
+    if(command==='attack'){
+      this.tweens.add({targets:this.hero,x:this.hero.x+u*.46,angle:14,duration:110,yoyo:true})
+      this.tweens.add({targets:this.monster,x:this.monster.x+u*.13,alpha:.45,delay:100,duration:75,yoyo:true})
+    }
+    if(state.fight||World.home(state)){
+      this.tweens.add({targets:this.monster,x:this.hero.x+u*(.85-reach),y:this.monster.y-u*lift,angle:tilt,delay:260,duration:165,yoyo:true,ease:'Quad.In'})
+      this.tweens.add({targets:this.hero,alpha:.3,delay:415,duration:85,yoyo:true})
+    }else this.tweens.add({targets:this.monster,alpha:0,scaleY:.08,delay:260,duration:220})
+    this.time.delayedCall(610,finish)
+  }
+  creature(t,x,y,u){
+    const k=t.k
+    const body=k.endsWith('Ore')||k==='wheat'?metalImage(this,k==='wheat'?'ripe':k,0,0,u):
+      k==='deposit'?millImage(this,'deposit',0,0,u):this.sprite(0,0,k==='food'?[7,10,11,12][t.zone]:frames[k],u)
+    const mob=this.add.container(x,y)
+    const [lift,tilt,reach,period]=this.profile=motion[k]
+    const tint=k==='tree'?0x995226:k==='wheat'?0xd49832:k==='fiber'||k==='food'?0x5e982e:
+      k==='copperOre'?0xc76539:0x677790
+    for(const side of [-1,1]){
+      const limb=this.add.graphics()
+      limb.lineStyle(u*.095,0x241826).beginPath().moveTo(0,0).lineTo(u*.18,u*.1).lineTo(u*reach,-u*.12).strokePath()
+      limb.lineStyle(u*.055,tint).beginPath().moveTo(0,0).lineTo(u*.18,u*.1).lineTo(u*reach,-u*.12).strokePath()
+      limb.fillStyle(0xffdf92).fillTriangle(u*reach-u*.04,-u*.1,u*reach+u*.04,-u*.1,u*reach,-u*.23)
+      limb.setPosition(side*u*.25,u*.09).setScale(side,1)
+      mob.add(limb)
+      if(!this.reduced) this.tweens.add({targets:limb,angle:side*(20+Math.abs(tilt)/2),duration:period*.62,yoyo:true,repeat:-1})
+    }
+    mob.add(body)
+    const face=this.add.graphics()
+    face.fillStyle(0x231324).fillRoundedRect(-20,-9,40,25,8)
+    for(const d of [-1,1]){
+      face.fillStyle(0xff6d31).fillTriangle(d*18,-8,d*3,-3,d*9,3)
+      face.fillStyle(0xffed84).fillRect(d*10-2,-4,4,4)
+    }
+    face.fillStyle(0xcc4150).fillRect(-13,7,26,6)
+    for(let a=-15;a<15;a+=6) face.fillStyle(0xfff0ce).fillTriangle(a,5,a+5,5,a+2,11)
+    mob.add(face.setScale(u/100))
+    if(!this.reduced) this.tweens.add({targets:mob,y:y-u*(.025+lift*.17),angle:tilt*.08,duration:period,yoyo:true,repeat:-1,ease:'Sine.InOut'})
+    return mob
+  }
+  draw(){
+    if(!state.fight) return
+    const w=this.w,h=this.h,t=World.tile(state),f=World.opponent(state)
+    const span=Math.min(w,660),left=(w-span)/2,c=w/2
+    const u=this.unit=Math.min(span*.27,(h-134)*.68,190),y=(h-36)/2
+    this.backdrop(t.zone)
+    this.add.rectangle(c,h/2,w,h,0x071622,.42)
+    this.panel(c,29,span-8,52)
+    for(const side of [-1,1]){
+      const x=c+side*span*.245,foe=side>0,hp=foe?state.fight:state.hp,max=foe?f.max:World.health(state)
+      this.label(x,18,(foe?f.name:'You')+'   '+hp+'/'+max,15,foe?gold:mint,span*.45)
+      this.add.rectangle(x,39,span*.41,7,0x040d18)
+      this.add.rectangle(x-span*.205,39,span*.41*hp/max,7,foe?0xff854e:0x61dda4).setOrigin(0,.5)
+      this.add.ellipse(x,y+u*.48,u*.94,u*.17,0x081328,.65)
+      if(foe) this.monster=this.creature(t,x,y,u)
+      else this.hero=this.sprite(x,y,0,u*1.13)
+    }
+    this.panel(c,h-47,span-8,91)
+    const stats=gearName(f.weapon)+' • '+f.attack+' ATK  /  '+f.defense+' DEF  •  Enemy hits for '+f.damage
+    this.label(c,h-80,stats,14,gold,span-18)
+    this.label(c,h-59,warning||this.note,15,white,span-18)
+    const actions=[['E Strike','attack'],['F Eat '+World.portions(state),'eat'],['R Recall 80','recall']]
+    actions.forEach(([name,key],i)=>this.button(left+9+(i+.5)*(span-18)/3,h-26,(span-18)/3,40,name,()=>this.playTurn(key),!i,14))
+    document.querySelector('#live').textContent=[this.note,f.name,state.fight+' HP','You '+state.hp+' HP',stats,'E strike, F eat, R recall for 80 mana'].join('. ')
   }
 }
 class Sheet extends View {
@@ -1029,7 +1136,7 @@ class Menu extends Sheet {
 }
 const game=new Phaser.Game({
   type:Phaser.CANVAS,loader:{imageLoadType:'HTMLImageElement'},parent:root,...dimensions(),backgroundColor:'#101c28',
-  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Bag,Craft,Menu,Chart,Interior,Growth],
+  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Battle,Bag,Craft,Menu,Chart,Interior,Growth],
   input:{activePointers:2},banner:false
 })
 new ResizeObserver(()=>{

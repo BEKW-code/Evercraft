@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const W=require('../src/world.js')
+const W=require('./peace.cjs')
 const s=W.start()
 s.seed=4321
 s.tool='Shovel'

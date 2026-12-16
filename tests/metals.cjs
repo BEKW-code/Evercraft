@@ -1,4 +1,4 @@
-const W=require('../src/world.js'),assert=require('node:assert/strict')
+const W=require('./peace.cjs'),assert=require('node:assert/strict')
 const journey=require('./journey.cjs')
 let s=W.start()
 journey(s)

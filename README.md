@@ -1,5 +1,15 @@
 # EVERCRAFT
 
+## v0.0.15 • Mimics
+
+Each valid harvest has a **1% chance** to wake a mimic. A tree can be an Ent. Even a loose stick can bite. You get the first move.
+
+- **E / Strike** uses the strongest tool you carry. A finishing blow collects the harvest.
+- **F / Eat** uses your strongest healing food and gives the mimic a turn. Failed actions are free.
+- **R / Recall** escapes home for 80 mana.
+
+Wear clothing and lining to soften hits. Enemies hit harder farther from home. Lose and you wake up at home with 1 HP and all your gear. Sleep to recover. Reloading resumes an unfinished fight.
+
 ## v0.0.14 • Craft House
 
 At home, open **Build** for construction and the former Shop upgrades. With an artisan bench and furnace, upgrade your workshop in place. The room grows from six spaces to nine. Use the heading arrows to see more recipes. Prices below are before Thrift.

@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.14
+# Evercraft • 2026-12-16 • v0.0.15
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -40,3 +40,6 @@ Keep evercraft-v9. Run node on every tests/*.cjs. All 11 passed, including batch
 
 ## v0.0.14 • 2026-12-16
 Current slot evercraft-v10. The original workshop ID remains. Run every tests/*.cjs with Node. 12 suites passed locally, including supplied-material Craft House progression, save migration, copper pick discard regression, nutrition, menu routes and batch parity. Rendered the seven new icons with a canvas harness. Live browser and physical touch review pending. Alchemy and enchantment stations await recipe design. Use GitHub Pages for playtesting.
+
+## v0.0.15 • 2026-12-16
+Main playtest uses schema 10 with optional fight HP. World.act accepts an optional fifth argument for deterministic encounter tests. Legacy harvest fixtures use tests/peace.cjs. Run all tests/*.cjs. The 12 existing suites and tests/mimics.cjs passed locally. Battle scene handlers were exercised with mock drawing and tween APIs at 270×540, 480×228 and 1280×800. Chromium executable missing. Verify actual animation timing, touch, resume, cache refresh and difficulty on device. Recipes for enchantments and potions remain open.

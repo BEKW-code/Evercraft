@@ -1,5 +1,5 @@
 // Integration test. Only use legal game actions after rolling the world.
-const W=require('../src/world.js')
+const W=require('./peace.cjs')
 const assert=require('node:assert/strict')
 function journey(s,goal='steel'){
   const route=[]

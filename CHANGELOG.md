@@ -79,3 +79,6 @@ Combined tool tiers, milling with parts and fuel with forge. Moved lining to Gea
 
 ## v0.0.14 • 2026-12-16
 Merged Shop into Build. Added Craft House expansion, separately built oven, alchemy bench and enchantment table. Added milling wheat, baking bread and berry bread, and healing at full stamina. Copper pot meals gain two HP per serving. Potion and enchantment recipes remain undecided.
+
+## v0.0.15 • 2026-12-16
+One percent mimic roll on valid harvests. Resource-specific reveal, idle and attack motions. Strike, eat or recall. Wins finish gathering. Defeat returns you home at one HP with inventory intact. Added battle autosave and reduced motion support.

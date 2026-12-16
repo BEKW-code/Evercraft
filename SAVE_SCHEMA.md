@@ -61,3 +61,6 @@ Read evercraft-v9 first with v8 through v4 fallback. Write v9 separately. Valida
 
 ## v0.0.14 • Schema 10
 Write evercraft-v10, read v10 first then v9 through v4. Migration adds grain, bread and berryBread at zero to pack and chests. Initialize craftHouse, oven, alchemy and enchant to false. Keep workshop and existing station positions. Upgrading appends three spaces. Require furnace and artisan for the expanded room, and one matching room entry per built station. A consumed iron bill does not impose permanent copper pick ownership.
+
+## v0.0.15 • Schema 10
+Optional fight stores positive integer enemy HP. Absence means exploration. Derive species and stats from the current tile, position and carried equipment. Validate HP and probe harvest eligibility on copied state without rolling or awarding anything. Resume in Battle. Delete fight on defeat, recall or victory.

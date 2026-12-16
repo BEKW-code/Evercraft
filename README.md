@@ -2,7 +2,15 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
-**v0.0.2 • Sticks & Stones** runs in Phaser 3.90. Tap a resource to walk to it, then Gather. Hold an arrow for repeated steps. Try crafting a knife from one stick, two stones and one fiber. Sleep at (0, 0). Camp appears away from home at low stamina. Tap ☰ for fullscreen, saves and Errata. Portrait puts controls below the field. Landscape places them at the sides.
+**v0.0.3 • Hearth & Horizon**
+
+- At (0, 0), open **Craft → Build**. A shack needs 6 sticks, 4 stones and 4 fiber. Equip an axe to gather wood. A workbench unlocks outfits. Add a workshop for fine tools.
+- Open **Bag → Gear** to toggle an outfit, tool or lining. **Bag → Chest** switches between storage and withdrawal at home. Tap the chest number to cycle chests. Home recipes use carried materials first, then storage.
+- Tap **Map** in the direction pad or press M to see explored land. Tap terrain to pan. Zoom cycles scales and Me recenters. Recall sends you home for 80 MP. Sleep at home to refill mana.
+- Food restores up to 25 stamina, 10 HP and 8 mana, with a four-second cooldown. Eating stops at full stamina.
+- Keyboard tabs use their first letters. Numbers select items in reading order. In storage use N for next chest, T to toggle direction and A to switch quantity. Escape returns to the field.
+
+Evercraft runs in Phaser 3.90. Tap a resource to walk to it, then Gather. Hold an arrow for repeated steps. Try crafting a knife from one stick, two stones and one fiber. Sleep at (0, 0). Camp appears away from home at low stamina. Tap ☰ for fullscreen, saves and Errata. Portrait puts controls below the field. Landscape places them at the sides.
 
 Keyboard players can use Enter, arrows or WASD, E for the current action, F to eat, R to drink, Space to rest, I for inventory, C for crafting and Escape for the menu or back. Number keys select entries in reading order. Autosaves stay in this browser. Export before clearing site data or changing devices.
 
@@ -16,7 +24,7 @@ The sections below include the long-term vision. [HANDOFF.md](HANDOFF.md) tracks
 **Originators:** Keth'ar Molishé Nuvah'el & Lumina G  
 **Project:** BEKW — The Game Forge  
 **Initial development target:** v0.0.1  
-**Development status:** Perpetually Under Construction • v0.0.2
+**Development status:** Perpetually Under Construction • v0.0.3
 
 ## 1. What Is Evercraft?
 Evercraft is an open-source, incrementally developed survival, exploration, crafting, agricultural, engineering and industrial automation game.

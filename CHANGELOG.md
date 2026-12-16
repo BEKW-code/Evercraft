@@ -28,3 +28,9 @@ Target first release: v0.0.1 — Sticks & Stones.
 - Replaced the hybrid prototype with Phaser Title, Field, Bag, Craft and Menu scenes. Added original illustrated sprites, four landscapes, walking animation, touch travel and responsive controls.
 - Added versioned autosave, prototype migration, export/import, local engine and offline cache.
 - Added practice yields, levels, outfit bonuses, lining, field camp and simulated days. Added simulation regression tests and updated handoff.
+
+## v0.0.3 • 2026-12-16 • Hearth & Horizon
+
+- Expanded biome distances fourfold. Added fog of war, a pannable map and Recall.
+- Added home construction, multiple storage chests, station recipes, active equipment and original building and gear art.
+- Replaced turn-based fullness with a stamina gate and four-second cooldown. Added schema 2 migration and offline cache upgrade.

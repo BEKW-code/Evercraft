@@ -30,3 +30,7 @@ Exhaustion without supplies or nearby water could strand the player because only
 ## EC-0003 • 2026-12-15 • Resolved during v0.0.2 testing
 
 The walker covered resources on the center line and browser fonts rendered some arrows as emoji. Offset the sprites and draw directional triangles directly. Rechecked portrait and landscape captures.
+
+## EC-0004 • 2026-12-16 • Resolved during v0.0.3 testing
+
+Four ingredients squeezed into one line of text made recipe costs hard to read on the smallest screen. Each material now has an icon and color-coded owned/required counts. Rechecked the Build page at 270 × 540 and 480 × 215 in Chromium touch emulation. Related to EC-0001.

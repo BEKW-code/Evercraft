@@ -27,7 +27,7 @@ for(const [metal,tier] of [['copper',2],['iron',3]]){
   for(const suffix of ['Pick','Axe','Knife','Hammer','Shovel','Hoe']){
     const id=metal+suffix
     make(id)
-    assert.equal(s.hand,id)
+    assert(W.carried(s).includes(id))
     assert.equal(W.need(s,id),'Owned')
   }
   assert.equal(W.gatherTool(s,'stone'),metal+'Hammer')
@@ -49,9 +49,10 @@ for(const [id,gain] of Object.entries({jam:40,jelly:50,stew:55})){
 }
 const old=W.start()
 old.version=6
+old.hand=old.tool
 for(const id of ['pot','campfire','jam','jelly','stew','parts2','parts3','masonry2','masonry3',...W.implementsList.filter(k=>/Hammer|Shovel|Hoe/.test(k))]) delete old[id]
 const migrated=W.parse(JSON.stringify(old))
-assert.equal(migrated.version,8)
+assert.equal(migrated.version,9)
 assert.equal(migrated.pot,false)
 assert.equal(migrated.jam,0)
 assert.throws(()=>W.parse(JSON.stringify({...migrated,pot:true})))

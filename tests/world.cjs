@@ -3,7 +3,6 @@ const W=require('../src/world.js')
 const s=W.start()
 s.seed=4321
 s.tool='Shovel'
-s.hand=''
 function find(k,zone=0){
   for(let y=0;y<160;y++) for(let x=0;x<160;x++){
     const t=W.tile(s,x,y)
@@ -35,7 +34,7 @@ for(let i=0;i<5;i++){
 assert.equal(s.stones,15)
 assert.equal(W.tile(s).k,'ground')
 here('tree')
-s.tool=s.hand='Hatchet'
+s.tool='Hatchet'
 act('gather')
 assert.equal(W.tile(s).wait,14)
 s.turn+=2000
@@ -133,9 +132,9 @@ assert.match(act('artisan'),/Loom/)
 for(const id of W.upgrades) act(id)
 act('steel')
 assert(s.workshop&&s.bench&&s.shack&&s.steel)
-assert.equal(s.hand,'steel')
+assert.equal(W.gatherTool(s,'tree'),'steel')
 W.equip(s,'steel')
-assert.equal(s.hand,'')
+assert.equal(W.gatherTool(s,'tree'),'steel')
 for(const id of W.outfits) act(id)
 W.equip(s,'BDUs')
 if(!s.worn) W.equip(s,'BDUs')
@@ -217,13 +216,13 @@ for(const id of ['workshop','spindle','carpenter','loom','artisan','steel','quil
 
 // A mixed harvesting route never requires opening Gear, even with empty hands.
 const auto=W.start()
-Object.assign(auto,{seed:s.seed,tool:'Hammer',hand:'',axe:true,pick:true,knife:true})
+Object.assign(auto,{seed:s.seed,tool:'Hammer',axe:true,pick:true,knife:true})
 for(const [kind,item,tool,n] of [
   ['tree','wood','axe',3],['deposit','stones','pick',3],['fiber','fiber','knife',3],
   ['stone','stones','Hammer',2],['tree','wood','steel',5],['deposit','stones','drill',5],
   ['fiber','fiber','shears',5],['food','berries','Shovel',2]
 ]){
-  if(tool==='steel') Object.assign(auto,{steel:true,drill:true,shears:true,hand:'knife'})
+  if(tool==='steel') Object.assign(auto,{steel:true,drill:true,shears:true})
   if(tool==='Shovel') auto.tool=tool
   Object.assign(auto,find(kind))
   auto.used={}

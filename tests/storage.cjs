@@ -6,10 +6,11 @@ for(let i=0;i<2;i++){
   W.act(s,'chest')
 }
 s.version=7
+s.hand=s.tool
 for(const box of s.chests) delete box.gear
 s.chests[0].wood=3
 s=round(s)
-assert.equal(s.version,8)
+assert.equal(s.version,9)
 assert.equal(s.chests[0].wood,3)
 const [a,b]=s.chests
 Object.assign(s,{sticks:1,stones:1,fiber:1,wood:1})
@@ -26,16 +27,17 @@ assert(s.knife)
 assert.deepEqual([s.stones,a.stones,b.stones],[0,0,1])
 assert.deepEqual([s.sticks,a.sticks,b.sticks],[0,1,2])
 Object.assign(s,{pick:true,axe:true})
-W.equip(s,'axe')
+assert.match(W.equip(s,'axe'),/automatic/)
 for(const k of W.items){
   if(W.usedSlots(s)===W.slots(s)) break
   if(!(k in W.vessels)) s[k]=1
 }
 assert.equal(W.usedSlots(s),W.slots(s))
-assert.match(W.transfer(s,1,'axe',true),/Unequip/)
+assert.match(W.transfer(s,1,'axe',true),/Stored/)
+assert.match(W.transfer(s,1,'axe',false),/Took/)
 assert.match(W.transfer(s,1,'pick',true),/Stored/)
 assert.equal(W.gatherTool(s,'deposit'),'')
-assert.equal(round(s).hand,'axe')
+assert.equal(W.gatherTool(round(s),'tree'),'axe')
 assert.match(W.transfer(s,1,'pick',false),/Took/)
 assert.equal(W.gatherTool(s,'deposit'),'pick')
 assert.match(W.transfer(s,1,'pick',true),/Stored/)

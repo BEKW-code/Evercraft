@@ -70,11 +70,10 @@ console.log('Metals passed')
 s.x=s.y=0
 Object.assign(s,W.price(s,'chest'))
 W.act(s,'chest')
-if(s.hand!=='copperPick') W.equip(s,'copperPick')
 s.pick=true
 assert.match(W.transfer(s,0,'pick',true),/Stored/)
 reload()
-assert.equal(s.hand,'copperPick')
+assert.equal(W.gatherTool(s,'ironOre'),'ironPick')
 assert(!W.carried(s).includes('pick'))
 assert.match(W.transfer(s,0,'pick',false),/Took/)
-assert.equal(s.hand,'copperPick')
+assert.equal(W.gatherTool(s,'ironOre'),'ironPick')

@@ -2,6 +2,10 @@
 
 [**Play Evercraft**](https://bekw-code.github.io/Evercraft/) · [Report a problem](https://github.com/BEKW-code/Evercraft/issues)
 
+## v0.0.12 • Highland harvest
+
+Craft a sickle under Copper or Iron at home. Reap golden wheat in the Highlands with E or Reap. Copper yields six and iron nine before bonuses. Patches return after five days. Wheat stacks in the pack and chests. Gear automatically uses the best carried tool. Checkmarks are for worn clothing and lining.
+
 ## v0.0.11 • Beyond the shore
 
 Mine, chop or cut fiber with a matching tool to see the swing. Reduced motion skips swings. New games have a pond four steps east of home. Stand three steps east to refill. Follow the shoreline around ponds and top up before long trips. Water grows scarce farther out. Old saves keep previously surveyed terrain.
@@ -10,7 +14,7 @@ Mine, chop or cut fiber with a matching tool to see the swing. Reduced motion sk
 
 At home open Bag → Chest. All chests shows every stored stack and spare item with its chest number. Tap the heading for the next page. Each chest holds ten stacks or gear pieces. Tap Take to switch to Store, then tap a carried item. All routes deposits to an existing stack or the first available space. Tap All to choose a specific chest. Use the lower Gear button (E) to filter tools and clothing. Tap Stack to switch to one unit.
 
-Gear is separate from pack slots. Store a supply stack or vessel to free a slot. Unequip active gear before storing it. Bag → Gear → Discard tool asks for confirmation before removing a spare crafted tool. Starting equipment can be stored. Home crafting counts the pack and every chest, even if a single chest is selected. Output still needs room.
+Gear is separate from pack slots. Store a supply stack or vessel to free a slot. Remove worn clothing or lining before storing it. Bag → Gear → Discard tool asks for confirmation before removing a spare crafted tool. Starting equipment can be stored. Home crafting counts the pack and every chest, even if a single chest is selected. Output still needs room.
 
 ## v0.0.9 • Workshop & campfire
 
@@ -18,7 +22,7 @@ Open **Craft** at home. Every category is on the left. Tap a recipe or use its n
 
 1. Make a stone pick in Tools. Mine finite forest copper. Build the workshop and upgrade through Carpenter in Shop. Use Fuel for charcoal and Forge for the furnace and ingots.
 2. Make ordinary parts and masonry in Mill. In Parts, combine those with copper for Parts II and Masonry II. Each batch yields six. A copper pick costs four ingots, two Parts II and two Masonry II before perks. Budget eight ingots including the two batches.
-3. Choose Copper for pick, axe, knife, hammer, shovel and hoe. Hammers gather loose stone and shovels forage. Hoes can be equipped ahead of farming. Use the lining and copper pick in the tundra. Combine iron and grade II components at Artisan for grade III and the matching Iron set.
+3. Choose Copper for pick, axe, knife, hammer, shovel and hoe. Hammers gather loose stone and shovels forage. Hoes are reserved for future farming. Use the lining and copper pick in the tundra. Combine iron and grade II components at Artisan for grade III and the matching Iron set.
 4. In Cook, build a campfire and make the reusable copper pot. Bring kindling for each batch of two portions. Berry jam restores 40 stamina, cloudberry jelly 50 and root stew 55 per portion. Choose a meal in Bag.
 
 ## v0.0.8 • The first metals (historical menu and prices)

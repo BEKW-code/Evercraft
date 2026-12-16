@@ -55,3 +55,6 @@ Read evercraft-v8 before v7, v6, v5 and v4. Write only v8. After earlier migrati
 
 ## v0.0.11 • Schema 8 additive terrain field
 oldTiles is an object of previously surveyed coordinates mapped to true. Fresh games use an empty object. When absent, copy seen once on load to preserve historical water and land. Validate keys against seen. Further exploration does not expand oldTiles. Loading a new save in an older build may fail because shorelines differ.
+
+## v0.0.12 • Schema 9
+Read evercraft-v9 first with v8 through v4 fallback. Write v9 separately. Validate and retire the legacy hand selection. Initialize wheat in each bag and skill.wheat to zero and copperSickle and ironSickle to false. Validate as normal stacks, skill and metal tools. Preserve explored terrain masks, equipment ownership and gear locations.

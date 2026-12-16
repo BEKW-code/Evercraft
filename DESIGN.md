@@ -83,3 +83,6 @@ Each stored gear item uses one chest slot. Gear in storage is unavailable for ga
 
 ## v0.0.11 • Expedition planning
 New ponds span five by seven tiles, rotated by seed, with dry travel corridors. A nearby source supports early crafting. Pond frequency decreases exponentially with distance to a 3.5% chance per 16×16 cell. Field camping, shore recovery and carried sips are unchanged for playtesting. Successful harvesting saves immediately. The visual result appears at contact unless interrupted by a redraw.
+
+## v0.0.12 • Wild wheat and tools
+Retire the hand slot. Only clothing and lining toggle. Tools work from the pack and can go straight into storage. Wild wheat occupies previously clear Highland ground. Reap with the best carried sickle. Apply standard metal yields, practice and harvest bonuses. Regrowth takes five days. Wheat is a material. Cultivation remains future work.

@@ -80,6 +80,7 @@ const legacy=fresh()
 Object.assign(legacy,{wood:20,fiber:20,sticks:20})
 W.act(legacy,'chest')
 legacy.version=4
+legacy.hand=legacy.tool
 for(const b of [legacy,...legacy.chests]){
   for(const id of [...W.meals,'flask','canteen']) delete b[id]
   b.water=1

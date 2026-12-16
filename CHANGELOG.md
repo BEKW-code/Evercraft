@@ -70,3 +70,6 @@ Expanded every chest to ten slots. Added combined storage, numbered locations, a
 
 ## 2026-12-16 • v0.0.11
 Added pick, axe and knife animations with impact particles and reduced-motion support. Added broad ponds and progressively drier travel, preserving previously explored terrain.
+
+## 2026-12-16 • v0.0.12
+Removed single-tool selection. Added Highland wheat, copper and iron sickles, and original artwork for oxidized ore deposits and both hoes. Migrated saves to schema 9.

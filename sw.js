@@ -1,7 +1,7 @@
 // Bump for every release to replace the complete game together.
-const name='evercraft-game-v0.0.11'
+const name='evercraft-game-v0.0.12'
 const files=['./','index.html','vendor/phaser.min.js','src/world.js','src/game.js',
-  'assets/meadow.webp','assets/atlas.webp','assets/lands.webp','assets/gear.webp','assets/build.webp','assets/furniture.webp','assets/rooms.webp','assets/mill.webp']
+  'assets/meadow.webp','assets/atlas.webp','assets/lands.webp','assets/gear.webp','assets/build.webp','assets/furniture.webp','assets/rooms.webp','assets/mill.webp','assets/highlands.webp','assets/hoes.webp']
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(name).then(cache=>cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
 })

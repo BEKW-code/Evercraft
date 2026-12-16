@@ -83,3 +83,12 @@ The chest accepted only material and vessel IDs, excluding spare tools. Three-sl
 
 ## 2026-12-16 • EC-0017 • v0.0.10 → v0.0.11
 Independent 4.4% water rolls produced scattered single-tile obstacles throughout the world. Replaced with spaced multi-tile ponds. Verified a detour and falling water coverage in four regions across 16 seeds. Resolved for new terrain. Existing surveyed puddles persist by design. Repeat shore drinking for 20 stamina remains open for balancing.
+
+## 2026-12-16 • EC-0018 • v0.0.11 → v0.0.12
+Gear implied one selected tool and blocked its storage despite automatic harvesting. Related to EC-0016. Removed hand selection, retained worn slots and confirmed discard. Migration, storage and automatic tool tests passed.
+
+## 2026-12-16 • EC-0019 • v0.0.11 → v0.0.12
+Both ore types and both hoes used low-detail recolored patterns inconsistent with existing sprites. Replaced with separate illustrated frames based on mill and gear sheets. Checked small previews and automated frame routing. In-game visual review pending.
+
+## 2026-12-16 • EC-0020 • v0.0.11
+Playtest reported the harvesting grip appears to emerge from the torso. Cause unverified. Animation adjustment deferred by request.

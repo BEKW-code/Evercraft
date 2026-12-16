@@ -60,7 +60,7 @@ const World = (() => {
   const metalTools=[]
   for(const [metal,tier,yieldCount,gate] of [['copper',2,6,'furnace'],['iron',3,9,'artisan']]){
     const name=metal==='iron'?'Iron':'Copper'
-    for(const [tool,job] of Object.entries({Pick:'per strike',Axe:'wood per tree',Knife:'fiber per plant',Hammer:'loose stone',Shovel:'food per patch',Hoe:''})){
+    for(const [tool,job] of Object.entries({Pick:'per strike',Axe:'wood per tree',Knife:'fiber per plant',Hammer:'loose stone',Shovel:'food per patch',Hoe:'',Sickle:'wheat per patch'})){
       const id=metal+tool
       const bill={[metal]:tool==='Knife'?1:2,['parts'+tier]:1}
       if(tool==='Hammer'||tool==='Pick') bill['masonry'+tier]=1
@@ -75,7 +75,7 @@ const World = (() => {
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
   const vessels={flask:3,canteen:6}
   const containers=Object.keys(vessels)
-  const items=[...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre']
+  const items=[...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat']
   const empty=id=>containers.includes(id)?null:0
   const has=(bag,id)=>bag[id]!==empty(id)
   const usedSlots=bag=>items.filter(k=>has(bag,k)).length
@@ -89,7 +89,7 @@ const World = (() => {
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
   const outputs={parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
-  const title=id=>recipes[id]?.[0]||({copperOre:'Copper ore',ironOre:'Iron ore'})[id]||id
+  const title=id=>recipes[id]?.[0]||({copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,2*Math.max(1,n-s.perks.thrift)]))
@@ -110,12 +110,11 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=8
+    s.version=9
     for(const id of refined) s[id]=0
     for(const id of upgrades) s[id]=false
     s.mined={}
     s.worn=true
-    s.hand=['axe','pick','knife'].find(k=>s[k])||s.tool
     s.insulated=s.lining
     s.wardrobe=[s.outfit]
     s.seen={}
@@ -130,7 +129,7 @@ const World = (() => {
   const ownedGear=s=>[...s.wardrobe,s.tool,...implementsList.filter(id=>s[id]),...(s.lining?['lining']:[])]
   const storedIn=(s,id)=>s.chests.findIndex(box=>box.gear.includes(id))
   const carried=s=>ownedGear(s).filter(id=>storedIn(s,id)<0)
-  const equipped=(s,id)=>id===s.hand||id===s.outfit&&s.worn||id==='lining'&&s.insulated
+  const equipped=(s,id)=>id===s.outfit&&s.worn||id==='lining'&&s.insulated
   const occupied=box=>usedSlots(box)+box.gear.length
   function discard(s,id){
     if(!implementsList.includes(id)||!carried(s).includes(id)||equipped(s,id)) return 'Keep equipped or starting gear'
@@ -150,7 +149,7 @@ const World = (() => {
       if(tile(s).zone===3&&s.insulated) return 'Too cold to remove'
       s.insulated=!s.insulated
     }else if(id===s.tool||(implementsList.includes(id)&&s[id])){
-      s.hand=s.hand===id?'':id
+      return 'Tools are automatic'
     }else return 'Gear unavailable'
     return 'Equipment changed'
   }
@@ -252,7 +251,6 @@ const World = (() => {
     }else if(outfits.includes(id)) s.wardrobe.push(name)
     else if(id==='chest') s.chests.push({...emptyBag(),gear:[]})
     else s[id]=true
-    if(implementsList.includes(id)) s.hand=id
     if(id==='lining') s.insulated=true
     const station={workshop:'bench',spindle:'spindle',loom:'loom',artisan:'anvil',furnace:'furnace'}[id]
     if(station) s.rooms.workshop[s.rooms.workshop.indexOf('')]=station
@@ -261,6 +259,7 @@ const World = (() => {
   }
   // Gathering borrows the best carried tool without changing manual equipment.
   const gatherTools={
+    wheat:['ironSickle','copperSickle'],
     tree:['ironAxe','copperAxe','steel','axe','Hatchet'],
     deposit:['ironPick','copperPick','drill','pick'],
     copperOre:['ironPick','copperPick','drill','pick'], ironOre:['ironPick','copperPick'],
@@ -269,7 +268,7 @@ const World = (() => {
   function gatherTool(s,kind){
     return gatherTools[kind]?.find(id=>(id===s.tool||s[id]===true)&&storedIn(s,id)<0)||''
   }
-  const drops={copperOre:['copperOre',0],ironOre:['ironOre',0],stick:['sticks',3],stone:['stones',0],deposit:['stones',0],tree:['wood',14],fiber:['fiber',5],food:['food',4]}
+  const drops={wheat:['wheat',5],copperOre:['copperOre',0],ironOre:['ironOre',0],stick:['sticks',3],stone:['stones',0],deposit:['stones',0],tree:['wood',14],fiber:['fiber',5],food:['food',4]}
   const foods = ['Berries','Mushrooms','Wild roots','Cloudberries']
   const dirs = [[1,0],[-1,0],[0,1],[0,-1]]
   const threshold=n=>25*n+5*n*n
@@ -316,9 +315,9 @@ const World = (() => {
   }
   const bedRank=s=>beds.findIndex(id=>s.rooms.shack.includes(id))+1
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
-  const practice = () => ({sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
+  const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:8,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:9,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -358,6 +357,7 @@ const World = (() => {
       if(zone===1) k='copperOre'
       if(zone===3) k='ironOre'
     }
+    if(zone===2&&r>=.385&&r<.416) k='wheat'
     // Fallen branches collect beside mature trees. Other scattered sticks are finite.
     let nearby=false,live=false
     if(k==='stick'||(r>=.285&&r<.37)){
@@ -474,6 +474,7 @@ const World = (() => {
       if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
       const tool=gatherTool(s,t.k)
+      if(t.k==='wheat'&&!tool) return 'Need a sickle • Copper or Iron'
       if(t.k==='tree'&&!tool) return 'Craft an axe • Tools'
       if(t.k==='ironOre'&&!s.insulated) return 'Too cold • Equip lining'
       if(t.k==='ironOre'&&!tool) return 'Need copper pick • Copper'
@@ -535,7 +536,15 @@ const World = (() => {
       for(const box of v.chests) box.gear=[]
       v.version=8
     }
-    check(v.version===8)
+    if(v.version===8){
+      check(v.hand===''||v.hand===v.tool||(implementsList.includes(v.hand)&&v[v.hand]))
+      delete v.hand
+      for(const bag of [v,...v.chests]) bag.wheat=0
+      v.skill.wheat=0
+      v.copperSickle=v.ironSickle=false
+      v.version=9
+    }
+    check(v.version===9&&!Object.hasOwn(v,'hand'))
     check(!v.pot||v.furnace)
     check(!v.furnace||v.workshop)
     for(const id of metalTools) check(!v[id]||(v.furnace&&v[recipes[id][3]]))
@@ -574,7 +583,6 @@ const World = (() => {
     check(!s.insulated||s.lining)
     check(!s.workshop||(s.shack&&s.bench))
     check(Array.isArray(s.wardrobe)&&s.wardrobe.includes(s.outfit)&&s.wardrobe.every(id=>clothes.includes(id))&&new Set(s.wardrobe).size===s.wardrobe.length)
-    check(s.hand===''||s.hand===s.tool||(implementsList.includes(s.hand)&&s[s.hand]))
     check(s.chests.every(b=>Array.isArray(b.gear)&&occupied(b)<=chestSize))
     const stored=s.chests.flatMap(b=>b.gear)
     check(new Set(stored).size===stored.length&&stored.every(id=>ownedGear(s).includes(id)&&!equipped(s,id)))

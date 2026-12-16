@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v8'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v9'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -45,11 +45,6 @@ function vesselIcon(scene,id,x,y,size){
 }
 // Small pixel textures shared by the map, field, pack and forge.
 function forgeArt(textures){
-  const ore=[
-    '................','.......11.......','......1561......','.....165441.11..',
-    '...116543315561.','..124543215641..','..132431154431..','.15421325432111.',
-    '.165412132115641','1543211112654311','134211565143211.','123115543213221.',
-    '.1113432111221..','...1111111111...','................','................']
   const bar=[
     '................','................','................','.........11111..',
     '.......11666541.','.....1166555431.','...116655543331.','.11665554333221.',
@@ -57,14 +52,13 @@ function forgeArt(textures){
     '.12211..........','..11............','................','................']
   for(const [id,shades] of [['copper',['#943821','#e96929','#ffab48','#fff5ad']],['iron',['#395580','#669fc3','#9de6ff','#ffffff']]]){
     const palette=['#000000','#19192a','#393145',...shades]
-    for(const [suffix,data] of [['',bar],['Ore',ore]]) textures.generate(id+suffix,{data,pixelWidth:4,palette})
+    textures.generate(id,{data:bar,pixelWidth:4,palette})
   }
   const kitchen={
     pot:['..111111..','.14....41.','14......41','1........1','1111111111','.14444441.','.14333321.','.14333221.','..122221..','...1111...'],
     campfire:['.....5....','....55....','..5.565...','..55565.5.','.55666655.','.56676665.','..566665..','.22255222.','1333223331','111....111'],
     jam:['..444444..','..111111..','..177771..','.17888881.','.17888881.','.17777771.','.17777771.','.17888881.','.18888881.','..111111..'],
     stew:['...7...7..','..7...7...','...7...7..','..........','1111111111','1456456541','.14444441.','.13333331.','..122221..','...1111...'],
-    Hoe:['..........','....11111.','....17771.','....13171.','...131.1..','..131.....','.131......','131.......','11........','..........']
   }
   kitchen.jelly=kitchen.jam
   for(const [id,data] of Object.entries(kitchen)) textures.generate(id,{data,pixelWidth:5,
@@ -75,8 +69,9 @@ function forgeArt(textures){
     '.12143111134121.','.11431515113411.','.11315515651311.','.11315656651311.',
     '.11215666651211.','1433225555223341','1222221111222221','.1111111111111..']})
 }
-const metalImage=(scene,id,x,y,size)=>scene.add.image(x,y,id).setDisplaySize(size,size)
-const specialArt=['campfire','pot','jam','jelly','stew']
+const metalImage=(scene,id,x,y,size)=>(highlandFrames.includes(id)?scene.add.image(x,y,'highlands',id):scene.add.image(x,y,id)).setDisplaySize(size,size)
+const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
+const specialArt=[...highlandFrames,'campfire','pot','jam','jelly','stew']
 const material=(scene,id,x,y,size)=>specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   /^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):id in World.vessels?vesselIcon(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
@@ -145,7 +140,7 @@ class Title extends View {
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
-    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes']) this.load.image(id,'assets/'+id+'.webp')
   }
   create(){
     const atlas=this.textures.get('atlas')
@@ -154,6 +149,11 @@ class Title extends View {
       const sheet=this.textures.get(id),img=sheet.getSourceImage(),size=Math.floor(img.width/n)
       for(let i=0;i<n*n;i++) sheet.add(String(i),0,(i%n)*size,Math.floor(i/n)*size,size,size)
     }
+    const hoes=this.textures.get('hoes')
+    hoes.add('copperHoe',0,0,0,256,256)
+    hoes.add('ironHoe',0,256,0,256,256)
+    const highlands=this.textures.get('highlands')
+    highlandFrames.forEach((name,i)=>highlands.add(name,0,i%3*256,Math.floor(i/3)*256,256,256))
     forgeArt(this.textures)
     const rooms=this.textures.get('rooms'),image=rooms.getSourceImage()
     const half=Math.floor(image.height/2)
@@ -187,7 +187,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.11   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.12   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -246,10 +246,10 @@ class Field extends View {
   }
   swing(tool,kind){
     const {hero,cx,cy,stride:u}=this.pose
-    const slice=kind==='fiber',chop=kind==='tree'
+    const slice=kind==='fiber'||kind==='wheat',chop=kind==='tree'
     const duration=slice?165:chop?245:300
     const size=u*(slice?.46:chop?.66:.74)
-    const blade=this.add.image(0,0,slice?'gear':'atlas',slice?'6':chop?'13':'14')
+    const blade=kind==='wheat'?metalImage(this,tool,0,0,size*1.25).setOrigin(.18,.82):this.add.image(0,0,slice?'gear':'atlas',slice?'6':chop?'13':'14')
       .setDisplaySize(size,size).setOrigin(.23,.78)
     if(tool.startsWith('copper')) blade.setTint(0xffb37a)
     if(tool.startsWith('iron')) blade.setTint(0xbdeaff)
@@ -325,7 +325,7 @@ class Field extends View {
     if(!moved){this.route=[];this.hold=null}
     if(k==='move'&&dx) this.face=dx
     save()
-    if(tool&&result.startsWith('+')&&['tree','fiber','deposit','copperOre','ironOre'].includes(kind)
+    if(tool&&result.startsWith('+')&&['tree','fiber','wheat','deposit','copperOre','ironOre'].includes(kind)
       && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.swing(tool,kind)
     this.slide=moved?[dx,dy]:null
     this.redraw()
@@ -377,13 +377,13 @@ class Field extends View {
           this.pond(layer,s.x+i,s.y+j,cx+i*stride,y,stride,depth)
           continue
         }
-        const ore=r.k.endsWith('Ore')
+        const ore=r.k.endsWith('Ore')||r.k==='wheat'
         const special=r.wait?(r.k==='tree'?'stump':'bush'):r.k==='deposit'?'deposit':''
         const index=r.k==='food'?[7,10,11,12][r.zone]:frames[r.k]
         const size=stride*(ore?.88:special?.78:r.k==='tree'?(i?1.16:.82):.66)
         if(r.k==='home'&&(i||j)) layer.add(this.label(x,y-6,'HOME',13,gold))
         else if(r.k!=='home'){
-          const item=(ore?metalImage(this,r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
+          const item=(ore?metalImage(this,r.k==='wheat'?'ripe':r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
           layer.add(this.add.ellipse(x,y,size*.85,depth*.27,0x07190d,.46))
           layer.add(item)
           if(!i&&!j) item.setAlpha(.95)
@@ -424,7 +424,7 @@ class Field extends View {
       }
     }
     this.context=!s.x&&!s.y?'rest':s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
-    const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='tree'?'Chop':'Gather'
+    const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
     const hint=t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+(5-(s.mined[s.x+','+s.y]||0))+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
@@ -492,12 +492,12 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)
   if(specialArt.includes(id)||/^(parts|masonry)[23]$/.test(id)) return material(scene,id,x,y,size)
   if(['copper','iron','furnace'].includes(id)) return metalImage(scene,id,x,y,size)
   if(/^(copper|iron)/.test(id)){
     const tool=id.replace(/^(iron|copper)/,'')
-    const base=['Hammer','Shovel','Hoe'].includes(tool)?tool:tool.toLowerCase()
-    if(base==='Hoe') return metalImage(scene,base,x,y,size).setTint(id.startsWith('iron')?0x9ce4ff:0xff9955)
+    const base=['Hammer','Shovel'].includes(tool)?tool:tool.toLowerCase()
     return gearImage(scene,base,x,y,size).setTint(id.startsWith('iron')?0x9ce4ff:0xff9955)
   }
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
@@ -580,10 +580,11 @@ class Bag extends Book {
       this.shortcuts.d=toggle
       this.button(this.left+(this.width-76)/2,30,this.width-95,40,this.discardMode?'Cancel discard':'Discard tool…',toggle,this.discardMode,15)
       this.grid(ids,p?3:6,p?Math.max(3,Math.ceil(ids.length/3)):Math.max(2,Math.ceil(ids.length/6)),32,(id,x,y,a,b)=>{
-        const active=id===s.hand||id===s.outfit&&s.worn||id==='lining'&&s.insulated
+        const active=World.equipped(s,id)
         this.panel(x,y,a,b,active?0x215546:0x193448,active?0xffcc64:0x668592)
         gearImage(this,id,x,y-8,Math.min(a-8,b-17,74))
         this.label(x,y+b/2-10,(active?'✓ ':'')+gearName(id),13,active?gold:white,a-2)
+        if(!this.discardMode&&id!=='lining'&&!s.wardrobe.includes(id)) return
         return ()=>{
           if(!this.discardMode) return this.changed(World.equip(s,id))
           if(active||!World.implementsList.includes(id)) return this.changed('Select a spare crafted tool')
@@ -603,7 +604,7 @@ class Bag extends Book {
       this.label(x,y+b/2-14,itemName(k)+' '+amount(s,k),14,owned?white:'#97acb8',a-3)
       return ()=>{
         if(World.refined.includes(k)&&!World.meals.includes(k)) return this.changed(World.title(k)+' • '+World.recipes[k][2])
-        if(!owned) return this.changed(k==='canteen'?'Check chest or Craft → Gear':k==='copperOre'?'Forest • Mine with a pick':k==='ironOre'?'Tundra • Copper pick + lining':'No '+k+' in pack')
+        if(!owned) return this.changed(k==='wheat'?'Highlands • Reap with a sickle':k==='canteen'?'Check chest or Craft → Gear':k==='copperOre'?'Forest • Mine with a pick':k==='ironOre'?'Tundra • Copper pick + lining':'No '+k+' in pack')
         if(vessel||World.meals.includes(k)){
           const msg=World.act(s,vessel?(World.near(s)?'fill':'drink'):'eat',k)
           save()
@@ -614,7 +615,7 @@ class Bag extends Book {
     if(p){
       this.label(w/2,h-76,'Lv '+World.level(s)+'   •   '+s.xp+' XP   •   Turn '+s.turn)
       this.label(w/2,h-50,used+'/'+World.slots(s)+' slots • '+s.chests.length+' chests')
-    }else this.label(w/2,h-38,used+'/'+World.slots(s)+' slots  •  '+s.xp+' XP  •  '+gearName(s.hand))
+    }else this.label(w/2,h-38,used+'/'+World.slots(s)+' slots  •  '+s.xp+' XP  •  '+s.chests.length+' chests')
     this.foot(this.chunk?'Tap heading for next page':World.near(s)?'Tap vessel to fill • Pond to drink':'Tap to eat or sip • Fill at ponds')
   }
   storage(){
@@ -902,7 +903,8 @@ class Chart extends Sheet {
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(step>=6&&!t.wait&&World.drops[t.k]&&(x!==s.x||y!==s.y)){
         const idx=t.k==='food'?[7,10,11,12][t.zone]:frames[t.k]
-        if(t.k.endsWith('Ore')) metalImage(this,t.k,px,py,step)
+        if(t.k==='wheat') metalImage(this,'ripe',px,py,step)
+        else if(t.k.endsWith('Ore')) metalImage(this,t.k,px,py,step)
         else if(t.k==='deposit') millImage(this,'deposit',px,py,step*.93)
         else this.sprite(px,py,idx,step*.93)
       }

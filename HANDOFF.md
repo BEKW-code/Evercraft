@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.18
+# Evercraft • 2026-12-17 • v0.0.19
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -52,3 +52,6 @@ Write evercraft-v11 with fallback through v4. tests/flasks.cjs uses supplied ing
 
 ## v0.0.18 • 2026-12-16
 Write evercraft-v12. Run tests/*.cjs with Node. tests/bees.cjs covers four biomes, save migration, full packs, queen rolls, defeat, regrowth, storage, nutrition and daily collection. Menu tests use mock rendering. Inspect visual timing and touch on device. Future ideas include bee protection and permanently removable sand pits and thorn bushes.
+
+## v0.0.19 • 2026-12-17
+Run node tests/terrain.cjs for both regions, stone crafting without stations, shovel selection, costs, legacy positions and persistence. The 14 local Node scripts including the journey and menu checks completed. Physical touch and live rendering need review. Current slot remains evercraft-v12 with terrainVersion 1.

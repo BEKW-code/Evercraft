@@ -67,3 +67,6 @@ Optional fight stores positive integer enemy HP. Absence means exploration. Deri
 
 ## v0.0.17 • Schema 11
 Read evercraft-v11 first, then v10 through v4. Write only v11. Migration from 10 adds copperFlask and ironFlask as null in the pack and every chest. Null means absent. Integers from zero through 20 or 50 represent remaining sips. Enforce uniqueness across all locations, furnace for both and artisan for iron.
+
+## v0.0.18 • Schema 12
+Read evercraft-v12 first with v11 through v4 fallback. Preserve old slots. Migration adds four zero honey stacks to all bags, apiary false and four null colonies ordered Meadow through Tundra. Null means undiscovered, zero means queen found, positive values record the last collection day. Require Carpenter for a built apiary. Hives are derived from seed and live tree state.

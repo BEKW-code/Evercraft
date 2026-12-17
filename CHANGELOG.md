@@ -88,3 +88,6 @@ Prepared meals first on quick eat. Added Food tab, Eat labels, raw and prepared 
 
 ## v0.0.17 • 2026-12-16
 Added copper and iron flasks to Gear, with 20 and 50 sips, distinct pixel icons, pond refilling and chest storage. Save schema 11.
+
+## v0.0.18 • 2026-12-16
+Visible hives, four bee species, one-time sting on felling, four edible honeys, rare queens and daily apiary collection. Added schema 12.

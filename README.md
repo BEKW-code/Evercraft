@@ -1,5 +1,18 @@
 # EVERCRAFT
 
+## v0.0.18 • Wild hives
+
+Look for a striped hive and buzzing bees on about 10% of trees. Check Chop for the sting cost. A successful chop yields wood and one jar, ends the attack and leaves a stump for 14 days. If the tree turns out to be an Ent, only the mimic encounter applies. A lethal sting sends you home with 1 HP and your loot.
+
+| Bees | Sting | Honey | HP | Stamina |
+|---|---:|---|---:|---:|
+| Clover | 0 | Meadow | 24 | 24 |
+| Thorn | 8 | Forest | 12 | 60 |
+| Storm | 18 | Highland | 40 | 18 |
+| Frost | 34 | Tundra | 55 | 35 |
+
+Each wild hive harvest has a 2% chance to find that biome’s queen until you have her. Queens are tracked automatically, even before construction. At home open **Craft → Apiary**. Build at Carpenter tier with 20 lumber, 8 parts and 4 cloth before Thrift. Tap each unlocked honey to collect one jar per in-game day. Sleep at home to renew production. Eat honey from **Bag → Food**.
+
 ## v0.0.17 • Expedition flasks
 
 Open **Craft → Gear** at home. Prices before Thrift are 500 copper ingots and 20 Parts II for a 20-sip copper flask, or 2,000 iron ingots and 50 Parts III for a 50-sip iron flask. Copper requires a furnace. Iron requires both furnace and artisan bench.

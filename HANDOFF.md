@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.17
+# Evercraft • 2026-12-16 • v0.0.18
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -49,3 +49,6 @@ Schema 10 unchanged. Quick eat ranks prepared meals. I then F opens Food. Node s
 
 ## v0.0.17 • 2026-12-16
 Write evercraft-v11 with fallback through v4. tests/flasks.cjs uses supplied ingredients after the journey and checks old saves, exact bills, pond filling, storage and 70 drinks. Node checks include menu geometry with mocked rendering. Physical touch and live icon appearance remain unverified.
+
+## v0.0.18 • 2026-12-16
+Write evercraft-v12. Run tests/*.cjs with Node. tests/bees.cjs covers four biomes, save migration, full packs, queen rolls, defeat, regrowth, storage, nutrition and daily collection. Menu tests use mock rendering. Inspect visual timing and touch on device. Future ideas include bee protection and permanently removable sand pits and thorn bushes.

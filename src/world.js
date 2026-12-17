@@ -66,7 +66,19 @@ const World = (() => {
   }
   const dishes={jam:[12,40],jelly:[12,50],stew:[12,55]}
   const baked={bread:[35,15],berryBread:[50,20]}
+  const bees=[
+    {name:'Clover bees',land:'Meadow',sting:0,food:[24,24],color:0xffbc32},
+    {name:'Thorn bees',land:'Forest',sting:8,food:[12,60],color:0x8ed15b},
+    {name:'Storm bees',land:'Highland',sting:18,food:[40,18],color:0xbd96ff},
+    {name:'Frost bees',land:'Tundra',sting:34,food:[55,35],color:0x77deff}
+  ]
+  const honeys=bees.map(b=>b.land.toLowerCase()+'Honey')
   const nutrition={...dishes,...baked}
+  recipes.apiary=['Apiary',{lumber:10,parts:4,cloth:2},'House four queens','carpenter']
+  honeys.forEach((id,i)=>{
+    recipes[id]=[bees[i].land+' honey',{},'','apiary']
+    nutrition[id]=bees[i].food
+  })
   for(const [id,[hp,st]] of Object.entries(nutrition)) recipes[id][2]='+'+hp+' HP • +'+st+' ST'
   const houseStations=['oven','alchemy','enchant']
   const houseItems=['grain',...Object.keys(baked)]
@@ -89,7 +101,7 @@ const World = (() => {
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
   const vessels={flask:3,canteen:6,copperFlask:20,ironFlask:50}
   const containers=Object.keys(vessels)
-  const items=[...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat']
+  const items=[...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat',...honeys]
   const empty=id=>containers.includes(id)?null:0
   const has=(bag,id)=>bag[id]!==empty(id)
   const usedSlots=bag=>items.filter(k=>has(bag,k)).length
@@ -124,7 +136,7 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=11
+    s.version=12
     for(const id of refined) s[id]=0
     for(const id of upgrades) s[id]=false
     s.mined={}
@@ -215,6 +227,14 @@ const World = (() => {
     if(!Number.isSafeInteger(s.turn+count)) return 'Turn limit'
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
     if(!home(s)&&!['axe','pick','knife'].includes(id)) return 'Return to (0, 0)'
+    if(honeys.includes(id)){
+      const last=s.colonies[honeys.indexOf(id)]
+      if(!s.apiary) return 'Build Apiary first'
+      if(last===null) return 'Find '+bees[honeys.indexOf(id)].land+' queen'
+      if(last===s.day) return 'Ready tomorrow'
+      if(full(s,id)) return packFull
+      return Number.isSafeInteger(s[id]+1)?'':'Stack full'
+    }
     if(containers.includes(id)&&[s,...s.chests].some(b=>has(b,id))) return 'Owned'
     if(furnishings.includes(id)){
       if(!home(s)||!s.shack) return 'Enter your shack'
@@ -262,6 +282,11 @@ const World = (() => {
       }
     }
     s.turn+=count
+    if(honeys.includes(id)){
+      s.colonies[honeys.indexOf(id)]=s.day
+      s[id]++
+      return '+1 '+name+' • Next jar tomorrow'
+    }
     if(refined.includes(id)){
       const amount=count*(outputs[id]||1)
       s[id]+=amount
@@ -346,7 +371,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:11,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -403,7 +428,9 @@ const World = (() => {
     const wait=Math.max(0,mark-s.day)
     if(mark===-1||k==='stick'&&mark&&!live) k='ground'
     const name=k.endsWith('Ore')?title(k):k==='food'?foods[zone]:k==='deposit'?'Outcrop':k[0].toUpperCase()+k.slice(1)
-    return {k,zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],name,wait,nearby}
+    // Independent seed channel keeps the same hive on a regrown tree.
+    const hive=k==='tree'&&!wait&&roll(s,x+4813,y-9929)<.10
+    return {k,hive,zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],name,wait,nearby}
   }
   function viable(s){
     // Check reachability, not just counts across a pond.
@@ -462,7 +489,7 @@ const World = (() => {
       if(s.fight<=0){
         delete s.fight
         // Complete the original harvest exactly once, without another roll.
-        return foe.name+' defeated • '+act(s,'gather',0,0,()=>1)
+        return foe.name+' defeated • '+act(s,'gather',0,0,()=>1,true)
       }
       note='Hit for '+foe.attack
     }else return 'Fight, eat or recall'
@@ -505,7 +532,7 @@ const World = (() => {
       s.st+=gainST
       return title(meal)+' • +'+gainHP+' HP +'+gainST+' ST • 4s'
   }
-  function act(s,key,dx,dy,random=Math.random){
+  function act(s,key,dx,dy,random=Math.random,defeated=false){
     if(s.fight) return duel(s,key)
     let t=tile(s)
     if(key==='recall'){
@@ -586,7 +613,13 @@ const World = (() => {
       const stack=item==='food'?crops[t.zone]:item
       if(full(s,stack)) return packFull
       if(!Number.isSafeInteger(s[stack]+count)) return 'Stack full'
-      if(random()<.01){
+      const honey=honeys[t.zone]
+      if(t.hive&&!defeated){
+        const extra=Number(!s.wood)+Number(!s[honey])
+        if(usedSlots(s)+extra>slots(s)) return 'Make space for wood and honey'
+        if(!Number.isSafeInteger(s[honey]+1)) return 'Stack full'
+      }
+      if(!defeated&&random()<.01){
         const foe=opponent(s)
         s.fight=foe.max
         return foe.name+' • Mimic!'
@@ -600,6 +633,21 @@ const World = (() => {
       s.skill[item]++
       s.st-=2
       s.turn++
+      if(t.hive&&!defeated){
+        const b=bees[t.zone]
+        s[honey]++
+        const queen=s.colonies[t.zone]===null&&random()<.02
+        if(queen) s.colonies[t.zone]=0
+        s.hp-=b.sting
+        const loot=(queen?'Queen! ':'')+'+1 '+title(honey)
+        if(s.hp<=0){
+          s.hp=1
+          s.x=s.y=0
+          reveal(s)
+          return 'Stung! Home 1 HP • '+loot
+        }
+        return '+'+count+' wood • '+loot+(b.sting?' • −'+b.sting+' HP':'')
+      }
       return '+'+count+' '+(item==='food'?t.name:title(item))+(s.skill[item]%12?'':' • Skill up')
     }
     return craft(s,key)
@@ -657,7 +705,16 @@ const World = (() => {
       for(const bag of [v,...v.chests]) bag.copperFlask=bag.ironFlask=null
       v.version=11
     }
-    check(v.version===11&&!Object.hasOwn(v,'hand'))
+    if(v.version===11){
+      for(const bag of [v,...v.chests]) for(const id of honeys) bag[id]=0
+      v.apiary=false
+      v.colonies=bees.map(()=>null)
+      v.version=12
+    }
+    check(v.version===12&&!Object.hasOwn(v,'hand'))
+    check(typeof v.apiary==='boolean'&&(!v.apiary||v.carpenter))
+    check(Array.isArray(v.colonies)&&v.colonies.length===bees.length)
+    for(const day of v.colonies) check(day===null||valid(day)&&day<=v.day&&(day===0||v.apiary))
     check(!v.craftHouse||(v.furnace&&v.artisan))
     check(v.craftHouse||houseStations.every(id=>!v[id]))
     check(!v.pot||v.furnace)
@@ -723,10 +780,10 @@ const World = (() => {
       check(drops[t.k]&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
       const probe={...s,used:{...s.used},mined:{...s.mined},skill:{...s.skill}}
       delete probe.fight
-      check(act(probe,'gather',0,0,()=>1).startsWith('+'))
+      check(act(probe,'gather',0,0,()=>1,true).startsWith('+'))
     }
     return s
   }
-  return {opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

@@ -101,3 +101,6 @@ Prepared meals come first. Rank by the missing stat, or combined capped gain whe
 
 ## Expedition flasks • v0.0.17
 High-cost optional travel upgrades. Each metal flask occupies one slot even when empty, with one per metal across the pack and all chests. Both can travel together. Standard Thrift applies.
+
+## Wild hives • v0.0.18
+Hives use an independent coordinate roll at 10% on live trees. Reserve room for both stacks before an encounter. A mimic takes precedence. Otherwise chop once for wood, one jar and one sting worth 0/8/18/34 HP by biome. Queen chance is 2% per eligible hive. Retain one queen per biome. Collect one jar per colony per day at home with no backlog. Bee gear remains future work. Sand pits and thorns are planned for permanent clearing, separate from tree regrowth.

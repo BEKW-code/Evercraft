@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v11'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v12'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -28,6 +28,53 @@ const loadText=s=>World.usedSlots(s)+'/'+World.slots(s)
 const itemName=k=>World.title(k)!==k?World.title(k):({roots:'Wild roots',rations:'Mixed rations'}[k]||k[0].toUpperCase()+k.slice(1))
 const amount=(bag,k)=>k in World.vessels?(bag[k]===null?'—':bag[k]+'/'+World.vessels[k]):bag[k]
 const icons={berries:7,mushrooms:10,roots:11,cloudberries:12,rations:7,sticks:4,stones:5,fiber:6,wood:8}
+function beeArt(scene,id,x,y,size){
+  const g=scene.add.graphics({x,y}),u=size/20
+  const block=(a,b,w,h,c)=>g.fillStyle(c).fillRect((a-10)*u,(b-10)*u,w*u,h*u)
+  const ink=0x372032
+  if(id==='apiary'){
+    block(2,5,16,13,ink)
+    for(let i=0;i<3;i++){
+      block(3,6+4*i,14,3,0xe0993b)
+      block(4,6+4*i,12,1,0xffdd78)
+      block(8,7+4*i,4,2,ink)
+    }
+    for(let i=0;i<5;i++) block(8-2*i,1+i,4+4*i,1,i===4?ink:0xbc4928)
+  }else if(id==='hive'){
+    for(let i=0;i<5;i++){
+      const a=[6,4,2,2,4][i]
+      block(a-1,2+i*3,22-2*a,4,ink)
+      block(a,2+i*3,20-2*a,3,0xe38c22)
+      block(a,2+i*3,19-2*a,1,0xffdf70)
+    }
+    block(8,11,4,5,ink)
+  }else{
+    const color=World.bees[World.honeys.indexOf(id)].color
+    block(4,5,12,14,ink)
+    block(2,7,16,10,ink)
+    block(4,7,12,10,color)
+    block(4,2,12,4,ink)
+    block(5,3,10,2,0xffcc65)
+    block(5,8,2,5,0xfff9dd)
+    block(9,10,4,4,ink)
+    block(10,9,2,6,ink)
+    block(10,11,2,2,0xffdb65)
+  }
+  return g
+}
+function buzz(scene,layer,x,y,size,zone){
+  layer.add(beeArt(scene,'hive',x,y,size))
+  const color=World.bees[zone].color
+  for(const d of [-1,1]){
+    const g=scene.add.graphics({x:x+d*size*.57,y:y-d*size*.25})
+    g.fillStyle(0xfffbd6).fillEllipse(0,-3,6,5)
+    g.fillStyle(0x241928).fillEllipse(0,0,10,6)
+    g.fillStyle(color).fillRect(-3,-2,2,4).fillRect(1,-2,2,4)
+    layer.add(g)
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      scene.tweens.add({targets:g,x:g.x-d*size*.38,y:g.y-d*5,yoyo:true,repeat:-1,duration:420-zone*65})
+  }
+}
 function vesselIcon(scene,id,x,y,size){
   const g=scene.add.graphics({x,y}),u=size/20
   const rect=(a,b,w,h,c)=>g.fillStyle(c).fillRect((a-10)*u,(b-10)*u,w*u,h*u)
@@ -93,7 +140,7 @@ const metalImage=(scene,id,x,y,size)=>(highlandFrames.includes(id)?scene.add.ima
 const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
 const specialArt=[...highlandFrames,'campfire','pot','jam','jelly','stew']
 const houseFrames=['grain','bread','berryBread','oven','alchemy','enchant','craftHouse']
-const material=(scene,id,x,y,size)=>houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
+const material=(scene,id,x,y,size)=>World.honeys.includes(id)?beeArt(scene,id,x,y,size):houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
@@ -209,7 +256,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.17   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.18   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -340,7 +387,8 @@ class Field extends View {
   action(k,dx,dy){
     if(this.swinging&&k==='gather') return
     if(k!=='move'){this.route=[];this.hold=null}
-    const kind=k==='gather'&&World.tile(state).k
+    const harvest=k==='gather'&&World.tile(state)
+    const kind=harvest&&harvest.k
     const tool=kind&&World.gatherTool(state,kind)
     const before=state.xp,result=World.act(state,k,dx,dy)
     if(state.fight){
@@ -348,7 +396,12 @@ class Field extends View {
       return this.scene.start('Battle')
     }
     const xp=state.xp-before
-    this.notice([tool&&result.startsWith('+')&&gearName(tool),result,xp&&'+'+xp+' XP'].filter(Boolean).join(' • '))
+    this.notice([!harvest.hive&&tool&&result.startsWith('+')&&gearName(tool),result,xp&&'+'+xp+' XP'].filter(Boolean).join(' • '))
+    if(harvest.hive&&(result.startsWith('+')||result.startsWith('Stung!'))){
+      this.clearAt=this.time.now+4200
+      if(World.bees[harvest.zone].sting&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        this.cameras.main.flash(240,255,82,20,false)
+    }
     this.mealWait=k==='eat'&&state.nextMeal>Date.now()?Math.ceil((state.nextMeal-Date.now())/1000):0
     const moved=k==='move'&&!result
     if(!moved){this.route=[];this.hold=null}
@@ -415,6 +468,7 @@ class Field extends View {
           const item=(ore?metalImage(this,r.k==='wheat'?'ripe':r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
           layer.add(this.add.ellipse(x,y,size*.85,depth*.27,0x07190d,.46))
           layer.add(item)
+          if(r.hive) buzz(this,layer,x+size*.19,y-size*.39,Math.max(18,size*.31),r.zone)
           if(!i&&!j) item.setAlpha(.95)
           else if(j===1&&i===0) item.setAlpha(.94)
         }
@@ -454,7 +508,8 @@ class Field extends View {
     }
     this.context=!s.x&&!s.y?'rest':s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
     const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
-    const hint=t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+(5-(s.mined[s.x+','+s.y]||0))+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const colony=t.hive&&World.bees[t.zone]
+    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+(5-(s.mined[s.x+','+s.y]||0))+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)
@@ -489,7 +544,7 @@ class Field extends View {
     }
     this.button(left,base,pad,pad,'Map',()=>this.scene.start('Chart'),false,14)
     const right=w-left,sw=pad*1.44
-    this.button(right,base-pad,sw*2,pad,verb,()=>this.action(this.context),true,18)
+    this.button(right,base-pad,sw*2,pad,colony&&verb==='Chop'?(colony.sting?'Chop −'+colony.sting+' HP':'Chop + honey'):verb,()=>this.action(this.context),true,18)
     for(const [i,label,fn] of [
       [0,'Eat '+World.portions(s),()=>this.action('eat')],[1,World.near(s)?'Pond':'Sip '+World.sips(s),()=>this.action('drink')],
       [2,'Bag '+loadText(s),()=>this.scene.start('Bag',{})],[3,'Craft',()=>this.scene.start('Craft',{})]]){
@@ -621,6 +676,7 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  if(id==='apiary'||World.honeys.includes(id)) return beeArt(scene,id,x,y,size)
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)
   if(houseFrames.includes(id)||specialArt.includes(id)||/^(parts|masonry)[23]$/.test(id)) return material(scene,id,x,y,size)
@@ -832,7 +888,8 @@ const sections=[
   ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron']],
   ['Weave',['thread','cloth','brocade']],
   ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','lining']],
-  ['Cook',['campfire','pot','jam','jelly','stew']]
+  ['Cook',['campfire','pot','jam','jelly','stew']],
+  ['Apiary',['apiary',...World.honeys]]
 ]
 class Craft extends Book {
   constructor(){super('Craft')}
@@ -851,7 +908,7 @@ class Craft extends Book {
       sections.forEach(([name],i)=>{
         const go=()=>{this.page=i;this.chunk=0;this.batch=1;this.discardMode=false;this.note='';this.redraw()}
         this.button(this.left+7+dx*(Math.floor(i/rows)+.5),53+dy*(i%rows+.5),dx,dy,name,go,i===this.page,14)
-        this.shortcuts['tbmauwgk'[i]]=go
+        this.shortcuts['tbmauwgky'[i]]=go
         if(i===(this.page+1)%sections.length) this.shortcuts.Tab=go
       })
     }
@@ -900,7 +957,10 @@ class Craft extends Book {
       const suffix=made?' ×'+count*(World.outputs[key]||1)+'  ['+World.stock(s,key)+']':why==='Owned'?' ✓':why?'':'  ▸'
       this.label(tx,y-line,name+suffix,15,gold,tw)
       this.label(tx,y,why&&why!=='Owned'?why:effect,13,white,tw)
-      if(s.stored[key]) this.label(tx,y+line,'Place stored ×'+s.stored[key],13,mint,tw)
+      if(World.honeys.includes(key)){
+        const z=World.honeys.indexOf(key)
+        this.label(tx,y+line,s.colonies[z]===null?World.bees[z].name:!s.apiary?'Queen found':why?'Queen housed':'Collect 1 jar',13,mint,tw)
+      }else if(s.stored[key]) this.label(tx,y+line,'Place stored ×'+s.stored[key],13,mint,tw)
       else if(why==='Owned') this.label(tx,y+line,'Owned',13,mint,tw)
       else {
         const span=Math.min(80,tw/ingredients.length),icon=Math.min(22,line,span*.4)
@@ -914,7 +974,7 @@ class Craft extends Book {
         if(why&&why!=='Owned'){
           const shortage=ingredients.filter(([k,n])=>World.stock(s,k)<n).map(([k,n])=>(n-World.stock(s,k))+' '+World.title(k))
           const gate=World.recipes[key][3]
-          const location={bench:'Build',workshop:'Build',spindle:'Build',carpenter:'Build',loom:'Build',artisan:'Build',furnace:'Fuel & Forge',pot:'Cook',craftHouse:'Build',oven:'Build'}
+          const location={apiary:'Apiary',bench:'Build',workshop:'Build',spindle:'Build',carpenter:'Build',loom:'Build',artisan:'Build',furnace:'Fuel & Forge',pot:'Cook',craftHouse:'Build',oven:'Build'}
           this.note=why.startsWith('Short')?'Need '+shortage.join(', '):why+(gate&&!s[gate]?' • '+location[gate]:'')
           this.redraw()
         }else{
@@ -1132,7 +1192,7 @@ class Menu extends Sheet {
       try {
         const raw=await input.files[0].text()
         if(this.scene.isActive()) this.replace(World.parse(raw))
-      }catch{this.note='Need a valid v4–v11 save • Unchanged';this.redraw()}
+      }catch{this.note='Need a valid v4–v12 save • Unchanged';this.redraw()}
     }
     input.click()
   }

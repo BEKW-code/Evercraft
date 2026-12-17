@@ -1,5 +1,8 @@
 # EVERCRAFT
 
+## v0.0.19 • 2026-12-17
+Craft a stone sickle anywhere under Tools. The starting cost is 6 stones, 2 sticks and 2 fiber. Walk against meadow or forest thorns with a sickle in your pack to cut one tile for 2 fiber and 1 stick. For forest quicksand, tap a shovel in Gear to equip it, then walk against a pit to spend 3 loose stones. Step again to cross. Each opening lasts permanently. Red map tiles mark thorns and gold marks pits. Wheat still requires copper or iron.
+
 ## v0.0.18 • Wild hives
 
 Look for a striped hive and buzzing bees on about 10% of trees. Check Chop for the sting cost. A successful chop yields wood and one jar, ends the attack and leaves a stump for 14 days. If the tree turns out to be an Ent, only the mimic encounter applies. A lethal sting sends you home with 1 HP and your loot.

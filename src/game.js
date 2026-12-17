@@ -256,7 +256,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.18   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.19   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -353,6 +353,29 @@ class Field extends View {
           angle:i*71,alpha:0,duration:190+i*19,ease:'Quad.out',onComplete:()=>chip.destroy()})
       }
     }})
+  }
+  obstacle(layer,kind,x,y,w,h){
+    const g=this.add.graphics()
+    layer.add(g)
+    g.setPosition(x,y).setScale(w/64,h/44)
+    g.fillStyle(0x19141c,.48).fillEllipse(0,1,63,17)
+    if(kind==='quicksand'){
+      for(const [i,c] of [0x56331e,0xe4a745,0xffda77,0xbd722c,0x85421c,0x3d2320].entries())
+        g.fillStyle(c).fillEllipse(0,-6+i*.65,63-i*9,32-i*5)
+      for(const [a,b] of [[-19,-12],[12,4],[16,-13],[-25,-4]])
+        g.fillStyle(0xffefac).fillRect(a,b,6,2)
+      return
+    }
+    for(let i=-24;i<=24;i+=12){
+      const top=-30+(i%24?6:0)
+      for(const [width,color] of [[9,0x281629],[5,0x74414a],[2,0xbd6161]]){
+        g.lineStyle(width,color).lineBetween(i-6,0,i+6,top).lineBetween(i+6,-2,i-6,top+6)
+      }
+      g.fillStyle(0xffecd0).fillTriangle(i+2,top+4,i+8,top+4,i+11,top-7)
+      g.fillTriangle(i-5,-13,i-7,-19,i-14,-21)
+      g.fillStyle(0x537e3a).fillEllipse(i,-5,14,7)
+      g.fillStyle(0x9ec457).fillRect(i-4,-8,6,3)
+    }
   }
   pond(layer,a,b,x,y,w,h){
     // Join wet neighbours at tile boundaries. Only exposed edges get banks.
@@ -455,6 +478,10 @@ class Field extends View {
         const x=cx+i*stride+(i===0?(j===0?.36:.31)*stride:0),y=cy+j*depth
         const r=World.tile(s,s.x+i,s.y+j)
         if(r.k==='ground'||r.wait&&r.k!=='tree'&&!(r.k==='food'&&[0,3].includes(r.zone))) continue
+        if(r.k==='thorns'||r.k==='quicksand'){
+          this.obstacle(layer,r.k,cx+i*stride,y,stride,depth)
+          continue
+        }
         if(r.k==='water'){
           this.pond(layer,s.x+i,s.y+j,cx+i*stride,y,stride,depth)
           continue
@@ -676,6 +703,7 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  if(id==='sickle') return metalImage(scene,'ironSickle',x,y,size).setTint(0xb0aaa0)
   if(id==='apiary'||World.honeys.includes(id)) return beeArt(scene,id,x,y,size)
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)
@@ -776,7 +804,7 @@ class Bag extends Book {
         this.panel(x,y,a,b,active?0x215546:0x193448,active?0xffcc64:0x668592)
         gearImage(this,id,x,y-8,Math.min(a-8,b-17,74))
         this.label(x,y+b/2-10,(active?'✓ ':'')+gearName(id),13,active?gold:white,a-2)
-        if(!this.discardMode&&id!=='lining'&&!s.wardrobe.includes(id)) return
+        if(!this.discardMode&&!id.endsWith('Shovel')&&id!=='lining'&&!s.wardrobe.includes(id)) return
         return ()=>{
           if(!this.discardMode) return this.changed(World.equip(s,id))
           if(active||!World.implementsList.includes(id)) return this.changed('Select a spare crafted tool')
@@ -785,7 +813,7 @@ class Bag extends Book {
           else this.redraw()
         }
       })
-      this.foot(this.discardMode?'Choose a spare crafted tool':'Gather uses best tool automatically')
+      this.foot(this.discardMode?'Choose a spare crafted tool':'Tap shovel for pits • Auto gather')
       return
     }
     const used=World.usedSlots(s)
@@ -1146,7 +1174,7 @@ class Chart extends Sheet {
       const [px,py]=point(x,y)
       if(!visible(px,py)) continue
       const t=World.tile(s,x,y)
-      const color=t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
+      const color=t.k==='thorns'?0xb54159:t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(step>=6&&!t.wait&&World.drops[t.k]&&(x!==s.x||y!==s.y)){
         const idx=t.k==='food'?[7,10,11,12][t.zone]:frames[t.k]

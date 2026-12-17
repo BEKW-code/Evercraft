@@ -22,7 +22,7 @@ function journey(s,goal='steel'){
       assert(path.length<90,'No resource within range')
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
         const a=x+dx,b=y+dy,k=a+','+b
-        if(!seen.has(k)&&W.tile(s,a,b).k!=='water'){
+        if(!seen.has(k)&&!['water','thorns','quicksand'].includes(W.tile(s,a,b).k)){
           seen.add(k)
           queue.push([a,b,[...path,[dx,dy]]])
         }

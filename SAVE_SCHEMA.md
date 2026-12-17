@@ -70,3 +70,6 @@ Read evercraft-v11 first, then v10 through v4. Write only v11. Migration from 10
 
 ## v0.0.18 • Schema 12
 Read evercraft-v12 first with v11 through v4 fallback. Preserve old slots. Migration adds four zero honey stacks to all bags, apiary false and four null colonies ordered Meadow through Tundra. Null means undiscovered, zero means queen found, positive values record the last collection day. Require Carpenter for a built apiary. Hives are derived from seed and live tree state.
+
+## v0.0.19 • 2026-12-17
+The v12 slot gains terrainVersion 1. Legacy saves without this field initialize sickle to false, shovelHeld to an empty string and cleared to an empty coordinate map. A run under the old player is cleared at migration. Only carried shovels may be selected. Cleared entries must be true at valid run positions. Previously harvested tiles stay accessible.

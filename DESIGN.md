@@ -104,3 +104,6 @@ High-cost optional travel upgrades. Each metal flask occupies one slot even when
 
 ## Wild hives • v0.0.18
 Hives use an independent coordinate roll at 10% on live trees. Reserve room for both stacks before an encounter. A mimic takes precedence. Otherwise chop once for wood, one jar and one sting worth 0/8/18/34 HP by biome. Queen chance is 2% per eligible hive. Retain one queen per biome. Collect one jar per colony per day at home with no backlog. Bee gear remains future work. Sand pits and thorns are planned for permanent clearing, separate from tree regrowth.
+
+## v0.0.19 • 2026-12-17
+Short rows leave room to go around. The first ten tiles from home stay free of new barriers. Clearing costs one turn and one stamina and reveals the underlying tile. Movement pauses on clearing to avoid spending stones down a whole row. Shovel selection only gates pits. Other gathering remains automatic.

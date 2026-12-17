@@ -1,5 +1,8 @@
 # EVERCRAFT
 
+## v0.0.22 • 2026-12-17
+Mimic encounters now average one in 80 eligible gathers. Glow Cap and Frost Bloom remain safe to pick.
+
 ## v0.0.21 • 2026-12-17
 Look for luminous Glow Cap mushrooms in the forest and crystalline Frost Bloom flowers in the tundra. Walk onto a plant and Gather to collect one. Both are rare collectibles that regrow after 30 game days. Store them in your pack or a chest. All four honey jars, thorn thickets and forest sand pits have new artwork.
 
@@ -36,7 +39,7 @@ In the field, **Eat** prioritizes prepared meals over raw food and rations. It p
 
 ## v0.0.15 • Mimics
 
-Each valid harvest has a **1% chance** to wake a mimic. A tree can be an Ent. Even a loose stick can bite. You get the first move.
+Each eligible harvest has a **1.25% chance** to wake a mimic. A tree can be an Ent. Even a loose stick can bite. You get the first move.
 
 - **E / Strike** uses the strongest tool you carry. A finishing blow collects the harvest.
 - **F / Eat** uses your strongest healing food and gives the mimic a turn. Failed actions are free.

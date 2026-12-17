@@ -116,3 +116,6 @@ EC-0027 • KAN drift in v0.0.19. The Craft House, three stations, furnace, both
 
 ## v0.0.21 • 2026-12-17
 EC-0028 • Recurrence of EC-0027. Four honey jars still used block graphics after the apiary update. Crossed lines and nested ellipses made the thorns and quicksand resemble barricades and holes. Replaced all six with referenced artwork in wild.webp. Verified packed transparency, honey routing and terrain mechanics. In-game visual review pending.
+
+## v0.0.22 • 2026-12-17
+EC-0029 • I missed the requested mimic increase during the v0.0.21 flora release. The rate stayed at 1%. Corrected to 1.25% and verified 125 encounters across 10,000 evenly spaced rolls, including separate boundary checks. Check mid-build requests against the release diff before publication.

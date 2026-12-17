@@ -676,7 +676,7 @@ const World = (() => {
         if(usedSlots(s)+extra>slots(s)) return 'Make space for wood and honey'
         if(!Number.isSafeInteger(s[honey]+1)) return 'Stack full'
       }
-      if(!defeated&&random()<.01){
+      if(!defeated&&random()<.0125){
         const foe=opponent(s)
         s.fight=foe.max
         return foe.name+' • Mimic!'

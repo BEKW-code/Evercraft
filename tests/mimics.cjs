@@ -16,8 +16,9 @@ for(let i=0;i<10000;i++){
   roll(s,i/10000)
   if(s.fight) count++
 }
-assert.equal(count,100)
-assert(!roll(structuredClone(base),.01).includes('Mimic'))
+assert.equal(count,125)
+assert(roll(structuredClone(base),.012499).includes("Mimic"))
+assert(!roll(structuredClone(base),.0125).includes('Mimic'))
 const tree=locate('tree')
 tree.tool='Hammer'
 assert.match(roll(tree),/axe/)

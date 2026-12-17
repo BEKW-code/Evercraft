@@ -100,3 +100,6 @@ Replace 16 mismatched sprites with a shared workshop atlas, cache it offline and
 
 ## v0.0.21 • 2026-12-17
 Added discoverable Glow Cap and Frost Bloom plants, updated four honey jars and replaced geometric barriers with bramble and quicksand sprites. Preserve sickle and shovel requirements.
+
+## v0.0.22 • 2026-12-17
+Raised mimic frequency from 1% to 1.25%. Combat strength and rewards are unchanged.

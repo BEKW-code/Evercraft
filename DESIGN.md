@@ -113,3 +113,6 @@ Compare the Craft House against the original Workshop in assets/build.webp. Keep
 
 ## Rare flora • v0.0.21
 Each 32×32 square has one candidate site with a seven-tile margin. A site must have an eligible ground roll, clear of water and obstacles. Forest supports Glow Cap, tundra supports Frost Bloom. Each plant yields one collectible for two stamina without a random loot or combat roll. Plants return after 30 game days. No recipe or consumption effect yet.
+
+## Mimic frequency • v0.0.22
+Each eligible gather rolls independently at 1.25%. Rare plant pickups and post-combat rewards bypass that roll.

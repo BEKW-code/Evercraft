@@ -61,3 +61,6 @@ All 18 Node scripts exited successfully, including five new journeys, inventory 
 
 ## v0.0.21 • 2026-12-17
 Run all 19 Node scripts. Local pass includes tests/flora.cjs for biome, spacing, persistence, migration, storage, full pack and regrowth. tests/art.cjs checks inventory and crafting routes. Inspect brambles and wet sand against the live forest, map discovery and rare plants at touch size. No recipe uses the collectibles yet.
+
+## v0.0.22 • 2026-12-17
+All 19 local Node scripts passed. tests/mimics.cjs checks the 1.25% threshold. tests/flora.cjs verifies safe rare harvests. No save migration.

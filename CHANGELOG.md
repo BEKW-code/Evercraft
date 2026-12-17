@@ -91,3 +91,6 @@ Added copper and iron flasks to Gear, with 20 and 50 sips, distinct pixel icons,
 
 ## v0.0.18 • 2026-12-16
 Visible hives, four bee species, one-time sting on felling, four edible honeys, rare queens and daily apiary collection. Added schema 12.
+
+## v0.0.19 • 2026-12-17
+Added a field-crafted stone sickle, permanent thorn cutting and pit filling, shovel selection in Gear, map colors and offline cache refresh.

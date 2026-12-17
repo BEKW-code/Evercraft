@@ -108,7 +108,7 @@ assert.equal(s.berries,4)
 s.nextMeal=Date.now()-1
 act('eat')
 assert.equal(s.berries,3)
-Object.assign(s,{wood:70,sticks:80,fiber:80,stones:80})
+Object.assign(s,{wood:700,sticks:800,fiber:800,stones:800})
 assert.match(act('workshop'),/shack/)
 act('chest')
 act('chest')
@@ -122,10 +122,10 @@ W.transfer(s,1,'stones',false,false)
 assert.equal(s.stones,1)
 const beforeWood=W.stock(s,'wood')
 act('bench')
-assert.equal(W.stock(s,'wood'),beforeWood-8)
+assert.equal(W.stock(s,'wood'),beforeWood-80)
 act('shack')
 assert.match(act('workshop'),/Lumber/)
-for(const id of ['lumber','parts','masonry','thread','cloth','cut','kindling','charcoal','brocade']) s[id]=50
+for(const id of ['lumber','parts','masonry','thread','cloth','cut','kindling','charcoal','brocade']) s[id]=500
 act('workshop')
 assert.match(act('steel'),/Artisan/)
 assert.match(act('artisan'),/Loom/)
@@ -152,12 +152,12 @@ assert.match(W.transfer(s,0,'wood',false,true),/Return/)
 for(const patch of [{chests:[{}]},{seen:{}},{wardrobe:[]},{hand:'unknown'}]) assert.throws(()=>W.parse(JSON.stringify({...s,...patch})))
 console.log('Homestead tests passed')
 const camp=W.start()
-Object.assign(camp,{berries:0,sticks:150,stones:150,fiber:150,wood:150})
+Object.assign(camp,{berries:0,sticks:500,stones:500,fiber:500,wood:500})
 const doAtHome=id=>W.act(camp,id)
 assert.match(doAtHome('straw'),/shack/)
 doAtHome('shack')
 assert.match(doAtHome('quilt'),/first/)
-for(const id of ['lumber','parts','masonry','thread','cloth','cut','kindling','charcoal','brocade']) camp[id]=100
+for(const id of ['lumber','parts','masonry','thread','cloth','cut','kindling','charcoal','brocade']) camp[id]=500
 for(const id of ['bench','workshop',...W.upgrades]) doAtHome(id)
 for(const [i,id] of W.beds.entries()){
   doAtHome(id)
@@ -234,6 +234,15 @@ for(const [kind,item,tool,n] of [
   assert.equal(auto.turn,turn+1)
 }
 for(const [id,[,bill]] of Object.entries(W.recipes)){
-  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],2*n,id)
+  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(W.structures.includes(id)?20:2)*n,id)
 }
-console.log('Automatic tools and doubled prices passed')
+console.log('Automatic tools and tier pricing passed')
+assert.deepEqual(W.structures,['shack','bench','chest','workshop'])
+for(const thrift of [0,1,5,10]){
+  const test=W.start()
+  test.perks.thrift=thrift
+  for(const id of W.structures) for(const [k,n] of Object.entries(W.recipes[id][1])){
+    const previous=2*Math.max(1,n-thrift)
+    assert.equal(W.price(test,id)[k],10*previous)
+  }
+}

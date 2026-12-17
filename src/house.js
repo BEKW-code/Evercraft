@@ -50,52 +50,6 @@ function paintHouse(textures){
         oval(x,y,6,5,'#841840','#50142f',2)
         oval(x-1,y-2,2,1,'#ffd1cf',null)
       }
-    }else if(id==='oven'){
-      box(62,10,17,40,'#994428');box(58,7,25,8,'#e89d61')
-      path([[9,84],[4,4,96,4,91,84],[9,84]],shade(23,60,'#ffcf82','#be502a','#61232b'),ink,4)
-      for(let j=0;j<3;j++){
-        const y=34+12*j,l=22-j*5
-        path([[l,y],[100-l,y]],null,'#7e3427')
-        for(let x=30+j%2*10;x<80;x+=20)box(x,y,1,11,'#793421',null)
-      }
-      path([[24,77],[22,28,78,28,76,77],[24,77]],'#301623',gold,6)
-      for(const x of [38,50,62]) path([[x-7,74],[x-9,64,x,63,x,49+Math.abs(x-50)],[x+5,63,x+11,69,x+6,74]],shade(51,24,'#f33b12','#ffad16',light),null)
-      box(6,78,88,11,wood,ink,3);box(8,79,84,3,gold,null)
-    }else if(id==='craftHouse'){
-      box(69,11,14,34,'#a64f38');box(66,9,20,7,'#e3a459')
-      box(12,43,76,45,wood,ink,4)
-      for(let x=15;x<88;x+=9)box(x,47,3,40,'#612916',null)
-      for(const x of [19,64]){
-        box(x,54,17,21,shade(54,21,light,'#ff8111'),ink,3)
-        box(x+7,54,3,21,'#743017',null);box(x,62,17,3,'#743017',null)
-      }
-      box(40,55,20,34,'#402022');oval(55,74,2,2,gold,null)
-      for(let j=0;j<4;j++){
-        const y=9+j*9,w=18+9*j
-        path([[50-w,y+13],[50,y-3],[50+w,y+13],[53+w,y+19],[50,y+4],[47-w,y+19],[50-w,y+13]],shade(y,19,'#62dbc0','#187582','#172940'),ink,2)
-      }
-      path([[50,27],[59,39],[50,51],[41,39],[50,27]],'#40faff',gold,3)
-      box(35,86,30,6,'#bd8151')
-    }else{
-      for(const x of [14,74])box(x,59,12,31,wood,ink,3)
-      box(9,54,82,20,wood,ink,3)
-      box(5,51,90,10,'#b86932',ink,3)
-      box(8,53,84,2,gold,null)
-      for(const x of [20,50,80]) oval(x,67,3,3,gold)
-      if(id==='alchemy'){
-        for(const [x,y,r,col] of [[48,11,17,'#21deb0'],[22,29,10,'#ec587e'],[78,21,12,'#7196ff']]){
-          box(x-5,y,10,20,'#ceffff')
-          oval(x,51-r,r,r,shade(51-2*r,2*r,'#f2ffff',col,'#202369'),ink,3)
-          box(x-7,y-2,14,6,'#bf762f')
-          oval(x-r*.4,49-r,r*.19,r*.32,'#ffffffcc',null)
-        }
-      }else{
-        path([[15,47],[38,40],[50,46],[65,40],[85,47],[82,56],[50,59],[18,56],[15,47]],light,'#723a66',3)
-        for(const x of [15,84,70,29]) oval(x,20+8*(x%3),2,2,light,null)
-        path([[50,5],[66,23],[50,44],[34,23],[50,5]],shade(5,39,'#fdfaff','#c54fff','#44148d'),ink,3)
-        path([[50,6],[45,23],[50,43],[56,23],[50,6]],'#eee5ff',null)
-        path([[35,23],[65,23]],null,light,1)
-      }
     }
     texture.refresh()
   }

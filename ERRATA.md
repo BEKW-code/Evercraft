@@ -110,3 +110,6 @@ Playtest found quick eat spent berries ahead of cloudberry jelly. The field used
 
 ## v0.0.19 • 2026-12-17
 EC-0026 • During development the initial thorn check reused wheat's metal sickle list. That blocked stone-tier clearing. Split the tool lists and added a trail-crafted stone sickle. Resolved before release. tests/terrain.cjs verifies both regions without metalworking.
+
+## v0.0.20 • 2026-12-17
+EC-0027 • KAN drift in v0.0.19. The Craft House, three stations, furnace, both ingots, three vessels, five cooking sprites and apiary used separate canvas drawings or coarse grids that visibly clashed with the original workshop. Replaced with assets/craft.webp, added frame tests and documented reference checks in AGENTS.md. Sprite routing passed. In-game visual acceptance pending.

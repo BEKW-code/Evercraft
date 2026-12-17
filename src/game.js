@@ -32,15 +32,7 @@ function beeArt(scene,id,x,y,size){
   const g=scene.add.graphics({x,y}),u=size/20
   const block=(a,b,w,h,c)=>g.fillStyle(c).fillRect((a-10)*u,(b-10)*u,w*u,h*u)
   const ink=0x372032
-  if(id==='apiary'){
-    block(2,5,16,13,ink)
-    for(let i=0;i<3;i++){
-      block(3,6+4*i,14,3,0xe0993b)
-      block(4,6+4*i,12,1,0xffdd78)
-      block(8,7+4*i,4,2,ink)
-    }
-    for(let i=0;i<5;i++) block(8-2*i,1+i,4+4*i,1,i===4?ink:0xbc4928)
-  }else if(id==='hive'){
+  if(id==='hive'){
     for(let i=0;i<5;i++){
       const a=[6,4,2,2,4][i]
       block(a-1,2+i*3,22-2*a,4,ink)
@@ -78,27 +70,7 @@ function buzz(scene,layer,x,y,size,zone){
 function vesselIcon(scene,id,x,y,size){
   const g=scene.add.graphics({x,y}),u=size/20
   const rect=(a,b,w,h,c)=>g.fillStyle(c).fillRect((a-10)*u,(b-10)*u,w*u,h*u)
-  if(id==='copperFlask'||id==='ironFlask'){
-    const iron=id==='ironFlask'
-    const [shadow,body,rim,shine]=iron?[0x354660,0x7d96ae,0xc2e1f3,0xf5fdff]:[0x843c28,0xc56539,0xffae67,0xffe0a4]
-    rect(6,1,8,6,0x1a1a27)
-    rect(7,2,6,3,shadow)
-    rect(7,2,6,1,rim)
-    rect(4,5,12,14,0x161727)
-    rect(2,7,16,10,0x161727)
-    rect(3,8,14,8,shadow)
-    rect(5,6,10,12,shadow)
-    rect(4,8,11,7,body)
-    rect(6,6,8,11,body)
-    rect(4,8,12,1,rim)
-    rect(4,15,12,1,rim)
-    rect(5,9,2,5,shine)
-    rect(9,10,3,4,0x123452)
-    rect(10,10,1,3,0x83eafa)
-    if(iron) rect(5,16,10,1,shine)
-    return g
-  }
-  const wood=id==='canteen'
+  const wood=false
   rect(7,1,6,6,0x422619)
   rect(8,1,4,3,0xecad58)
   rect(wood?2:4,6,wood?16:12,11,0x36251d)
@@ -110,37 +82,16 @@ function vesselIcon(scene,id,x,y,size){
   if(wood) for(const y of [8,14]) rect(3,y,14,2,0x58351f)
   return g
 }
-// Small pixel textures shared by the map, field, pack and forge.
-function forgeArt(textures){
-  const bar=[
-    '................','................','................','.........11111..',
-    '.......11666541.','.....1166555431.','...116655543331.','.11665554333221.',
-    '.1655543332211..','.14443332211....','1433332211......','13332211........',
-    '.12211..........','..11............','................','................']
-  for(const [id,shades] of [['copper',['#943821','#e96929','#ffab48','#fff5ad']],['iron',['#395580','#669fc3','#9de6ff','#ffffff']]]){
-    const palette=['#000000','#19192a','#393145',...shades]
-    textures.generate(id,{data:bar,pixelWidth:4,palette})
-  }
-  const kitchen={
-    pot:['..111111..','.14....41.','14......41','1........1','1111111111','.14444441.','.14333321.','.14333221.','..122221..','...1111...'],
-    campfire:['.....5....','....55....','..5.565...','..55565.5.','.55666655.','.56676665.','..566665..','.22255222.','1333223331','111....111'],
-    jam:['..444444..','..111111..','..177771..','.17888881.','.17888881.','.17777771.','.17777771.','.17888881.','.18888881.','..111111..'],
-    stew:['...7...7..','..7...7...','...7...7..','..........','1111111111','1456456541','.14444441.','.13333331.','..122221..','...1111...'],
-  }
-  kitchen.jelly=kitchen.jam
-  for(const [id,data] of Object.entries(kitchen)) textures.generate(id,{data,pixelWidth:5,
-    palette:['#000000','#201922','#723628','#c36c35','#ffbf71','#ea5723','#ffcb31','#fff4db',id==='jam'?'#d92654':'#f79913']})
-  textures.generate('furnace',{pixelWidth:4,palette:['#000000','#211923','#493747','#896454','#d49b66','#fa551f','#ffdf56'],data:[
-    '....11111111....','....14334331....','....12212221....','....13313331....',
-    '...1422222241...','..144334334331..','.14332111123331.','.13211444411231.',
-    '.12143111134121.','.11431515113411.','.11315515651311.','.11315656651311.',
-    '.11215666651211.','1433225555223341','1222221111222221','.1111111111111..']})
-}
+// Row-major order of the KAN workshop atlas. All views share these frames.
+const craftFrames=['craftHouse','alchemy','enchant','oven',
+  'furnace','copper','iron','canteen','ironFlask','copperFlask','campfire','pot',
+  'jelly','jam','stew','apiary']
+const craftSprite=(scene,id,x,y,size)=>scene.add.image(x,y,'craft',id).setDisplaySize(size,size)
 const metalImage=(scene,id,x,y,size)=>(highlandFrames.includes(id)?scene.add.image(x,y,'highlands',id):scene.add.image(x,y,id)).setDisplaySize(size,size)
 const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
-const specialArt=[...highlandFrames,'campfire','pot','jam','jelly','stew']
-const houseFrames=['grain','bread','berryBread','oven','alchemy','enchant','craftHouse']
-const material=(scene,id,x,y,size)=>World.honeys.includes(id)?beeArt(scene,id,x,y,size):houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
+const specialArt=highlandFrames
+const houseFrames=['grain','bread','berryBread']
+const material=(scene,id,x,y,size)=>craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)?beeArt(scene,id,x,y,size):houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
@@ -208,7 +159,7 @@ class Title extends View {
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
-    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes','craft']) this.load.image(id,'assets/'+id+'.webp')
   }
   create(){
     const atlas=this.textures.get('atlas')
@@ -222,7 +173,9 @@ class Title extends View {
     hoes.add('ironHoe',0,256,0,256,256)
     const highlands=this.textures.get('highlands')
     highlandFrames.forEach((name,i)=>highlands.add(name,0,i%3*256,Math.floor(i/3)*256,256,256))
-    forgeArt(this.textures)
+    const craft=this.textures.get('craft')
+    const side=craft.getSourceImage().width/4
+    craftFrames.forEach((id,i)=>craft.add(id,0,i%4*side,Math.floor(i/4)*side,side,side))
     paintHouse(this.textures)
     const rooms=this.textures.get('rooms'),image=rooms.getSourceImage()
     const half=Math.floor(image.height/2)
@@ -256,7 +209,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.19   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.20   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -703,12 +656,12 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  if(craftFrames.includes(id)) return craftSprite(scene,id,x,y,size)
   if(id==='sickle') return metalImage(scene,'ironSickle',x,y,size).setTint(0xb0aaa0)
-  if(id==='apiary'||World.honeys.includes(id)) return beeArt(scene,id,x,y,size)
+  if(World.honeys.includes(id)) return beeArt(scene,id,x,y,size)
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)
   if(houseFrames.includes(id)||specialArt.includes(id)||/^(parts|masonry)[23]$/.test(id)) return material(scene,id,x,y,size)
-  if(['copper','iron','furnace'].includes(id)) return metalImage(scene,id,x,y,size)
   if(/^(copper|iron)/.test(id)){
     const tool=id.replace(/^(iron|copper)/,'')
     const base=['Hammer','Shovel'].includes(tool)?tool:tool.toLowerCase()

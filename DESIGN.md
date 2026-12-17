@@ -107,3 +107,6 @@ Hives use an independent coordinate roll at 10% on live trees. Reserve room for 
 
 ## v0.0.19 • 2026-12-17
 Short rows leave room to go around. The first ten tiles from home stay free of new barriers. Clearing costs one turn and one stamina and reveals the underlying tile. Movement pauses on clearing to avoid spending stones down a whole row. Shovel selection only gates pits. Other gathering remains automatic.
+
+## KAN and construction • v0.0.20
+Compare the Craft House against the original Workshop in assets/build.webp. Keep its terracotta tiles, oak framing, metal fittings, deep shadows and three-quarter view. Use the same art in the world, rooms, inventory and recipes. Tier 1 is the structures list. Apply the 10× multiplier after the existing price formula including Thrift. Upgrades, tools, processing and cooking retain prior prices.

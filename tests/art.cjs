@@ -12,3 +12,8 @@ for(const m of ['copper','iron']){
 }
 assert.deepEqual(material(scene,'wheat'),['highlands','wheat'])
 console.log('Art routing passed')
+const frames=['craftHouse','alchemy','enchant','oven','furnace','copper','iron','canteen',
+  'ironFlask','copperFlask','campfire','pot','jelly','jam','stew','apiary']
+for(const id of frames) for(const render of [material,gearImage]){
+  assert.deepEqual(render(scene,id),['craft',id])
+}

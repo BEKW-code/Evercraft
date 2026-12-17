@@ -119,7 +119,7 @@ const World = (() => {
   const title=id=>recipes[id]?.[0]||({copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
-    return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,2*Math.max(1,n-s.perks.thrift)]))
+    return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,(structures.includes(id)?20:2)*Math.max(1,n-s.perks.thrift)]))
   }
   const outfits=['robe','uniform','bibs']
   const structures=['shack','bench','chest','workshop']

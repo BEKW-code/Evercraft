@@ -1,5 +1,8 @@
 # EVERCRAFT
 
+## v0.0.20 • 2026-12-17
+Sixteen replacement sprites share the original workshop art direction. The Shack, Crude Bench, Chest and Workshop now cost ten times their previous materials at each Thrift rank. Existing structures and saves are unchanged.
+
 ## v0.0.19 • 2026-12-17
 Craft a stone sickle anywhere under Tools. The starting cost is 6 stones, 2 sticks and 2 fiber. Walk against meadow or forest thorns with a sickle in your pack to cut one tile for 2 fiber and 1 stick. For forest quicksand, tap a shovel in Gear to equip it, then walk against a pit to spend 3 loose stones. Step again to cross. Each opening lasts permanently. Red map tiles mark thorns and gold marks pits. Wheat still requires copper or iron.
 

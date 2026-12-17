@@ -55,3 +55,6 @@ Write evercraft-v12. Run tests/*.cjs with Node. tests/bees.cjs covers four biome
 
 ## v0.0.19 • 2026-12-17
 Run node tests/terrain.cjs for both regions, stone crafting without stations, shovel selection, costs, legacy positions and persistence. The 14 local Node scripts including the journey and menu checks completed. Physical touch and live rendering need review. Current slot remains evercraft-v12 with terrainVersion 1.
+
+## v0.0.20 • 2026-12-17
+All 18 Node scripts exited successfully, including five new journeys, inventory migration, prices and art routing. Inspected the packed atlas at reduced size. The local Chromium executable was missing and the remote browser could not connect to localhost. Check the Craft House at 0,0, rooms, pack, crafting tabs, touch controls and offline reload in a browser. Save key unchanged.

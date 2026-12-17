@@ -22,7 +22,7 @@ for(const [zone,id] of W.crops.entries()){
   assert.equal(s[id],count-1)
 }
 const bag=fresh()
-Object.assign(bag,{wood:50,sticks:50,stones:50,fiber:50})
+Object.assign(bag,{wood:500,sticks:500,stones:500,fiber:500})
 for(const k of ['bench','chest','canteen']) W.act(bag,k)
 assert.equal(bag.canteen,0)
 assert.equal(W.usedSlots(bag),7)
@@ -77,7 +77,7 @@ for(const patch of [{flask:4},{canteen:7},{water:1},{flask:null},{worn:false},{r
   assert.throws(()=>round({...bag,...patch}))
 }
 const legacy=fresh()
-Object.assign(legacy,{wood:20,fiber:20,sticks:20})
+Object.assign(legacy,W.price(legacy,'chest'))
 W.act(legacy,'chest')
 legacy.version=4
 legacy.hand=legacy.tool

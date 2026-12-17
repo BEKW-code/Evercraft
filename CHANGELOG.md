@@ -94,3 +94,6 @@ Visible hives, four bee species, one-time sting on felling, four edible honeys, 
 
 ## v0.0.19 • 2026-12-17
 Added a field-crafted stone sickle, permanent thorn cutting and pit filling, shovel selection in Gear, map colors and offline cache refresh.
+
+## v0.0.20 • 2026-12-17
+Replace 16 mismatched sprites with a shared workshop atlas, cache it offline and increase Tier 1 construction bills tenfold. Preserve save schema 12.

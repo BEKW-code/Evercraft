@@ -17,3 +17,6 @@ const frames=['craftHouse','alchemy','enchant','oven','furnace','copper','iron',
 for(const id of frames) for(const render of [material,gearImage]){
   assert.deepEqual(render(scene,id),['craft',id])
 }
+const W=require('../src/world.js')
+for(const id of [...W.honeys,...W.rarePlants]) for(const render of [material,gearImage])
+  assert.deepEqual(render(scene,id),[W.honeys.includes(id)?'wild':'rare',id])

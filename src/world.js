@@ -102,7 +102,8 @@ const World = (() => {
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
   const vessels={flask:3,canteen:6,copperFlask:20,ironFlask:50}
   const containers=Object.keys(vessels)
-  const items=[...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat',...honeys]
+  const rarePlants=["glowCap","frostBloom"]
+  const items=[...rarePlants,...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat',...honeys]
   const empty=id=>containers.includes(id)?null:0
   const has=(bag,id)=>bag[id]!==empty(id)
   const usedSlots=bag=>items.filter(k=>has(bag,k)).length
@@ -116,7 +117,7 @@ const World = (() => {
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
   const outputs={grain:4,bread:2,berryBread:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
-  const title=id=>recipes[id]?.[0]||({copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
+  const title=id=>recipes[id]?.[0]||({glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,(structures.includes(id)?20:2)*Math.max(1,n-s.perks.thrift)]))
@@ -377,7 +378,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:12,terrainVersion:1,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,floraVersion:1,terrainVersion:1,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -445,10 +446,18 @@ const World = (() => {
       }
       if(nearby) k='stick'
     }
+    // One seeded candidate inside each 32-tile square, with a seven-tile
+    // margin on every edge. Skip occupied sites instead of moving a plant.
+    if((zone===1||zone===3)&&k==='ground'&&r>=.416&&!s.cleared?.[key]){
+      const a=Math.floor(x/32),b=Math.floor(y/32)
+      if(x===32*a+7+Math.floor(18*roll(s,a+16901,b-421))&&
+         y===32*b+7+Math.floor(18*roll(s,a-721,b+38177)))
+        k=zone===1?'glowCap':'frostBloom'
+    }
     const mark=s.used[key]||0
     const wait=Math.max(0,mark-s.day)
     if(mark===-1||k==='stick'&&mark&&!live) k='ground'
-    const name=k.endsWith('Ore')?title(k):k==='food'?foods[zone]:k==='deposit'?'Outcrop':k[0].toUpperCase()+k.slice(1)
+    const name=rarePlants.includes(k)||k.endsWith('Ore')?title(k):k==='food'?foods[zone]:k==='deposit'?'Outcrop':k[0].toUpperCase()+k.slice(1)
     // Independent seed channel keeps the same hive on a regrown tree.
     const hive=k==='tree'&&!wait&&roll(s,x+4813,y-9929)<.10
     return {k,hive,zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],name,wait,nearby}
@@ -635,7 +644,7 @@ const World = (() => {
       return shore?'Fresh pond water':'Drank from '+title(vessel)
     }
     if(key==='gather'){
-      if(!drops[t.k]) return 'Stand on a resource'
+      if(!drops[t.k]&&!rarePlants.includes(t.k)) return 'Stand on a resource'
       if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
       const tool=gatherTool(s,t.k)
@@ -644,7 +653,16 @@ const World = (() => {
       if(t.k==='ironOre'&&!s.insulated) return 'Too cold • Equip lining'
       if(t.k==='ironOre'&&!tool) return 'Need copper pick • Copper'
       if((t.k==='deposit'||t.k==='copperOre')&&!tool) return 'Craft a pick • Tools'
-      const [item,time]=drops[t.k]
+      const [item,time]=drops[t.k]||[t.k,30]
+      if(rarePlants.includes(item)){
+        if(full(s,item)) return packFull
+        if(!Number.isSafeInteger(s[item]+1)) return 'Stack full'
+        s[item]++
+        s.used[seenKey(s.x,s.y)]=s.day+time
+        s.st-=2
+        s.turn++
+        return '+1 '+title(item)
+      }
       const base=tool.startsWith('iron')?9:tool.startsWith('copper')?6:['steel','drill','shears'].includes(tool)?5:
         ['Hatchet','axe','pick','knife','sickle'].includes(tool)?3:
         ['Shovel','Hammer'].includes(tool)?2:1
@@ -761,6 +779,11 @@ const World = (() => {
     for(const id of metalTools) check(!v[id]||(v.furnace&&v[recipes[id][3]]))
     check(!(v.iron||v.ironOre||metalTools.filter(k=>k.startsWith("iron")).some(id=>v[id]))||v.copperPick)
     const bags=[v,...v.chests]
+    if(!Object.hasOwn(v,'floraVersion')){
+      for(const bag of bags) for(const id of rarePlants) if(!Object.hasOwn(bag,id)) bag[id]=0
+      v.floraVersion=1
+    }
+    check(v.floraVersion===1)
     for(const bag of bags){
       check(bag&&!('food' in bag)&&!('water' in bag))
       check(items.every(k=>containers.includes(k)?bag[k]===null||valid(bag[k])&&bag[k]<=vessels[k]:valid(bag[k])))
@@ -838,6 +861,6 @@ const World = (() => {
     }
     return s
   }
-  return {bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

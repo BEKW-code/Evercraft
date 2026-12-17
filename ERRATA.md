@@ -113,3 +113,6 @@ EC-0026 • During development the initial thorn check reused wheat's metal sick
 
 ## v0.0.20 • 2026-12-17
 EC-0027 • KAN drift in v0.0.19. The Craft House, three stations, furnace, both ingots, three vessels, five cooking sprites and apiary used separate canvas drawings or coarse grids that visibly clashed with the original workshop. Replaced with assets/craft.webp, added frame tests and documented reference checks in AGENTS.md. Sprite routing passed. In-game visual acceptance pending.
+
+## v0.0.21 • 2026-12-17
+EC-0028 • Recurrence of EC-0027. Four honey jars still used block graphics after the apiary update. Crossed lines and nested ellipses made the thorns and quicksand resemble barricades and holes. Replaced all six with referenced artwork in wild.webp. Verified packed transparency, honey routing and terrain mechanics. In-game visual review pending.

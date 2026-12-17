@@ -40,17 +40,6 @@ function beeArt(scene,id,x,y,size){
       block(a,2+i*3,19-2*a,1,0xffdf70)
     }
     block(8,11,4,5,ink)
-  }else{
-    const color=World.bees[World.honeys.indexOf(id)].color
-    block(4,5,12,14,ink)
-    block(2,7,16,10,ink)
-    block(4,7,12,10,color)
-    block(4,2,12,4,ink)
-    block(5,3,10,2,0xffcc65)
-    block(5,8,2,5,0xfff9dd)
-    block(9,10,4,4,ink)
-    block(10,9,2,6,ink)
-    block(10,11,2,2,0xffdb65)
   }
   return g
 }
@@ -83,6 +72,8 @@ function vesselIcon(scene,id,x,y,size){
   return g
 }
 // Row-major order of the KAN workshop atlas. All views share these frames.
+const wildFrames=[...World.honeys,'thorns','quicksand']
+const natureSprite=(scene,id,x,y,size)=>scene.add.image(x,y,World.rarePlants.includes(id)?'rare':'wild',id).setDisplaySize(size,size)
 const craftFrames=['craftHouse','alchemy','enchant','oven',
   'furnace','copper','iron','canteen','ironFlask','copperFlask','campfire','pot',
   'jelly','jam','stew','apiary']
@@ -91,7 +82,7 @@ const metalImage=(scene,id,x,y,size)=>(highlandFrames.includes(id)?scene.add.ima
 const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
 const specialArt=highlandFrames
 const houseFrames=['grain','bread','berryBread']
-const material=(scene,id,x,y,size)=>craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)?beeArt(scene,id,x,y,size):houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
+const material=(scene,id,x,y,size)=>craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
@@ -159,7 +150,7 @@ class Title extends View {
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
-    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes','craft']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes','craft','wild','rare']) this.load.image(id,'assets/'+id+'.webp')
   }
   create(){
     const atlas=this.textures.get('atlas')
@@ -176,6 +167,10 @@ class Title extends View {
     const craft=this.textures.get('craft')
     const side=craft.getSourceImage().width/4
     craftFrames.forEach((id,i)=>craft.add(id,0,i%4*side,Math.floor(i/4)*side,side,side))
+    for(const [key,ids,cols] of [['wild',wildFrames,3],['rare',World.rarePlants,2]]){
+      const sheet=this.textures.get(key)
+      ids.forEach((id,i)=>sheet.add(id,0,i%cols*256,Math.floor(i/cols)*256,256,256))
+    }
     paintHouse(this.textures)
     const rooms=this.textures.get('rooms'),image=rooms.getSourceImage()
     const half=Math.floor(image.height/2)
@@ -209,7 +204,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.20   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.21   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -308,27 +303,9 @@ class Field extends View {
     }})
   }
   obstacle(layer,kind,x,y,w,h){
-    const g=this.add.graphics()
-    layer.add(g)
-    g.setPosition(x,y).setScale(w/64,h/44)
-    g.fillStyle(0x19141c,.48).fillEllipse(0,1,63,17)
-    if(kind==='quicksand'){
-      for(const [i,c] of [0x56331e,0xe4a745,0xffda77,0xbd722c,0x85421c,0x3d2320].entries())
-        g.fillStyle(c).fillEllipse(0,-6+i*.65,63-i*9,32-i*5)
-      for(const [a,b] of [[-19,-12],[12,4],[16,-13],[-25,-4]])
-        g.fillStyle(0xffefac).fillRect(a,b,6,2)
-      return
-    }
-    for(let i=-24;i<=24;i+=12){
-      const top=-30+(i%24?6:0)
-      for(const [width,color] of [[9,0x281629],[5,0x74414a],[2,0xbd6161]]){
-        g.lineStyle(width,color).lineBetween(i-6,0,i+6,top).lineBetween(i+6,-2,i-6,top+6)
-      }
-      g.fillStyle(0xffecd0).fillTriangle(i+2,top+4,i+8,top+4,i+11,top-7)
-      g.fillTriangle(i-5,-13,i-7,-19,i-14,-21)
-      g.fillStyle(0x537e3a).fillEllipse(i,-5,14,7)
-      g.fillStyle(0x9ec457).fillRect(i-4,-8,6,3)
-    }
+    const sand=kind==='quicksand'
+    const size=Math.min(w*1.04,h*(sand?1.45:1.65))
+    layer.add(natureSprite(this,kind,x,y,size).setOrigin(.5,sand?.58:.88))
   }
   pond(layer,a,b,x,y,w,h){
     // Join wet neighbours at tile boundaries. Only exposed edges get banks.
@@ -445,7 +422,7 @@ class Field extends View {
         const size=stride*(ore?.88:special?.78:r.k==='tree'?(i?1.16:.82):.66)
         if(r.k==='home'&&(i||j)) layer.add(this.label(x,y-6,'HOME',13,gold))
         else if(r.k!=='home'){
-          const item=(ore?metalImage(this,r.k==='wheat'?'ripe':r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
+          const item=(World.rarePlants.includes(r.k)?natureSprite(this,r.k,x,y+4,stride*.91):ore?metalImage(this,r.k==='wheat'?'ripe':r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
           layer.add(this.add.ellipse(x,y,size*.85,depth*.27,0x07190d,.46))
           layer.add(item)
           if(r.hive) buzz(this,layer,x+size*.19,y-size*.39,Math.max(18,size*.31),r.zone)
@@ -658,7 +635,7 @@ const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
   if(craftFrames.includes(id)) return craftSprite(scene,id,x,y,size)
   if(id==='sickle') return metalImage(scene,'ironSickle',x,y,size).setTint(0xb0aaa0)
-  if(World.honeys.includes(id)) return beeArt(scene,id,x,y,size)
+  if(World.honeys.includes(id)||World.rarePlants.includes(id)) return natureSprite(scene,id,x,y,size)
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)
   if(houseFrames.includes(id)||specialArt.includes(id)||/^(parts|masonry)[23]$/.test(id)) return material(scene,id,x,y,size)
@@ -787,6 +764,7 @@ class Bag extends Book {
         this.label(x,y+b/2-29,'+'+hp+' HP  +'+st+' ST',12,mint,a-4)
       }
       return ()=>{
+        if(World.rarePlants.includes(k)) return this.changed(itemName(k)+(k==='glowCap'?' • Rare forest mushroom':' • Rare tundra flower'))
         if(World.refined.includes(k)&&!World.meals.includes(k)) return this.changed(World.title(k)+' • '+World.recipes[k][2])
         if(vessel||World.meals.includes(k)){
           const msg=World.act(s,vessel?(World.near(s)?'fill':'drink'):'eat',k)
@@ -1129,9 +1107,10 @@ class Chart extends Sheet {
       const t=World.tile(s,x,y)
       const color=t.k==='thorns'?0xb54159:t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
-      if(step>=6&&!t.wait&&World.drops[t.k]&&(x!==s.x||y!==s.y)){
+      if(step>=6&&!t.wait&&(World.drops[t.k]||World.rarePlants.includes(t.k))&&(x!==s.x||y!==s.y)){
         const idx=t.k==='food'?[7,10,11,12][t.zone]:frames[t.k]
-        if(t.k==='wheat') metalImage(this,'ripe',px,py,step)
+        if(World.rarePlants.includes(t.k)) natureSprite(this,t.k,px,py,step)
+        else if(t.k==='wheat') metalImage(this,'ripe',px,py,step)
         else if(t.k.endsWith('Ore')) metalImage(this,t.k,px,py,step)
         else if(t.k==='deposit') millImage(this,'deposit',px,py,step*.93)
         else this.sprite(px,py,idx,step*.93)

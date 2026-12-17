@@ -1,5 +1,8 @@
 # EVERCRAFT
 
+## v0.0.21 • 2026-12-17
+Look for luminous Glow Cap mushrooms in the forest and crystalline Frost Bloom flowers in the tundra. Walk onto a plant and Gather to collect one. Both are rare collectibles that regrow after 30 game days. Store them in your pack or a chest. All four honey jars, thorn thickets and forest sand pits have new artwork.
+
 ## v0.0.20 • 2026-12-17
 Sixteen replacement sprites share the original workshop art direction. The Shack, Crude Bench, Chest and Workshop now cost ten times their previous materials at each Thrift rank. Existing structures and saves are unchanged.
 

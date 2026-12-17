@@ -110,3 +110,6 @@ Short rows leave room to go around. The first ten tiles from home stay free of n
 
 ## KAN and construction • v0.0.20
 Compare the Craft House against the original Workshop in assets/build.webp. Keep its terracotta tiles, oak framing, metal fittings, deep shadows and three-quarter view. Use the same art in the world, rooms, inventory and recipes. Tier 1 is the structures list. Apply the 10× multiplier after the existing price formula including Thrift. Upgrades, tools, processing and cooking retain prior prices.
+
+## Rare flora • v0.0.21
+Each 32×32 square has one candidate site with a seven-tile margin. A site must have an eligible ground roll, clear of water and obstacles. Forest supports Glow Cap, tundra supports Frost Bloom. Each plant yields one collectible for two stamina without a random loot or combat roll. Plants return after 30 game days. No recipe or consumption effect yet.

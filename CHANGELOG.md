@@ -97,3 +97,6 @@ Added a field-crafted stone sickle, permanent thorn cutting and pit filling, sho
 
 ## v0.0.20 • 2026-12-17
 Replace 16 mismatched sprites with a shared workshop atlas, cache it offline and increase Tier 1 construction bills tenfold. Preserve save schema 12.
+
+## v0.0.21 • 2026-12-17
+Added discoverable Glow Cap and Frost Bloom plants, updated four honey jars and replaced geometric barriers with bramble and quicksand sprites. Preserve sickle and shovel requirements.

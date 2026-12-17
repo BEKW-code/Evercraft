@@ -73,3 +73,6 @@ Read evercraft-v12 first with v11 through v4 fallback. Preserve old slots. Migra
 
 ## v0.0.19 • 2026-12-17
 The v12 slot gains terrainVersion 1. Legacy saves without this field initialize sickle to false, shovelHeld to an empty string and cleared to an empty coordinate map. A run under the old player is cleared at migration. Only carried shovels may be selected. Cleared entries must be true at valid run positions. Previously harvested tiles stay accessible.
+
+## Flora extension • v0.0.21
+Schema 12 adds floraVersion 1. Missing extension on old saves initializes absent glowCap and frostBloom counters to zero in the pack and every chest. Both use nonnegative integer stack validation. Plant positions derive from the seed. The existing used table records the next harvest day.

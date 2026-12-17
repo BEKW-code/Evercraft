@@ -58,3 +58,6 @@ Run node tests/terrain.cjs for both regions, stone crafting without stations, sh
 
 ## v0.0.20 • 2026-12-17
 All 18 Node scripts exited successfully, including five new journeys, inventory migration, prices and art routing. Inspected the packed atlas at reduced size. The local Chromium executable was missing and the remote browser could not connect to localhost. Check the Craft House at 0,0, rooms, pack, crafting tabs, touch controls and offline reload in a browser. Save key unchanged.
+
+## v0.0.21 • 2026-12-17
+Run all 19 Node scripts. Local pass includes tests/flora.cjs for biome, spacing, persistence, migration, storage, full pack and regrowth. tests/art.cjs checks inventory and crafting routes. Inspect brambles and wet sand against the live forest, map discovery and rare plants at touch size. No recipe uses the collectibles yet.

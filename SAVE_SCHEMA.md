@@ -64,3 +64,6 @@ Write evercraft-v10, read v10 first then v9 through v4. Migration adds grain, br
 
 ## v0.0.15 • Schema 10
 Optional fight stores positive integer enemy HP. Absence means exploration. Derive species and stats from the current tile, position and carried equipment. Validate HP and probe harvest eligibility on copied state without rolling or awarding anything. Resume in Battle. Delete fight on defeat, recall or victory.
+
+## v0.0.17 • Schema 11
+Read evercraft-v11 first, then v10 through v4. Write only v11. Migration from 10 adds copperFlask and ironFlask as null in the pack and every chest. Null means absent. Integers from zero through 20 or 50 represent remaining sips. Enforce uniqueness across all locations, furnace for both and artisan for iron.

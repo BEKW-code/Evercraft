@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-16 • v0.0.16
+# Evercraft • 2026-12-16 • v0.0.17
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -46,3 +46,6 @@ Main playtest uses schema 10 with optional fight HP. World.act accepts an option
 
 ## v0.0.16 • 2026-12-16
 Schema 10 unchanged. Quick eat ranks prepared meals. I then F opens Food. Node suites cover recovery priority, combat, cooldown and manual selection at three viewport sizes with mocked rendering. Physical touch review pending.
+
+## v0.0.17 • 2026-12-16
+Write evercraft-v11 with fallback through v4. tests/flasks.cjs uses supplied ingredients after the journey and checks old saves, exact bills, pond filling, storage and 70 drinks. Node checks include menu geometry with mocked rendering. Physical touch and live icon appearance remain unverified.

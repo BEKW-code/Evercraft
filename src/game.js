@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v10'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v11'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -31,6 +31,26 @@ const icons={berries:7,mushrooms:10,roots:11,cloudberries:12,rations:7,sticks:4,
 function vesselIcon(scene,id,x,y,size){
   const g=scene.add.graphics({x,y}),u=size/20
   const rect=(a,b,w,h,c)=>g.fillStyle(c).fillRect((a-10)*u,(b-10)*u,w*u,h*u)
+  if(id==='copperFlask'||id==='ironFlask'){
+    const iron=id==='ironFlask'
+    const [shadow,body,rim,shine]=iron?[0x354660,0x7d96ae,0xc2e1f3,0xf5fdff]:[0x843c28,0xc56539,0xffae67,0xffe0a4]
+    rect(6,1,8,6,0x1a1a27)
+    rect(7,2,6,3,shadow)
+    rect(7,2,6,1,rim)
+    rect(4,5,12,14,0x161727)
+    rect(2,7,16,10,0x161727)
+    rect(3,8,14,8,shadow)
+    rect(5,6,10,12,shadow)
+    rect(4,8,11,7,body)
+    rect(6,6,8,11,body)
+    rect(4,8,12,1,rim)
+    rect(4,15,12,1,rim)
+    rect(5,9,2,5,shine)
+    rect(9,10,3,4,0x123452)
+    rect(10,10,1,3,0x83eafa)
+    if(iron) rect(5,16,10,1,shine)
+    return g
+  }
   const wood=id==='canteen'
   rect(7,1,6,6,0x422619)
   rect(8,1,4,3,0xecad58)
@@ -75,7 +95,7 @@ const specialArt=[...highlandFrames,'campfire','pot','jam','jelly','stew']
 const houseFrames=['grain','bread','berryBread','oven','alchemy','enchant','craftHouse']
 const material=(scene,id,x,y,size)=>houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
-  /^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):id in World.vessels?vesselIcon(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
+  id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
 const frames={stick:4,stone:5,fiber:6,tree:8,water:9}
 const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],
@@ -189,7 +209,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.16   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.17   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -601,6 +621,7 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)
   if(houseFrames.includes(id)||specialArt.includes(id)||/^(parts|masonry)[23]$/.test(id)) return material(scene,id,x,y,size)
   if(['copper','iron','furnace'].includes(id)) return metalImage(scene,id,x,y,size)
@@ -609,7 +630,6 @@ const gearImage=(scene,id,x,y,size)=>{
     const base=['Hammer','Shovel'].includes(tool)?tool:tool.toLowerCase()
     return gearImage(scene,base,x,y,size).setTint(id.startsWith('iron')?0x9ce4ff:0xff9955)
   }
-  if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(Object.hasOwn(millFrames,id)) return millImage(scene,id,x,y,size)
   const furniture=[...World.beds,...World.decor,'anvil','loom'].indexOf(id)
   if(furniture>=0) return scene.add.image(x,y,'furniture',String(furniture)).setDisplaySize(size,size)
@@ -811,7 +831,7 @@ const sections=[
   ['Bake',['bread','berryBread']],
   ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron']],
   ['Weave',['thread','cloth','brocade']],
-  ['Gear',[...World.outfits,'canteen','lining']],
+  ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','lining']],
   ['Cook',['campfire','pot','jam','jelly','stew']]
 ]
 class Craft extends Book {
@@ -1112,7 +1132,7 @@ class Menu extends Sheet {
       try {
         const raw=await input.files[0].text()
         if(this.scene.isActive()) this.replace(World.parse(raw))
-      }catch{this.note='Need a valid v4–v7 save • Unchanged';this.redraw()}
+      }catch{this.note='Need a valid v4–v11 save • Unchanged';this.redraw()}
     }
     input.click()
   }

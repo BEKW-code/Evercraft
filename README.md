@@ -1,5 +1,11 @@
 # EVERCRAFT
 
+## v0.0.17 • Expedition flasks
+
+Open **Craft → Gear** at home. Prices before Thrift are 500 copper ingots and 20 Parts II for a 20-sip copper flask, or 2,000 iron ingots and 50 Parts III for a 50-sip iron flask. Copper requires a furnace. Iron requires both furnace and artisan bench.
+
+Craft one of each and keep your existing vessels. At a pond, tap a flask in your pack to fill it. Away from shore, tap it to drink one sip. Store it in a chest with its water intact.
+
 ## v0.0.16 • Food
 
 Open **Bag → Food** (I then F) and tap any meal to eat one serving. Prepared meals appear first. Green tiles in Pack work too. The bag stays open. The Food tab shows current HP and stamina. Tap the heading for more items.

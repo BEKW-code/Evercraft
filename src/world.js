@@ -6,6 +6,8 @@ const World = (() => {
   // Each entry carries its actual bill of materials. No recipe can exchange
   // surplus raw stock for an intermediate or skip the station check.
   const recipes={
+    copperFlask:['Copper flask',{copper:250,parts2:10},'Holds 20 sips','furnace'],
+    ironFlask:['Iron flask',{iron:1000,parts3:25},'Holds 50 sips','artisan'],
     canteen:['Wooden canteen',{wood:2,fiber:2},'Holds 6 sips','bench'],
     axe:['Stone axe',{sticks:2,stones:3,fiber:1},'Chop trees'],
     pick:['Stone pick',{sticks:2,stones:4,fiber:1},'Mine outcrops'],
@@ -85,7 +87,7 @@ const World = (() => {
   const crops=['berries','mushrooms','roots','cloudberries']
   const meals=['rations',...crops,...Object.keys(nutrition)]
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
-  const vessels={flask:3,canteen:6}
+  const vessels={flask:3,canteen:6,copperFlask:20,ironFlask:50}
   const containers=Object.keys(vessels)
   const items=[...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat']
   const empty=id=>containers.includes(id)?null:0
@@ -122,7 +124,7 @@ const World = (() => {
     return fresh
   }
   function upgrade(s){
-    s.version=10
+    s.version=11
     for(const id of refined) s[id]=0
     for(const id of upgrades) s[id]=false
     s.mined={}
@@ -189,7 +191,7 @@ const World = (() => {
     if(containers.includes(id)){
       to[id]=from[id]
       from[id]=null
-      return (put?'Stored ':'Took ')+id+' '+to[id]+'/'+vessels[id]
+      return (put?'Stored ':'Took ')+title(id)+' '+to[id]+'/'+vessels[id]
     }
     const n=all?from[id]:1
     if(!Number.isSafeInteger(to[id]+n)) return 'Stack full'
@@ -213,7 +215,7 @@ const World = (() => {
     if(!Number.isSafeInteger(s.turn+count)) return 'Turn limit'
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
     if(!home(s)&&!['axe','pick','knife'].includes(id)) return 'Return to (0, 0)'
-    if(id==='canteen'&&[s,...s.chests].some(b=>has(b,id))) return 'Owned'
+    if(containers.includes(id)&&[s,...s.chests].some(b=>has(b,id))) return 'Owned'
     if(furnishings.includes(id)){
       if(!home(s)||!s.shack) return 'Enter your shack'
       if(id==='cottage'&&s.cottage) return 'Owned'
@@ -229,7 +231,7 @@ const World = (() => {
     if(id==='workshop'&&!s.shack) return 'Build a shack first'
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
-    if(id==='craftHouse'&&!s.furnace) return 'Need furnace • Fuel & Forge'
+    if((id==='craftHouse'||id==='ironFlask')&&!s.furnace) return 'Need furnace • Fuel & Forge'
     if(id in dishes&&!s.campfire) return 'Build campfire • Cook'
     for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       if(!Number.isSafeInteger(n)) return 'Batch too large'
@@ -265,7 +267,7 @@ const World = (() => {
       s[id]+=amount
       return '+'+amount+' '+name+' • '+stock(s,id)+' available'
     }
-    if(id==='canteen'){s.canteen=0;return 'Canteen made • Fill at a pond'}
+    if(containers.includes(id)){s[id]=0;return name+' made • Fill at a pond'}
     const cells=s.rooms.shack
     const repeat=(id==='chest'&&s.chests.length)||decor.includes(id)
     if(id==='cottage'){
@@ -344,7 +346,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:10,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:11,oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,lining:false}
@@ -553,7 +555,7 @@ const World = (() => {
       const id=dx??containers.find(k=>has(s,k)&&s[k]<vessels[k])
       if(!containers.includes(id)||!has(s,id)) return containers.some(k=>has(s,k))?'Already full':'Need a container'
       s[id]=vessels[id]
-      return 'Filled '+id+' • '+s[id]+'/'+vessels[id]
+      return 'Filled '+title(id)+' • '+s[id]+'/'+vessels[id]
     }
     if(key==='drink'){
       if(s.st===cap(s)) return 'Stamina full'
@@ -564,7 +566,7 @@ const World = (() => {
         s[vessel]--
       }
       s.st=Math.min(cap(s),s.st+20)
-      return shore?'Fresh pond water':'Drank from '+vessel
+      return shore?'Fresh pond water':'Drank from '+title(vessel)
     }
     if(key==='gather'){
       if(!drops[t.k]) return 'Stand on a resource'
@@ -651,7 +653,11 @@ const World = (() => {
       for(const id of ['craftHouse',...houseStations]) v[id]=false
       v.version=10
     }
-    check(v.version===10&&!Object.hasOwn(v,'hand'))
+    if(v.version===10){
+      for(const bag of [v,...v.chests]) bag.copperFlask=bag.ironFlask=null
+      v.version=11
+    }
+    check(v.version===11&&!Object.hasOwn(v,'hand'))
     check(!v.craftHouse||(v.furnace&&v.artisan))
     check(v.craftHouse||houseStations.every(id=>!v[id]))
     check(!v.pot||v.furnace)
@@ -665,6 +671,9 @@ const World = (() => {
     }
     for(const id of containers) check(bags.filter(b=>has(b,id)).length<=1)
     check(bags.some(b=>has(b,'flask')))
+    for(const id of ['copperFlask','ironFlask']){
+      if(bags.some(b=>has(b,id))) check(v.furnace&&v[recipes[id][3]])
+    }
     const s=v
     check(refined.every(k=>valid(s[k]))&&upgrades.every(k=>typeof s[k]==='boolean'))
     for(const k of upgrades) check(!s[k]||s[recipes[k][3]])

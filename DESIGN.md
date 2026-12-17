@@ -98,3 +98,6 @@ Roll once per eligible gather, including individual mining attempts. Each attack
 
 ## Quick eat • v0.0.16
 Prepared meals come first. Rank by the missing stat, or combined capped gain when both are low, breaking ties by total potency then HP. In battle prioritize healing when injured. Explicit Food or Pack selection overrides ranking.
+
+## Expedition flasks • v0.0.17
+High-cost optional travel upgrades. Each metal flask occupies one slot even when empty, with one per metal across the pack and all chests. Both can travel together. Standard Thrift applies.

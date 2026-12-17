@@ -85,3 +85,6 @@ One percent mimic roll on valid harvests. Resource-specific reveal, idle and att
 
 ## v0.0.16 • 2026-12-16
 Prepared meals first on quick eat. Added Food tab, Eat labels, raw and prepared recovery values, and in-bag feedback.
+
+## v0.0.17 • 2026-12-16
+Added copper and iron flasks to Gear, with 20 and 50 sips, distinct pixel icons, pond refilling and chest storage. Save schema 11.

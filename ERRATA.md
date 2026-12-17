@@ -107,3 +107,6 @@ Early combat test fixtures teleported without marking the tile explored, assumed
 
 ## 2026-12-16 • EC-0025 • v0.0.15 → v0.0.16
 Playtest found quick eat spent berries ahead of cloudberry jelly. The field used inventory order except when injured at full stamina. Manual eating lacked a visible action. Rank prepared meals by recovery and add Food plus labeled Pack actions. Verified via tests/meals.cjs, house.cjs and menus.cjs. Resolved in automated checks.
+
+## v0.0.19 • 2026-12-17
+EC-0026 • During development the initial thorn check reused wheat's metal sickle list. That blocked stone-tier clearing. Split the tool lists and added a trail-crafted stone sickle. Resolved before release. tests/terrain.cjs verifies both regions without metalworking.

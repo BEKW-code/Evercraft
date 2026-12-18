@@ -94,7 +94,7 @@ const World = (() => {
       const id=metal+tool
       const bill={[metal]:tool==='Knife'?1:2,['parts'+tier]:1}
       if(tool==='Hammer'||tool==='Pick') bill['masonry'+tier]=1
-      const effect=id==='copperPick'?'Mine iron • 6 per hit':job?yieldCount+' '+job:'Farming coming later'
+      const effect=id==='copperPick'?'Mine iron • 6 per hit':job?(tool==='Shovel'||tool==='Sickle'?yieldCount/2:yieldCount)+' '+job:'Farming coming later'
       recipes[id]=[name+' '+tool.toLowerCase(),bill,effect,gate]
       metalTools.push(id)
     }
@@ -802,7 +802,7 @@ const World = (() => {
         }
         return '+'+count+' wood • '+loot+(b.sting?' • −'+b.sting+' HP':'')
       }
-      if(!count) return 'No ripe food • Try another patch'
+      if(!count) return '+0 • No ripe food • Try another patch'
       return '+'+count+' '+(item==='food'?t.name:title(item))+(ore?' +1 stone':'')+(s.skill[item]%12?'':' • Skill up')
     }
     return craft(s,key)

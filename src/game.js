@@ -782,7 +782,7 @@ class Bag extends Book {
       this.label(bx,by,qty,13,gold,badge-3)
       this.label(x,y+b/2-11,itemName(k),14,white,a-3)
       if(detail){
-        const [hp,st]=World.nutrition[k]||[10,25]
+        const [hp,st]=World.serving(s,k).map(Math.floor)
         this.label(x,y+b/2-29,'+'+hp+' HP  +'+st+' ST',12,mint,a-4)
       }
       return ()=>{

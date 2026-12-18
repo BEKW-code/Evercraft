@@ -220,7 +220,7 @@ Object.assign(auto,{seed:s.seed,tool:'Hammer',axe:true,pick:true,knife:true})
 for(const [kind,item,tool,n] of [
   ['tree','wood','axe',3],['deposit','stones','pick',3],['fiber','fiber','knife',3],
   ['stone','stones','Hammer',2],['tree','wood','steel',5],['deposit','stones','drill',5],
-  ['fiber','fiber','shears',5],['food','berries','Shovel',2]
+  ['fiber','fiber','shears',5],['food','berries','Shovel',1]
 ]){
   if(tool==='steel') Object.assign(auto,{steel:true,drill:true,shears:true})
   if(tool==='Shovel') auto.tool=tool
@@ -234,7 +234,7 @@ for(const [kind,item,tool,n] of [
   assert.equal(auto.turn,turn+1)
 }
 for(const [id,[,bill]] of Object.entries(W.recipes)){
-  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:2)*n,id)
+  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n,id)
 }
 console.log('Automatic tools and tier pricing passed')
 assert.deepEqual(W.structures,['shack','bench','chest','workshop'])

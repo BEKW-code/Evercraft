@@ -66,7 +66,8 @@ for(let z=0;z<4;z++){
   assert(d>last)
   last=d
   s.insulated=true
-  assert.equal(W.opponent(s).damage,Math.max(1,d-3))
+  const hit=5+z*5+Math.floor(Math.max(s.x,s.y)/12)
+  assert.equal(W.opponent(s).damage,Math.round(1.2*Math.max(1,hit-W.opponent(s).defense)))
   s.ironAxe=true
   assert.equal(W.opponent(s).attack,20)
   s.chests.push({gear:['ironAxe']})

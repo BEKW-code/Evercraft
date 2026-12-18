@@ -48,7 +48,7 @@ const room=new Interior()
 room.room='workshop'
 s.rooms.workshop=['oven','alchemy','enchant']
 room.redraw=()=>{}
-room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread'])
+room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread','snowPie'])
 room.use(0)
 room.use(1)
 assert.match(room.note,/potion/)
@@ -56,7 +56,7 @@ room.use(2)
 assert.match(room.note,/Tier I/)
 console.log('Merged build menu and station interaction passed')
 for(const [w,h] of [[270,430],[480,228],[1280,800]]){
-  Object.assign(s,{jelly:2,berries:5,st:0,nextMeal:0})
+  Object.assign(s,{halfST:false,jelly:2,berries:5,st:0,nextMeal:0})
   const bag=new Bag(),labels=[]
   Object.assign(bag,{w,h,p:h>w,add:image,button(){},panel(){},label(x,y,str){labels.push(str)},time:{delayedCall(){}},redraw(){this.draw()}})
   bag.create()
@@ -64,10 +64,13 @@ for(const [w,h] of [[270,430],[480,228],[1280,800]]){
   assert.equal(bag.list[0],'jelly')
   assert(bag.list.includes('berries')&&labels.includes('Eat'))
   bag.shortcuts[1]()
-  assert.deepEqual([s.jelly,s.berries,s.st],[1,5,50])
+  assert.deepEqual([s.jelly,s.berries,s.st],[1,5,25])
   bag.shortcuts[1]()
   assert.equal(s.jelly,1)
   s.nextMeal=0
   bag.shortcuts[bag.list.indexOf('berries')+1]()
-  assert.deepEqual([s.jelly,s.berries,s.st],[1,4,75])
+  assert.deepEqual([s.jelly,s.berries,s.st],[1,4,37])
 }
+s.rooms.workshop.push('millstone')
+room.open=page=>assert(sections[page][1].includes('grain'))
+room.use(3)

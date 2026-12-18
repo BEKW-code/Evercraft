@@ -9,15 +9,16 @@ const fresh=reload(s)
 assert.equal(fresh.chests[0].frostBloom,0)
 assert.throws(()=>reload({...fresh,glowCap:-1}))
 const found=[]
-for(let x=-200;x<=200;x++) for(let y=-200;y<=200;y++){
+for(let x=-320;x<=320;x++) for(let y=-320;y<=320;y++){
   const t=W.tile(fresh,x,y)
   if(!W.rarePlants.includes(t.k)) continue
-  assert.equal(t.zone,t.k==='glowCap'?1:3)
+  assert.equal(t.zone,({unicornGrace:0,glowCap:1,galeFeather:2,frostBloom:3})[t.k])
   for(const p of found) assert(Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>=15)
   found.push({x,y,k:t.k})
 }
 for(const id of W.rarePlants){
   const sites=found.filter(p=>p.k===id)
+  if(id==="unicornGrace") assert.equal(sites.length,1)
   console.log(id,sites.length)
   assert(sites.length>0&&sites.length<100)
   const {x,y}=sites[0],v=reload(fresh)
@@ -32,8 +33,12 @@ for(const id of W.rarePlants){
   assert.equal(JSON.stringify(packed),before)
   W.act(v,'gather',0,0,()=>assert.fail('No random drop'))
   assert.equal(v[id],1)
-  assert.equal(W.tile(reload(v)).wait,30)
-  v.day+=30
+  const delay=W.tile(reload(v)).wait
+  if(['unicornGrace','galeFeather'].includes(id)) assert(delay>=30&&delay<=50)
+  else assert.equal(delay,30)
+  v.day+=delay-1
+  assert.equal(W.tile(v).wait,1)
+  v.day++
   assert.equal(W.tile(v).wait,0)
   v.x=v.y=0
   W.transfer(v,0,id,true,true)

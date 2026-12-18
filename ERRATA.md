@@ -122,3 +122,8 @@ EC-0029 • I missed the requested mimic increase during the v0.0.21 flora relea
 
 ## v0.0.23 • 2026-12-17
 EC-0030 • Pre-release migration failed for v0.0.22 saves. The honey stack ID was derived from the renamed Highlands label, so the parser expected windlandsHoney in old inventories. Fixed before publication by freezing all four honey IDs independently of display names. Verified old and new item lists are identical, retained stored counts and tested seven old positions with and without encounters. Added regression checks in tests/traversal.cjs. Resolved.
+
+## v0.0.24 • 2026-12-17
+EC-0031 • The bench bypassed Tier III milling. Added a Craft House Millstone prerequisite. Verified missing-station refusal and batch milling from chest stock. Resolved.
+
+EC-0032 • The previous balance commits left six test scripts expecting old yields, costs, healing or damage and kept the previous cache name. Updated assertions and bumped the worker version. Check balance changes against the full suite. Browser cache replacement still needs device verification.

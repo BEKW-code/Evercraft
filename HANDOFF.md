@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-17 • v0.0.23
+# Evercraft • 2026-12-17 • v0.0.24
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -67,3 +67,6 @@ All 19 local Node scripts passed. tests/mimics.cjs checks the 1.25% threshold. t
 
 ## v0.0.23 • 2026-12-17
 Run node tests/traversal.cjs, tests/terrain.cjs and the other Node scripts. Nineteen local scripts exited successfully including peace.cjs (helper), five fresh fine-axe journeys, menu geometry, ore rewards and migration. Also checked seven positions and encounters generated using the actual v0.0.22 world module. No full unaided run to Windlands. Local Chromium binary missing and remote browser unable to access localhost. Check visuals on device at home, craft menus, borders and ice, plus held movement and offline reload. Cleats reuse a tinted fittings icon, ice combines existing art and highlights. Review readability at Tank Mini size. Tune thorn damage, cleat price and stone yield after field reports.
+
+## v0.0.24 • 2026-12-17
+Checked 25 worlds from d7765cf for save migration and one Meadow flower each. Run all tests/*.cjs with Node. Check new canvas art beside the original frames at home, in the Craft House, field, map and bag on Tank Mini. Local Chromium executable missing, so visual comparison, touch play and offline refresh remain unverified. Test the 50-ingot grind in an unaided run. Alchemy and enchantment recipes remain future work.

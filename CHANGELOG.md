@@ -106,3 +106,6 @@ Raised mimic frequency from 1% to 1.25%. Combat strength and rewards are unchang
 
 ## v0.0.23 • 2026-12-17
 Added continuous meadow and forest borders, tiered thorn damage and loot, metal shovel fills, snowberries, costlier lining, sliding ice, cleats, the iron-pick Ice Wall and Windlands. Guaranteed a stone with every successful ore strike. Updated map colors, terrain migration and offline cache.
+
+## v0.0.24 • 2026-12-17
+Added the Millstone, flour, preserve baking, snowberry pie, Unicorn’s Grace and Gale Feather. Includes the crop, recovery, cooking cost and mimic damage changes from the previous balance commits in the offline cache update.

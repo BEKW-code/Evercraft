@@ -19,4 +19,4 @@ for(const id of frames) for(const render of [material,gearImage]){
 }
 const W=require('../src/world.js')
 for(const id of [...W.honeys,...W.rarePlants]) for(const render of [material,gearImage])
-  assert.deepEqual(render(scene,id),[W.honeys.includes(id)?'wild':'rare',id])
+  assert.deepEqual(render(scene,id),[W.honeys.includes(id)?'wild':['unicornGrace','galeFeather'].includes(id)?id:'rare',['unicornGrace','galeFeather'].includes(id)?undefined:id])

@@ -20,12 +20,14 @@ const World = (() => {
     chest:['Chest',{wood:3,sticks:2,fiber:2},'Store 10 stacks or gear'],
     workshop:['Workshop',{wood:6,lumber:5,cut:3,fiber:4},'Spindle • bench upgrades','bench'],
     craftHouse:['Craft House',{parts3:15,masonry3:15,lumber:10,iron:5,brocade:3},'Expand workshop • 9 spaces','artisan'],
-    oven:['Oven',{masonry3:12,parts3:6,iron:4,charcoal:10},'Bake bread • Bake','craftHouse'],
+    oven:['Oven',{masonry3:12,parts3:6,iron:4,charcoal:10},'Bake bread and pies','craftHouse'],
     alchemy:['Alchemy bench',{parts3:9,masonry3:6,iron:5,brocade:4},'Potion recipes pending','craftHouse'],
     enchant:['Enchantment table',{parts3:15,masonry3:15,iron:8,brocade:6},'Tier I recipes pending','craftHouse'],
-    grain:['Grain',{wheat:2},'Mill wheat for baking','bench'],
+    millstone:['Millstone',{iron:25,masonry3:48,parts3:24},'Mill Windlands wheat','craftHouse'],
+    grain:['Flour',{wheat:2},'Bake at the oven','millstone'],
     bread:['Bread',{grain:2,kindling:1},'','oven'],
-    berryBread:['Berry bread',{grain:2,berries:2,kindling:1},'','oven'],
+    snowPie:['Snowberry pie',{grain:3,jelly:1,kindling:1},'','oven'],
+    berryBread:['Berry bread',{grain:2,jam:1,kindling:1},'','oven'],
     spindle:['Spindle',{lumber:3,sticks:3,fiber:3},'Spin thread','workshop'],
     carpenter:['Carpenter bench',{lumber:8,cut:5,thread:4},'Make parts • build loom','spindle'],
     loom:['Loom',{parts:3,lumber:5,thread:4},'Weave cloth • outfits','carpenter'],
@@ -67,7 +69,7 @@ const World = (() => {
     books:['Bookcase',{lumber:3,parts:1},'Library shelf','carpenter']
   }
   const dishes={jam:[12,40],jelly:[12,50],stew:[12,55]}
-  const baked={bread:[35,15],berryBread:[50,20]}
+  const baked={bread:[35,35],berryBread:[50,45],snowPie:[45,60]}
   const bees=[
     {name:'Clover bees',land:'Meadow',sting:0,food:[24,24],color:0xffbc32},
     {name:'Thorn bees',land:'Forest',sting:8,food:[12,60],color:0x8ed15b},
@@ -82,9 +84,9 @@ const World = (() => {
     recipes[id]=[bees[i].land+' honey',{},'','apiary']
     nutrition[id]=bees[i].food
   })
-  for(const id of Object.keys(nutrition)) nutrition[id]=nutrition[id].map(n=>n/2)
+  for(const id of Object.keys(nutrition)) if(!(id in baked)) nutrition[id]=nutrition[id].map(n=>n/2)
   for(const [id,[hp,st]] of Object.entries(nutrition)) recipes[id][2]='+'+hp+' HP • +'+st+' ST'
-  const houseStations=['oven','alchemy','enchant']
+  const houseStations=['oven','alchemy','enchant','millstone']
   const houseItems=['grain',...Object.keys(baked)]
   const additions=['parts2','masonry2','parts3','masonry3',...Object.keys(dishes)]
   const metalTools=[]
@@ -105,7 +107,8 @@ const World = (() => {
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
   const vessels={flask:3,canteen:6,copperFlask:20,ironFlask:50}
   const containers=Object.keys(vessels)
-  const rarePlants=["glowCap","frostBloom"]
+  const treasures=['unicornGrace','galeFeather']
+  const rarePlants=['glowCap','frostBloom',...treasures]
   const items=[...rarePlants,...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat',...honeys]
   const empty=id=>containers.includes(id)?null:0
   const has=(bag,id)=>bag[id]!==empty(id)
@@ -119,11 +122,12 @@ const World = (() => {
   const stations=['bench','spindle','loom','anvil','furnace',...houseStations]
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
-  const outputs={grain:4,bread:2,berryBread:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
-  const title=id=>recipes[id]?.[0]||({cloudberries:'Snowberries',glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
+  const outputs={grain:4,bread:2,berryBread:2,snowPie:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
+  const title=id=>recipes[id]?.[0]||({unicornGrace:"Unicorn’s Grace",galeFeather:'Gale Feather',cloudberries:'Snowberries',glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
+      if(id==='millstone'&&k==='iron') return [k,50]
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
       return [k,(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
     }))
@@ -384,7 +388,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:12,floraVersion:1,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -443,6 +447,21 @@ const World = (() => {
     if(u<start||u>=start+8) return ''
     return d>=48&&((v===1)===(roll(s,a+43,b-616)<.5))?'quicksand':'thorns'
   }
+  // One flower per Meadow. Search a seeded permutation of the inner square
+  // so even small worlds have a find. Ignore harvest state when choosing it.
+  const meadowSites=new WeakMap()
+  function meadowSite(s){
+    const cached=meadowSites.get(s)
+    if(cached?.seed===s.seed) return cached.key
+    const start=Math.floor(3721*roll(s,2701,903))
+    for(let i=0;i<3721;i++){
+      const n=(start+i*997)%3721,x=n%61-30,y=Math.floor(n/61)-30
+      if(Math.max(Math.abs(x),Math.abs(y))<14||roll(s,x,y)<.416||barrier(s,x,y)||flooded(s,x,y)) continue
+      const key=x+','+y
+      meadowSites.set(s,{seed:s.seed,key})
+      return key
+    }
+  }
   function tile(s,x=s.x,y=s.y){
     const r=roll(s,x,y),key=x+','+y
     const radius=Math.max(Math.abs(x),Math.abs(y))
@@ -486,6 +505,14 @@ const World = (() => {
       if(x===32*a+7+Math.floor(18*roll(s,a+16901,b-421))&&
          y===32*b+7+Math.floor(18*roll(s,a-721,b+38177)))
         k=zone===1?'glowCap':'frostBloom'
+    }
+    if(k==='ground'&&r>=.416&&!s.cleared?.[key]){
+      if(zone===0&&key===meadowSite(s)) k='unicornGrace'
+      if(zone===2&&!legacy){
+        const a=Math.floor(x/64),b=Math.floor(y/64)
+        if(x===64*a+10+Math.floor(44*roll(s,a+381,b-195))&&
+           y===64*b+10+Math.floor(44*roll(s,a-721,b+369))) k='galeFeather'
+      }
     }
     const mark=s.used[key]||0
     const wait=Math.max(0,mark-s.day)
@@ -743,7 +770,8 @@ const World = (() => {
         if(full(s,item)) return packFull
         if(!Number.isSafeInteger(s[item]+1)) return 'Stack full'
         s[item]++
-        s.used[seenKey(s.x,s.y)]=s.day+time
+        const extra=treasures.includes(item)?Math.floor(21*roll(s,s.x+s.day,s.y-5521)):0
+        s.used[seenKey(s.x,s.y)]=s.day+time+extra
         s.st-=2
         s.turn++
         return '+1 '+title(item)
@@ -883,7 +911,12 @@ const World = (() => {
       for(const bag of bags) for(const id of rarePlants) if(!Object.hasOwn(bag,id)) bag[id]=0
       v.floraVersion=1
     }
-    check(v.floraVersion===1)
+    if(v.floraVersion===1){
+      v.millstone=false
+      for(const bag of bags) for(const id of [...treasures,'snowPie']) if(!Object.hasOwn(bag,id)) bag[id]=0
+      v.floraVersion=2
+    }
+    check(v.floraVersion===2)
     for(const bag of bags){
       check(bag&&!('food' in bag)&&!('water' in bag))
       check(items.every(k=>containers.includes(k)?bag[k]===null||valid(bag[k])&&bag[k]<=vessels[k]:valid(bag[k])))

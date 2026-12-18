@@ -1,5 +1,14 @@
 # EVERCRAFT
 
+## v0.0.24 • 2026-12-17
+[Play Evercraft](https://bekw-code.github.io/Evercraft/)
+
+Build a **Millstone** in the Craft House for 50 iron ingots, 96 Masonry III and 48 Parts III. Thrift can reduce the masonry and parts. Tap the millstone to turn Windlands wheat into flour. Old grain carries over as flour. Bake plain bread or use copper-pot preserves for berry bread and snowberry pie.
+
+Look for **Unicorn’s Grace** in the Meadow and a **Gale Feather** in the Windlands. Gather one at a time. Each spot replenishes after 30–50 game days. Save them for future alchemy and enchanting.
+
+Crop yields are halved after tools, practice and perks. Odd harvests alternate rounding per crop. Cooking costs twice as much as before the balance pass. Early food restores half as much HP and stamina, with fractional recovery carried forward. Mimics hit 20% harder after defense, rounded to whole HP.
+
 ## v0.0.23 • 2026-12-17
 [Play Evercraft](https://bekw-code.github.io/Evercraft/)
 
@@ -71,21 +80,23 @@ At home, open **Build** for construction and the former Shop upgrades. With an a
 | Build | Parts III | Masonry III | Iron | Other |
 |---|---:|---:|---:|---|
 | Craft House | 30 | 30 | 10 | 20 lumber, 6 brocade |
+| Millstone | 48 | 96 | 50 | — |
 | Oven | 12 | 24 | 8 | 20 charcoal |
 | Alchemy bench | 18 | 12 | 10 | 8 brocade |
 | Enchantment table | 30 | 30 | 16 | 12 brocade |
 
 Build each station separately in any order. Alchemy and Tier I enchantment stations can be built and arranged. Potion and enchantment recipes are still pending.
 
-In **Mill & Parts**, mill 4 wheat into 4 grain at a bench. Tap the oven or open **Bake**. Spend 4 grain and 2 kindling for 2 loaves. Add 4 berries for the berry bread recipe. Batch buttons multiply the whole recipe.
+In **Mill & Parts**, mill 4 wheat into 4 flour at the millstone. Tap the oven or open **Bake**. Spend 8 flour and 4 kindling for 2 loaves. Add 4 jam for berry bread. Two snowberry pies take 12 flour, 4 jelly and 4 kindling. Batch buttons multiply the whole recipe.
 
 | Food | HP | Stamina |
 |---|---:|---:|
-| Bread | 35 | 15 |
-| Berry bread | 50 | 20 |
-| Berry jam | 12 | 40 |
-| Cloudberry jelly | 12 | 50 |
-| Root stew | 12 | 55 |
+| Bread | 35 | 35 |
+| Berry bread | 50 | 45 |
+| Snowberry pie | 45 | 60 |
+| Berry jam | 6 | 20 |
+| Snowberry jelly | 6 | 25 |
+| Root stew | 6 | 27.5 |
 
 Eat from the pack to choose a specific food. When only HP is low, quick eat prefers bread. Recovery stops at each stat's cap. The four-second cooldown and 8 mana recovery still apply.
 
@@ -116,7 +127,7 @@ Open **Craft** at home. Every category is on the left. Tap a recipe or use its n
 1. Make a stone pick in Tools. Mine finite forest copper. Build the workshop and upgrade through Carpenter in Build. Use Fuel for charcoal and Forge for the furnace and ingots.
 2. Make ordinary parts and masonry in Mill. In Parts, combine those with copper for Parts II and Masonry II. Each batch yields six. A copper pick costs four ingots, two Parts II and two Masonry II before perks. Budget eight ingots including the two batches.
 3. Choose Copper for pick, axe, knife, hammer, shovel and hoe. Hammers gather loose stone and shovels forage. Hoes are reserved for future farming. Use the lining and copper pick in the tundra. Combine iron and grade II components at Artisan for grade III and the matching Iron set.
-4. In Cook, build a campfire and make the reusable copper pot. Bring kindling for each batch of two portions. Berry jam restores 40 stamina, cloudberry jelly 50 and root stew 55 per portion. Choose a meal in Bag.
+4. In Cook, build a campfire and make the reusable copper pot. Bring kindling for each batch of two portions. Berry jam restores 20 stamina, snowberry jelly 25 and root stew 27.5 per portion. Choose a meal in Bag.
 
 ## v0.0.8 • The first metals (historical menu and prices)
 
@@ -169,7 +180,7 @@ These three earlier captures show v0.0.4. The workshop now starts with only the 
 - At (0, 0), open **Craft → Build**. A shack needs 12 sticks, 8 stones and 8 fiber. Carry an axe to gather wood. A loom unlocks basic outfits.
 - Open **Bag → Gear** to toggle an outfit, tool or lining. **Bag → Chest** switches between storage and withdrawal at home. Tap the chest number to cycle chests. Home recipes use carried materials first, then storage.
 - Tap **Map** in the direction pad or press M to see explored land. Tap terrain to pan. Zoom cycles scales and Me recenters. Recall sends you home for 80 MP. Sleep at home to refill mana.
-- Basic food restores up to 25 stamina, 10 HP and 8 mana, with a four-second cooldown. Eating stops when both HP and stamina are full. See the table above for prepared meals.
+- Basic food restores up to 12.5 stamina, 5 HP and 8 mana, with a four-second cooldown. Eating stops when both HP and stamina are full. See the table above for prepared meals.
 - Craft shortcuts are T, B, M, A, U, W, G and K for Tools, Build, Mill & Parts, Bake, Fuel & Forge, Weave, Gear and Cook. M cycles pack and chest materials. Numbers select items in reading order. In storage use N for next chest, T to toggle direction and A to switch quantity. Escape returns to the field.
 
 Evercraft runs in Phaser 3.90. Tap a resource to walk to it, then Gather. Hold an arrow for repeated steps. Try crafting a knife from two sticks, four stones and two fiber. Sleep at (0, 0). Camp appears away from home at low stamina. Tap ☰ for fullscreen, saves and Errata. Portrait puts controls below the field. Landscape places them at the sides.

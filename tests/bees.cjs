@@ -84,7 +84,7 @@ for(let z=0;z<4;z++){
   W.transfer(s,0,id,false,true)
   s.hp=s.st=1
   W.act(s,'eat',id)
-  assert.deepEqual([s.hp-1,s.st-1],W.bees[z].food)
+  assert.deepEqual([s.hp-1,s.st-1],W.bees[z].food.map(n=>Math.floor(n/2)))
   assert.equal(s[id],2)
   assert.throws(()=>round({...s,colonies:[null,-1,null,null]}))
 }

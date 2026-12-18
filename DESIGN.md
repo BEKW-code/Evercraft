@@ -119,3 +119,6 @@ Each eligible gather rolls independently at 1.25%. Rare plant pickups and post-c
 
 ## v0.0.23 • 2026-12-17
 Use square distance from home. The Meadow ends with thorns at 47. Forest thorns at 94 and sand pits at 95 require two different copper tools. Tundra starts at 96 with iron accessible before any iron gate. Ice sheets have dry margins, so players can approach iron without cleats. One slide spends one movement action, reveals crossed cells and cancels queued steps. Thorns stop held travel. A lethal hit returns the player home at 1 HP. The Ice Wall occupies 191. Windlands starts at 192 and inherits Highland resources and backdrop. Tier 1 bills stay unchanged. Desert, boat crossing, Salvage Lands and the Crystal Forest remain proposals.
+
+## v0.0.24 • 2026-12-17
+The millstone occupies the ninth Craft House space. Its parts and masonry cost four oven bills and its 50 iron ingots are fixed. Plain bread provides balanced recovery. Berry jam favors healing through berry bread and snowberry jelly favors stamina through pie. The Meadow has one seeded flower and Windlands has one feather candidate per 64×64 square, skipping occupied sites. Neither is edible. Both use the safe rare gather path and a seeded 30–50 day return.

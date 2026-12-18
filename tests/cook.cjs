@@ -37,7 +37,7 @@ make('pot')
 assert.match(W.need(s,'jam'),/campfire/)
 Object.assign(s,{stones:6,sticks:6})
 make('campfire')
-for(const [id,gain] of Object.entries({jam:40,jelly:50,stew:55})){
+for(const [id,gain] of Object.entries({jam:20,jelly:25,stew:27})){
   Object.assign(s,W.price(s,id))
   make(id)
   assert.equal(s[id],2)

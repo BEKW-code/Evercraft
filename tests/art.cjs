@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const source=fs.readFileSync(require.resolve('../src/game.js'),'utf8')
 const scene={add:{image:(x,y,key,frame)=>({setDisplaySize:()=>[key,frame]})}}
-const {gearImage,material}=vm.runInNewContext(source.slice(0,source.indexOf('const game=new Phaser.Game'))+';({gearImage,material})',{
+const {gearImage,material,guardianSprite,guardianFrames}=vm.runInNewContext(source.slice(0,source.indexOf('const game=new Phaser.Game'))+';({gearImage,material,guardianSprite,guardianFrames})',{
   document:{querySelector:()=>null},localStorage:{getItem:()=>null},World:require('../src/world.js'),Phaser:{Scene:class{}}
 })
 for(const m of ['copper','iron']){
@@ -19,6 +19,11 @@ for(const id of frames) for(const render of [material,gearImage]){
 }
 const W=require('../src/world.js')
 for(const id of [...W.honeys,...W.rarePlants]) for(const render of [material,gearImage])
-  assert.deepEqual(render(scene,id),[W.honeys.includes(id)?'wild':['unicornGrace','galeFeather'].includes(id)?id:'rare',['unicornGrace','galeFeather'].includes(id)?undefined:id])
+  assert.deepEqual(render(scene,id),[W.honeys.includes(id)?'wild':['unicornGrace','galeFeather'].includes(id)?'guardians':'rare',id])
 for(const id of [...W.guardianParts,'guardianAmulet']) for(const render of [material,gearImage])
-  assert.deepEqual(render(scene,id),[id,undefined])
+  assert.deepEqual(render(scene,id),['guardians',id])
+
+for(const id of ['grain','bread','berryBread','snowPie','millstone']) for(const render of [material,gearImage]) assert.deepEqual(render(scene,id),['guardians',id])
+for(const g of Object.values(W.guardians)) assert.deepEqual(guardianSprite(scene,g.art),['guardians',g.art])
+assert.equal(new Set(guardianFrames).size,15)
+assert(fs.existsSync(require('node:path').join(__dirname,'../assets/guardians.webp')))

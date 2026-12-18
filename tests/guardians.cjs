@@ -31,6 +31,7 @@ for(const [id,lv,tool] of [['glowCap',2,'copperAxe'],['frostBloom',4,'ironAxe'],
   if(tool==='copperAxe'){
     for(const k of ['ironPick','ironAxe']) W.transfer(s,0,k,true)
   }else for(const k of ['ironPick','ironAxe']) if(!W.carried(s).includes(k)) W.transfer(s,0,k,false)
+  s.snowPie=3 // carried prepared meals, not food injected during combat
   const pos=locate(s,id),g=W.guardians[id]
   a.equal(W.opponent(s).max,g.max)
   a.equal(W.opponent(s).damage>0,true)
@@ -45,7 +46,29 @@ for(const [id,lv,tool] of [['glowCap',2,'copperAxe'],['frostBloom',4,'ironAxe'],
   const escaped=round(s)
   W.act(escaped,'recall')
   a(round(escaped).undefeated[pos])
-  for(let i=0;i<100&&s.fight;i++)W.act(s,'attack')
+  // Preparation matters: no iron two-shot at ordinary OR extreme level.
+  if(id==='frostBloom'){
+    for(const lv of [4,20,100,1000]){
+      const probe={...s,xp:W.threshold(lv),feastUntil:s.turn+20}
+      a(Math.ceil(g.max/W.opponent(probe).attack)>=4)
+    }
+    const half=round(s);half.hp=Math.floor(W.health(half)/2)
+    for(let i=0;i<30&&half.fight;i++)W.act(half,'attack')
+    a(W.home(half)&&half.undefeated[pos]&&!half[g.drop], 'Half-health unprepared iron assault must fail at level 4')
+  }
+  let strikes=0
+  // Advance the clock by actual cooldown intervals; no infinite food.
+  const realNow=Date.now;let now=realNow()
+  try{
+    Date.now=()=>now
+    for(let i=0;i<100&&s.fight;i++){
+      now+=4000
+      if(s.snowPie&&s.hp<=W.health(s)-45) W.act(s,'eat')
+      else {W.act(s,'attack');strikes++}
+    }
+  }finally{Date.now=realNow}
+  a(strikes>=4, g.name+' must require several strikes')
+  console.log(g.name+': '+strikes+' strikes, '+s.hp+' HP left')
   a(!s.fight&&s.hp>1);a.equal(s[g.drop],stock+1)
   a.equal(s[id],1);a(!s.undefeated?.[pos])
   a(W.tile(s).wait>=30&&W.tile(s).wait<=50)
@@ -84,7 +107,7 @@ a.deepEqual(round(s),s)
 const v=round(s)
 locate(v,'glowCap')
 a.equal(W.opponent(v).damage,W.opponent({...v,amuletWorn:false}).damage)
-for(const patch of [{guardianAmulet:false},{enchant:false},{guardianVersion:2}]){
+for(const patch of [{guardianAmulet:false},{enchant:false},{guardianVersion:3}]){
   a.throws(()=>round({...s,...patch}))
 }
 // The amulet is neither an ordinary attack tool nor a general damage shield.
@@ -120,3 +143,11 @@ a.match(W.act(active,'gather'),/Gale Core/)
 a.equal(active.galeCore,1);a.equal(active.galeFeather,1)
 a(!active.pendingGuardian&&!active.undefeated)
 a.deepEqual(round(active),active)
+
+// v0.0.26 active battle migrates proportionally; pending rewards and other saves unchanged.
+const prior=W.start()
+const priorPos=locate(prior,'galeFeather')
+prior.guardianVersion=1;prior.fight=300;prior.undefeated={[priorPos]:true}
+const migrated=round(prior)
+a.equal(migrated.guardianVersion,2);a.equal(migrated.fight,180)
+a.deepEqual(round(migrated),migrated)

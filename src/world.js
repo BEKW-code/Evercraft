@@ -112,7 +112,7 @@ const World = (() => {
     glowCap:{name:'Mycelial Monarch',max:120,damage:10,drop:'mycelialHeart',art:'monarch'},
     frostBloom:{name:'Winter Widow',max:300,damage:18,drop:'winterHeart',art:'widow'},
     unicornGrace:{name:'Spike',max:10000,damage:1000,art:'spike'},
-    galeFeather:{name:'Gale Talon',max:600,damage:26,drop:'galeCore',art:'talon'}
+    galeFeather:{name:'Gale Talon',max:360,damage:26,drop:'galeCore',art:'talon'}
   }
   const rarePlants=Object.keys(guardians)
   const guardianParts=Object.values(guardians).map(g=>g.drop).filter(Boolean)
@@ -400,7 +400,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:12,guardianVersion:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,guardianVersion:2,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -572,7 +572,10 @@ const World = (() => {
     if(guardians[k]){
       const spike=k==='unicornGrace'
       const fed=s.feastUntil>s.turn
-      const attack=(weapon?power(weapon):3)*(1+level(s))*(fed?2:1)
+      // Regional boss armor dampens the raw level multiplier. Gear and growth
+      // still improve attack, but no longer erase encounters at high levels.
+      const lv=level(s),base=weapon?power(weapon):3
+      const attack=(spike?base*(1+lv):Math.floor(base*(1+lv/(lv+6))))*(fed?2:1)
       const g=guardians[k]
       return {name:g.name,boss:true,weapon,defense,attack,
         damage:spike&&s.guardianAmulet&&s.amuletWorn&&carried(s).includes('guardianAmulet')?0:Math.max(1,g.damage-defense),max:g.max}
@@ -977,7 +980,8 @@ const World = (() => {
       v.guardianAmulet=v.amuletWorn=false
       for(const bag of bags) for(const id of guardianParts) bag[id]=0
     }
-    check(v.guardianVersion===1&&typeof v.guardianAmulet==='boolean'&&typeof v.amuletWorn==='boolean')
+    const oldBalance=v.guardianVersion===1
+    check((oldBalance||v.guardianVersion===2)&&typeof v.guardianAmulet==='boolean'&&typeof v.amuletWorn==='boolean')
     check(!v.guardianAmulet||v.enchant)
     check(!v.amuletWorn||v.guardianAmulet)
     for(const bag of bags){
@@ -1086,7 +1090,11 @@ const World = (() => {
     }
     if(Object.hasOwn(s,'fight')){
       const t=tile(s)
-      if(oldGuardians&&t.k==='galeFeather'&&valid(s.fight,1)&&s.fight<=1800) s.fight=Math.ceil(s.fight/3)
+      if(oldBalance&&t.k==='galeFeather'&&valid(s.fight,1)){
+        const oldMax=oldGuardians?1800:600
+        check(s.fight<=oldMax)
+        s.fight=Math.ceil(s.fight*guardians.galeFeather.max/oldMax)
+      }
       check((drops[t.k]||guardians[t.k]&&s.undefeated?.[seenKey(s.x,s.y)])&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
       const probe={...s,used:{...s.used},mined:{...s.mined},skill:{...s.skill},undefeated:{...s.undefeated}}
       delete probe.fight
@@ -1096,6 +1104,7 @@ const World = (() => {
       check(reward.startsWith('+')||guardians[t.k]&&[packFull,'Stack full','Too tired • Rest or eat'].includes(reward)||s.legacySite&&t.k.endsWith('Ore')&&
         (reward==='Make room for ore and stones'||reward==='Stack full'))
     }
+    s.guardianVersion=2
     return s
   }
   return {guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}

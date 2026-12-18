@@ -1,5 +1,10 @@
 # EVERCRAFT
 
+## v0.0.27 • 2026-12-17
+[Play Evercraft](https://bekw-code.github.io/Evercraft/)
+
+KAN restoration: all 15 recently canvas-painted guardian, crafting, food and loot sprites now share a detailed 32-bit arcade-era atlas matched to the original wizard and workshop. Regional guardian attacks no longer multiply without bound with player level; iron and prepared food remain useful. Gale Talon has 360 HP to keep the encounter from becoming a prolonged grind. Spike and its amulet retain their existing rules. Existing saves and previously earned rewards remain intact.
+
 ## v0.0.26 • 2026-12-17
 [Play Evercraft](https://bekw-code.github.io/Evercraft/)
 

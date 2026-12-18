@@ -90,3 +90,6 @@ spikeCycle selects the seeded Meadow permutation. Absence retains a discovered l
 
 ## v0.0.26 • Guardian extension
 Keep schema 12 and evercraft-v12. Missing guardianVersion migrates to 1, with false guardianAmulet/amuletWorn and zero mycelialHeart/winterHeart/galeCore in every bag. Existing rare stacks never convert to guardian components. Existing active Gale Talon fights retain their fractional HP (round up from 1,800 to 600 max). Existing terrain, markers, timers and Spike's site persist. The amulet is owned gear, requires a built enchantment table and cannot be stored while worn. New encounters reserve space for both drops. A legacy full-pack battle may leave pendingGuardian at its marked site. Free pack space and gather there to claim the same victory's reward exactly once.
+
+## v0.0.27 • Guardian combat rebalance
+Keep schema 12 and evercraft-v12. guardianVersion 1 (including the prior missing-field migration) upgrades to 2. An active Gale Talon fight scales remaining HP proportionally from its previous maximum of 600 (1,800 for pre-guardian saves) to 360, rounding up. Other fights, inventories, timers, already-won battles and pending reward locations are unchanged.

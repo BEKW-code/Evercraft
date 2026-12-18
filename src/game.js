@@ -73,7 +73,9 @@ function vesselIcon(scene,id,x,y,size){
 }
 // Row-major order of the KAN workshop atlas. All views share these frames.
 const wildFrames=[...World.honeys,'thorns','quicksand']
-const natureSprite=(scene,id,x,y,size)=>houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):scene.add.image(x,y,World.rarePlants.includes(id)?'rare':'wild',id).setDisplaySize(size,size)
+const guardianFrames=['monarch','widow','talon','spike','grain','bread','berryBread','snowPie','millstone','unicornGrace','galeFeather','guardianAmulet',...World.guardianParts]
+const guardianSprite=(scene,id,x,y,size)=>scene.add.image(x,y,'guardians',id).setDisplaySize(size,size)
+const natureSprite=(scene,id,x,y,size)=>houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):scene.add.image(x,y,World.rarePlants.includes(id)?'rare':'wild',id).setDisplaySize(size,size)
 const craftFrames=['craftHouse','alchemy','enchant','oven',
   'furnace','copper','iron','canteen','ironFlask','copperFlask','campfire','pot',
   'jelly','jam','stew','apiary']
@@ -82,7 +84,7 @@ const metalImage=(scene,id,x,y,size)=>(highlandFrames.includes(id)?scene.add.ima
 const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
 const specialArt=highlandFrames
 const houseFrames=['grain','bread','berryBread','snowPie','millstone','unicornGrace','galeFeather','guardianAmulet',...World.guardianParts]
-const material=(scene,id,x,y,size)=>craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
+const material=(scene,id,x,y,size)=>craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
@@ -150,7 +152,7 @@ class Title extends View {
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
-    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes','craft','wild','rare']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes','craft','wild','rare','guardians']) this.load.image(id,'assets/'+id+'.webp')
   }
   create(){
     const atlas=this.textures.get('atlas')
@@ -171,7 +173,8 @@ class Title extends View {
       const sheet=this.textures.get(key)
       ids.forEach((id,i)=>sheet.add(id,0,i%cols*256,Math.floor(i/cols)*256,256,256))
     }
-    paintHouse(this.textures)
+    const guardianSheet=this.textures.get('guardians')
+    guardianFrames.forEach((id,i)=>guardianSheet.add(id,0,i%4*256,Math.floor(i/4)*256,256,256))
     const rooms=this.textures.get('rooms'),image=rooms.getSourceImage()
     const half=Math.floor(image.height/2)
     rooms.add('house',0,0,0,image.width,half)
@@ -204,7 +207,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.26   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.27   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -579,7 +582,7 @@ class Battle extends View {
     if(World.guardians[k]){
       this.profile=[.17,-12,.39,840]
       const mob=this.add.container(x,y)
-      mob.add(this.add.image(0,0,World.guardians[k].art).setDisplaySize(u,u))
+      mob.add(guardianSprite(this,World.guardians[k].art,0,0,u))
       if(!this.reduced) this.tweens.add({targets:mob,y:y-u*.05,duration:840,yoyo:true,repeat:-1,ease:'Sine.InOut'})
       return mob
     }

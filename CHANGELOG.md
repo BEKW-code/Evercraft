@@ -115,3 +115,6 @@ Added Spike and Gale Talon as harvest encounters. Persistent undefeated markers,
 
 ## v0.0.26 • 2026-12-17
 All four rare harvests trigger guardian battles. Added Mycelial Monarch, Winter Widow and a dedicated Gale Talon sprite. The three regional guardians award their rare resource plus a unique component. Craft the Guardian Amulet at the enchantment table, equip it independently of clothing and lining, and take exactly zero damage from Spike. Raised Spike's base damage to 1,000 and reduced Gale Talon's HP to 600. Updated map, gear, save migration and offline cache.
+
+## v0.0.27 • 2026-12-17
+Replaced all 15 canvas-painted sprites with KAN-matched raster assets, preserved original atlas and build art, removed the obsolete painting module, and updated offline cache. Regional guardian attack power uses diminishing level returns; Gale Talon HP rebalanced to 360. Existing active Gale fights preserve the fraction of HP remaining; Spike immunity remains exact.

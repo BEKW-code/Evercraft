@@ -53,7 +53,7 @@ for(const id of W.rarePlants){
     const base=W.opponent(v).attack
     W.act(v,'eat')
     assert.equal(W.opponent(reload(v)).attack,base*2)
-    for(let i=0;i<12&&v.fight;i++) W.act(v,'attack')
+    for(let i=0;i<150&&v.fight;i++) W.act(v,'attack')
     assert(!v.fight&&!v.undefeated)
     assert.equal(!!v.spikeWon,id==='unicornGrace')
   }

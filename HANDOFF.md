@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-17 • v0.0.26
+# Evercraft • 2026-12-17 • v0.0.27
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -76,3 +76,6 @@ Verify natural discovery on device. No forced encounter or location hint. Node s
 
 ## v0.0.26 • 2026-12-17
 Run every tests/*.cjs. New guardians.cjs verifies modest-level guardian victories with crafted metal equipment, defeat/recall, two-drop reservation, exact amulet price, chest-based crafting, equip/unequip/storage, Spike-specific immunity and persistent victory. Also verified 20 real v0.0.25 saves and a legacy full-pack Gale fight. Guardian and amulet art uses the existing canvas icon system. Local Chromium binary unavailable. Check live crafting/gear visuals, combat art and mobile sizes. Guardian difficulty is provisional pending unaided playtesting. No post-Spike biome or soundtrack implemented.
+
+## v0.0.27 • 2026-12-17
+All 21 Node test scripts passed. Guardian fixtures yielded eight strikes each in the tested copper/iron routes with limited carried prepared meals. Tested half-health iron defeat at level 4 and minimum four strikes on Winter Widow with feast up through level 1,000. New atlas visually compared against the actual wizard and workshop sprites at 140/48 px, respectively; frame routing tested. The local Chromium launcher lacks /usr/lib/chromium/chromium, so live browser rendering and hardware acceptance remain open. Preserve the original wizard and building art. Recheck the active player save and physical phone after the cache update.

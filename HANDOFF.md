@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-17 • v0.0.25
+# Evercraft • 2026-12-17 • v0.0.26
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -73,3 +73,6 @@ Checked 25 worlds from d7765cf for save migration and one Meadow flower each. Ru
 
 ## v0.0.25 • 2026-12-17
 Verify natural discovery on device. No forced encounter or location hint. Node simulation checks include new worlds, defeat, recall, victory and persistence. The Chromium launcher lacks its executable. Check Spike's first-pass canvas art beside the original sprites, map markers, touch, offline reload and combat balance on hardware. Gale Talon uses the feather icon. Music deferred.
+
+## v0.0.26 • 2026-12-17
+Run every tests/*.cjs. New guardians.cjs verifies modest-level guardian victories with crafted metal equipment, defeat/recall, two-drop reservation, exact amulet price, chest-based crafting, equip/unequip/storage, Spike-specific immunity and persistent victory. Also verified 20 real v0.0.25 saves and a legacy full-pack Gale fight. Guardian and amulet art uses the existing canvas icon system. Local Chromium binary unavailable. Check live crafting/gear visuals, combat art and mobile sizes. Guardian difficulty is provisional pending unaided playtesting. No post-Spike biome or soundtrack implemented.

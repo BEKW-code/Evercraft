@@ -234,7 +234,7 @@ for(const [kind,item,tool,n] of [
   assert.equal(auto.turn,turn+1)
 }
 for(const [id,[,bill]] of Object.entries(W.recipes)){
-  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n,id)
+  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(id==='guardianAmulet'?1:W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n,id)
 }
 console.log('Automatic tools and tier pricing passed')
 assert.deepEqual(W.structures,['shack','bench','chest','workshop'])

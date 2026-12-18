@@ -52,8 +52,9 @@ room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread','s
 room.use(0)
 room.use(1)
 assert.match(room.note,/potion/)
+room.open=page=>assert(sections[page][1].includes('guardianAmulet'))
 room.use(2)
-assert.match(room.note,/Tier I/)
+// Enchantment table opens Gear.
 console.log('Merged build menu and station interaction passed')
 for(const [w,h] of [[270,430],[480,228],[1280,800]]){
   Object.assign(s,{halfST:false,jelly:2,berries:5,st:0,nextMeal:0})

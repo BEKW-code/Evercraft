@@ -112,3 +112,6 @@ Added the Millstone, flour, preserve baking, snowberry pie, Unicorn’s Grace an
 
 ## v0.0.25 • 2026-12-17
 Added Spike and Gale Talon as harvest encounters. Persistent undefeated markers, a victory flag and seeded Meadow relocation after regrowth. Updated offline cache.
+
+## v0.0.26 • 2026-12-17
+All four rare harvests trigger guardian battles. Added Mycelial Monarch, Winter Widow and a dedicated Gale Talon sprite. The three regional guardians award their rare resource plus a unique component. Craft the Guardian Amulet at the enchantment table, equip it independently of clothing and lining, and take exactly zero damage from Spike. Raised Spike's base damage to 1,000 and reduced Gale Talon's HP to 600. Updated map, gear, save migration and offline cache.

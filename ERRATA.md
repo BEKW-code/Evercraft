@@ -129,3 +129,7 @@ EC-0031 • The bench bypassed Tier III milling. Added a Craft House Millstone p
 EC-0032 • The previous balance commits left six test scripts expecting old yields, costs, healing or damage and kept the previous cache name. Updated assertions and bumped the worker version. Check balance changes against the full suite. Browser cache replacement still needs device verification.
 
 EC-0033 • 2026-12-17 • v0.0.24 wheat regression test searched the former Windlands ring and expected pre-balance yields. Test failed before finding wheat. Corrected the search region and verified 3 and 5 wheat with a total of 8 stored. Resolved. Review regional fixtures with terrain and economy changes, as in EC-0032.
+
+## v0.0.26 • 2026-12-17
+EC-0034 • Spike's 80 base damage was too low in the user's v0.0.25 playtest. Increased it to 1,000. Verified the worn Guardian Amulet reduces damage to exactly zero and that removing it restores damage. Further live balance assessment remains open.
+EC-0035 • Adding a second reward to Gale Talon would invalidate a legitimate v0.0.25 active fight with only one free slot. Pending reward collection preserves that victory and both items. Verified migration from actual v0.0.25 and the full-pack recovery regression in tests/guardians.cjs. Resolved.

@@ -2,9 +2,9 @@ const W=require('../src/world.js'),assert=require('node:assert/strict')
 function locate(k,z=0){
   const s=W.start()
   s.seed=4321
-  if(k==='unicornGrace'||k==='galeFeather'){
-    const start=k==='unicornGrace'?-46:192
-    for(let x=start;x<start+160;x++) for(let y=-46;y<160;y++)
+  if(W.guardians[k]){
+    const start=({unicornGrace:-46,glowCap:48,frostBloom:96,galeFeather:192})[k]
+    for(let x=start;x<start+(k==='unicornGrace'?93:64);x++) for(let y=-46;y<160;y++)
       if(W.tile(s,x,y).k===k){s.seen[x+','+y]=true;return Object.assign(s,{x,y})}
     throw Error(k)
   }
@@ -81,10 +81,10 @@ for(let z=0;z<4;z++){
 }
 const src=require('node:fs').readFileSync(require.resolve('../src/game.js'),'utf8')
 const image=new Proxy({x:20,y:80},{get:(o,k)=>o[k]??(()=>image)})
-for(const k of [...Object.keys(W.drops),"unicornGrace","galeFeather"]){
+for(const k of [...Object.keys(W.drops),...W.rarePlants]){
   const s=locate(k,({wheat:2,copperOre:1,ironOre:3})[k])
   Object.assign(s,{axe:true,copperPick:true,copperSickle:true,insulated:true})
-  assert.match(roll(s),/Mimic|Spike|Gale Talon/)
+  assert.match(roll(s),/Mimic|Spike|Gale Talon|Mycelial Monarch|Winter Widow/)
   const Battle=require('node:vm').runInNewContext(src.slice(0,src.indexOf('const game=new Phaser.Game'))+';state=fixture;Battle',
     {fixture:s,World:W,document:{querySelector:()=>({})},localStorage:{getItem(){},setItem(){}},Phaser:{Scene:class{}},window:{matchMedia:()=>({matches:false})}})
   for(const [w,h] of [[270,540],[480,228],[1280,800]]){

@@ -32,9 +32,9 @@ for(const id of W.rarePlants){
   W.act(packed,'gather')
   assert.equal(JSON.stringify(packed),before)
   W.act(v,'gather',0,0,()=>assert.fail('No random drop'))
-  if(['unicornGrace','galeFeather'].includes(id)){
+  if(W.guardians[id]){
     const pos=x+','+y
-    assert.equal(v.fight,id==='unicornGrace'?10000:1800)
+    assert.equal(v.fight,W.guardians[id].max)
     assert.equal(v[id],0)
     assert.throws(()=>reload({...v,fight:v.fight+1}))
     const lost=reload(v)
@@ -46,8 +46,8 @@ for(const id of W.rarePlants){
     retreat.mp=80
     W.act(retreat,'recall')
     assert(W.home(retreat)&&reload(retreat).undefeated[pos])
-    v.xp=W.threshold(100)
-    v.stats.hp=280
+    v.xp=W.threshold(1000)
+    v.stats.hp=2800
     v.hp=W.health(v)-1
     v.berryBread=1
     const base=W.opponent(v).attack
@@ -59,7 +59,7 @@ for(const id of W.rarePlants){
   }
   assert.equal(v[id],1)
   const delay=W.tile(reload(v)).wait
-  if(['unicornGrace','galeFeather'].includes(id)) assert(delay>=30&&delay<=50)
+  if(W.guardians[id]) assert(delay>=30&&delay<=50)
   else assert.equal(delay,30)
   v.day+=delay-1
   assert.equal(W.tile(v).wait,1)

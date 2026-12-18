@@ -87,3 +87,6 @@ Keep evercraft-v12 and terrainVersion 2. Migrate floraVersion 1 to 2 with millst
 
 ## v0.0.25 • Additive v12 fields
 spikeCycle selects the seeded Meadow permutation. Absence retains a discovered legacy location. lastSpike excludes the preceding site on return. undefeated maps seen active boss positions to true. fight stores remaining HP. spikeWon records victory even if the item is stored. feastUntil is the exclusive turn limit for prepared food. Existing inventory and timers survive migration.
+
+## v0.0.26 • Guardian extension
+Keep schema 12 and evercraft-v12. Missing guardianVersion migrates to 1, with false guardianAmulet/amuletWorn and zero mycelialHeart/winterHeart/galeCore in every bag. Existing rare stacks never convert to guardian components. Existing active Gale Talon fights retain their fractional HP (round up from 1,800 to 600 max). Existing terrain, markers, timers and Spike's site persist. The amulet is owned gear, requires a built enchantment table and cannot be stored while worn. New encounters reserve space for both drops. A legacy full-pack battle may leave pendingGuardian at its marked site. Free pack space and gather there to claim the same victory's reward exactly once.

@@ -81,7 +81,7 @@ const craftSprite=(scene,id,x,y,size)=>scene.add.image(x,y,'craft',id).setDispla
 const metalImage=(scene,id,x,y,size)=>(highlandFrames.includes(id)?scene.add.image(x,y,'highlands',id):scene.add.image(x,y,id)).setDisplaySize(size,size)
 const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
 const specialArt=highlandFrames
-const houseFrames=['grain','bread','berryBread','snowPie','millstone','unicornGrace','galeFeather']
+const houseFrames=['grain','bread','berryBread','snowPie','millstone','unicornGrace','galeFeather','guardianAmulet',...World.guardianParts]
 const material=(scene,id,x,y,size)=>craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?scene.add.image(x,y,id).setDisplaySize(size,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
@@ -204,7 +204,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.25   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.26   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -576,10 +576,10 @@ class Battle extends View {
   }
   creature(t,x,y,u){
     const k=t.k
-    if(k==='unicornGrace'||k==='galeFeather'){
+    if(World.guardians[k]){
       this.profile=[.17,-12,.39,840]
       const mob=this.add.container(x,y)
-      mob.add(this.add.image(0,0,k==='unicornGrace'?'spike':k).setDisplaySize(u,u))
+      mob.add(this.add.image(0,0,World.guardians[k].art).setDisplaySize(u,u))
       if(!this.reduced) this.tweens.add({targets:mob,y:y-u*.05,duration:840,yoyo:true,repeat:-1,ease:'Sine.InOut'})
       return mob
     }
@@ -763,7 +763,7 @@ class Bag extends Book {
         this.panel(x,y,a,b,active?0x215546:0x193448,active?0xffcc64:0x668592)
         gearImage(this,id,x,y-8,Math.min(a-8,b-17,74))
         this.label(x,y+b/2-10,(active?'✓ ':'')+gearName(id),13,active?gold:white,a-2)
-        if(!this.discardMode&&!id.endsWith('Shovel')&&id!=='lining'&&!s.wardrobe.includes(id)) return
+        if(!this.discardMode&&!id.endsWith('Shovel')&&id!=='lining'&&id!=='guardianAmulet'&&!s.wardrobe.includes(id)) return
         return ()=>{
           if(!this.discardMode) return this.changed(World.equip(s,id))
           if(active||!World.implementsList.includes(id)) return this.changed('Select a spare crafted tool')
@@ -793,6 +793,7 @@ class Bag extends Book {
         this.label(x,y+b/2-29,'+'+hp+' HP  +'+st+' ST',12,mint,a-4)
       }
       return ()=>{
+        if(World.guardianParts.includes(k)) return this.changed(itemName(k)+' • Guardian Amulet component')
         if(World.rarePlants.includes(k)) return this.changed(itemName(k)+' • '+({glowCap:'Rare forest mushroom',frostBloom:'Rare tundra flower',unicornGrace:'Meadow • Victory material',galeFeather:'Windlands • Enchanting'})[k])
         if(World.refined.includes(k)&&!World.meals.includes(k)) return this.changed(World.title(k)+' • '+World.recipes[k][2])
         if(vessel||World.meals.includes(k)){
@@ -875,7 +876,7 @@ const sections=[
   ['Bake',['bread','berryBread','snowPie']],
   ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron']],
   ['Weave',['thread','cloth','brocade']],
-  ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','lining']],
+  ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','lining','guardianAmulet']],
   ['Cook',['campfire','pot','jam','jelly','stew']],
   ['Apiary',['apiary',...World.honeys]]
 ]
@@ -962,7 +963,7 @@ class Craft extends Book {
         if(why&&why!=='Owned'){
           const shortage=ingredients.filter(([k,n])=>World.stock(s,k)<n).map(([k,n])=>(n-World.stock(s,k))+' '+World.title(k))
           const gate=World.recipes[key][3]
-          const location={apiary:'Apiary',bench:'Build',workshop:'Build',spindle:'Build',carpenter:'Build',loom:'Build',artisan:'Build',furnace:'Fuel & Forge',pot:'Cook',craftHouse:'Build',oven:'Build',millstone:'Build'}
+          const location={apiary:'Apiary',bench:'Build',workshop:'Build',spindle:'Build',carpenter:'Build',loom:'Build',artisan:'Build',furnace:'Fuel & Forge',pot:'Cook',craftHouse:'Build',oven:'Build',millstone:'Build',enchant:'Build'}
           this.note=why.startsWith('Short')?'Need '+shortage.join(', '):why+(gate&&!s[gate]?' • '+location[gate]:'')
           this.redraw()
         }else{
@@ -1033,8 +1034,9 @@ class Interior extends View {
     }else if(World.beds.includes(id)) this.sleep()
     else if(id==='millstone') this.open(2)
     else if(id==='oven') this.open(3)
-    else if(id==='alchemy'||id==='enchant'){
-      this.note=id==='alchemy'?'Alchemy • No potion recipes yet':'Tier I • No enchantment recipes yet'
+    else if(id==='enchant') this.open(6)
+    else if(id==='alchemy'){
+      this.note='Alchemy • No potion recipes yet'
       this.redraw()
     }
     else if(['anvil','loom','bench','spindle','furnace'].includes(id)) this.open({furnace:4,anvil:0,loom:5,bench:2,spindle:5}[id])
@@ -1138,7 +1140,7 @@ class Chart extends Sheet {
       const color=t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(s.undefeated?.[key]){
-        this.label(px,py,'!',16,'#ffdf62')
+        this.label(px,py,s.pendingGuardian===key?'✓':'!',16,'#ffdf62')
         continue
       }
       if(step>=6&&!t.wait&&(World.drops[t.k]||World.rarePlants.includes(t.k))&&(x!==s.x||y!==s.y)){
@@ -1159,7 +1161,7 @@ class Chart extends Sheet {
       this.my+=Math.round((pt.y-cy)/step)
       this.redraw()
     })
-    this.label(cx,h-65,'◆ '+s.x+', '+s.y+'   H Home   •   '+(s.undefeated?'! Undefeated':'Tap to pan'),13,white,a)
+    this.label(cx,h-65,'◆ '+s.x+', '+s.y+'   H Home   •   '+(s.pendingGuardian?'✓ Reward ready':s.undefeated?'! Undefeated':'Tap to pan'),13,white,a)
     const actions=[['Zoom',()=>{this.zoom=(this.zoom+1)%4;this.redraw()}],
       ['Me',()=>{this.mx=s.x;this.my=s.y;this.redraw()}],
       ['Recall 80 MP',()=>{const msg=World.act(s,'recall');save();this.close(msg)}]]

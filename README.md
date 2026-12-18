@@ -1,5 +1,20 @@
 # EVERCRAFT
 
+## v0.0.26 • 2026-12-17
+[Play Evercraft](https://bekw-code.github.io/Evercraft/)
+
+Every rare harvest now wakes a guardian. Defeat each regional guardian to receive its original rare material and a unique component.
+
+| Biome | Guardian | Key component |
+|---|---|---|
+| Forest | Mycelial Monarch | Mycelial Heart |
+| Tundra | Winter Widow | Winter Heart |
+| Windlands | Gale Talon | Gale Core |
+
+At a built enchantment table or via Craft → Gear, combine one of each component to make the Guardian Amulet. It equips automatically. Toggle it in Bag → Gear. Wearing it makes damage from Spike exactly zero. Other enemies remain dangerous. Spike retains 10,000 HP and now hits much harder. Gather only when ready. Failed encounters stay marked on the map. Rare sites return after 30–50 game days. Old rare materials remain yours, but the new components must be earned.
+
+Defeating Spike records victory and leaves the world playable. The planned combat, commerce and automation era beyond Spike is future development.
+
 ## v0.0.25 • 2026-12-17
 Two legendary harvests now trigger battles. The map keeps an exclamation mark after an unsuccessful attempt. Victory leaves the world playable.
 

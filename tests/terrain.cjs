@@ -9,7 +9,7 @@ for(const [zone,kind] of [[0,'thorns'],[1,'thorns'],[1,'quicksand']]){
     const t=W.tile(s,x,y)
     if(t.zone!==zone||t.k!==kind) continue
     for(const [i,j] of [[1,0],[0,1],[-1,0],[0,-1]]){
-      if(W.tile(s,x-i,y-j).k!=='ground') continue
+      if(W.tile(s,x-i,y-j).k!=='ground'||W.tile(s,x-i,y-j).zone!==zone) continue
       dx=i;dy=j;s.x=x-i;s.y=y-j
       s.seen[s.x+','+s.y]=s.seen[x+','+y]=true
       break search
@@ -22,19 +22,40 @@ for(const [zone,kind] of [[0,'thorns'],[1,'thorns'],[1,'quicksand']]){
   assert.notEqual(W.tile(round(old)).k,kind)
   const move=()=>W.act(s,'move',dx,dy)
   const before=structuredClone(s)
-  assert.match(move(),/sickle|Equip shovel/)
+  assert.match(move(),/sickle|Equip copper shovel/)
+  if(zone&&kind==='thorns'){
+    before.hp-=4
+    before.turn++
+  }
   assert.deepEqual(s,before)
+  function make(id){
+    s.x=s.y=0
+    Object.assign(s,W.price(s,id))
+    assert.equal(W.need(s,id),'')
+    W.craft(s,id)
+    s.x=x-dx;s.y=y-dy
+  }
+  if(zone) for(const id of ['shack','bench','workshop','furnace']) make(id)
   if(kind==='thorns'){
     Object.assign(s,W.price(s,'sickle'))
     W.act(s,'sickle')
-    assert(s.sickle&&!s.bench&&!s.furnace)
+    assert(s.sickle&&(zone||!s.bench&&!s.furnace))
     assert.equal(W.gatherTool(s,'thorns'),'sickle')
     assert.equal(W.gatherTool(s,'wheat'),'')
+    if(zone){
+      assert.match(move(),/copper sickle/)
+      make('copperSickle')
+    }
     s=round(s)
     assert.match(move(),/Cut/)
     assert.deepEqual([s.sticks,s.fiber],[1,2])
   }else{
     W.equip(s,'Shovel')
+    s.stones=3
+    assert.match(move(),/copper shovel/)
+    make('copperShovel')
+    assert.match(move(),/copper shovel/)
+    W.equip(s,'copperShovel')
     s.stones=2
     assert.match(move(),/3 stones/)
     assert.equal(s.stones,2)

@@ -103,3 +103,6 @@ Added discoverable Glow Cap and Frost Bloom plants, updated four honey jars and 
 
 ## v0.0.22 • 2026-12-17
 Raised mimic frequency from 1% to 1.25%. Combat strength and rewards are unchanged.
+
+## v0.0.23 • 2026-12-17
+Added continuous meadow and forest borders, tiered thorn damage and loot, metal shovel fills, snowberries, costlier lining, sliding ice, cleats, the iron-pick Ice Wall and Windlands. Guaranteed a stone with every successful ore strike. Updated map colors, terrain migration and offline cache.

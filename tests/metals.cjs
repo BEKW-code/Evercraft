@@ -23,8 +23,9 @@ function mine(k,start,amount){
   const pos=s.x+','+s.y
   s.st=80
   for(let i=1;i<=5;i++){
-    const before=s[k]
+    const before=s[k],stones=s.stones
     W.act(s,'gather')
+    assert.equal(s.stones,stones+1)
     assert.equal(s[k]-before,amount+Math.floor((s.skill[k]-1)/12))
     reload()
     assert.equal(s.mined[pos],i)
@@ -40,7 +41,9 @@ make('furnace')
 assert(s.rooms.workshop.includes('furnace'))
 mine('copperOre',48,3)
 mine('copperOre',48,3)
-for(let i=0;i<4;i++) make('copper')
+mine('copperOre',48,3)
+mine('copperOre',48,3)
+for(let i=0;i<10;i++) make('copper')
 make('drill')
 s.x=143
 assert.match(W.act(s,'move',1,0),/cold/)

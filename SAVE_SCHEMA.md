@@ -76,3 +76,8 @@ The v12 slot gains terrainVersion 1. Legacy saves without this field initialize 
 
 ## Flora extension • v0.0.21
 Schema 12 adds floraVersion 1. Missing extension on old saves initializes absent glowCap and frostBloom counters to zero in the pack and every chest. Both use nonnegative integer stack validation. Plant positions derive from the seed. The existing used table records the next harvest day.
+
+## v0.0.23 • 2026-12-17
+Keep evercraft-v12. terrainVersion 2 adds boolean cleats and extends cleared to border tiles and winter thorns. Cleats use carried gear and chest storage. Keep cloudberries and highlandHoney as inventory IDs. Zone 2 represents Windlands and zone 3 remains Tundra. Terrain and resource locations change with the new rings. Existing depletion, chests, equipment, harvest history and clearings persist.
+
+Migrate terrainVersion 1 on read. Open a new blocking tile underneath the player. Return uninsulated travelers caught in the new Tundra to home. An active fight retains its old terrain at legacySite until departure, with safe return after victory if the site became too cold. A legacy ore encounter without room for both rewards leaves the strike unspent. No key reset required.

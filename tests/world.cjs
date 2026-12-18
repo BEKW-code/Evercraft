@@ -4,7 +4,7 @@ const s=W.start()
 s.seed=4321
 s.tool='Shovel'
 function find(k,zone=0){
-  for(let y=0;y<160;y++) for(let x=0;x<160;x++){
+  for(let y=0;y<220;y++) for(let x=0;x<220;x++){
     const t=W.tile(s,x,y)
     if(t.k===k&&t.zone===zone) return {x,y}
   }
@@ -72,16 +72,16 @@ assert.equal(s.flask,before)
 assert.equal(s.st,W.cap(s))
 act('move',1,0)
 assert.equal(s.x,water.x-1)
-s.x=143
+s.x=95
 s.y=0
-while(W.tile(s,144,s.y).k==='water') s.y++
+while(W.tile(s,96,s.y).k!=="ground") s.y++
 act('move',1,0)
-assert.equal(s.x,143)
+assert.equal(s.x,95)
 s.wood=2
 s.fiber=5
 s.lining=s.insulated=true
 act('move',1,0)
-assert.equal(s.x,144)
+assert.equal(s.x,96)
 assert.deepEqual(W.parse(JSON.stringify(s)),s)
 const old={x:0,y:0,hp:100,st:100,mp:100,xp:3,seed:321,food:3,water:1,sticks:2,stones:2,turn:10,used:{'1,2':true},outfit:'BDUs',tool:'Hammer'}
 assert.throws(()=>W.parse(JSON.stringify(old)))
@@ -234,7 +234,7 @@ for(const [kind,item,tool,n] of [
   assert.equal(auto.turn,turn+1)
 }
 for(const [id,[,bill]] of Object.entries(W.recipes)){
-  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(W.structures.includes(id)?20:2)*n,id)
+  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:2)*n,id)
 }
 console.log('Automatic tools and tier pricing passed')
 assert.deepEqual(W.structures,['shack','bench','chest','workshop'])

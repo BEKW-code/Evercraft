@@ -1,5 +1,22 @@
 # EVERCRAFT
 
+## v0.0.23 • 2026-12-17
+[Play Evercraft](https://bekw-code.github.io/Evercraft/)
+
+Walk into a barrier to work on it. Step again to cross the permanent opening. Cut your own route anywhere along each wall.
+
+| Region | Crossing |
+|---|---|
+| Meadow | A stone sickle cuts harmless thorns for 2 fiber and 1 stick. |
+| Forest | Carry a copper sickle to cut thorns safely. Otherwise they hit for 4 HP. Equip a copper shovel in Bag → Gear and carry 3 stones per sand pit. Iron tools also work. |
+| Tundra | Wear fur lining. Cut winter thorns with an iron sickle for 4 fiber and 2 thread. Contact without it costs 10 HP. Ice carries you straight to the far side or the next obstacle. Craft ice cleats under Tools and carry them for full traction. |
+| Ice Wall | Carry an iron pick to break through to Windlands. |
+| Windlands | Find wheat, wild roots and Storm bees here. |
+
+Each successful copper or iron strike gives **one stone** alongside the ore. Leave space for both. At zero Thrift, fur lining takes 60 cloth, 40 thread, 6 copper ingots and 4 Parts II at the loom. Previously crafted linings still work. Tundra fruit and jelly are now called snowberries and snowberry jelly.
+
+Old saves in the former Highlands without insulation return home safely with their gear. A fight there finishes first. See SAVE_SCHEMA.md for migration details.
+
 ## v0.0.22 • 2026-12-17
 Mimic encounters now average one in 80 eligible gathers. Glow Cap and Frost Bloom remain safe to pick.
 

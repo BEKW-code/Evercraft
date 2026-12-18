@@ -18,7 +18,7 @@ delete old.apiary
 for(const b of [old,...old.chests]) for(const k of W.honeys) delete b[k]
 assert.deepEqual(round(old),base)
 function locate(s,z){
-  for(let x=z*48;x<z*48+48;x++) for(let y=-47;y<=47;y++){
+  for(let x=z===2?192:z*48;x<(z===2?240:z*48+48);x++) for(let y=-47;y<=47;y++){
     if(W.tile(s,x,y).hive){
       s.x=x;s.y=y;s.seen[x+','+y]=true
       return

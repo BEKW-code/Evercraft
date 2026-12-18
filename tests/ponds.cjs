@@ -24,12 +24,12 @@ assert.deepEqual(W.parse(JSON.stringify(migrated)),migrated)
 const counts=[0,0,0,0],total=[0,0,0,0]
 for(let seed=1;seed<=16;seed++){
   s.seed=seed*17291
-  for(let y=-191;y<=191;y+=2) for(let x=-191;x<=191;x+=2){
+  for(let y=-239;y<=239;y+=2) for(let x=-239;x<=239;x+=2){
     const {k,zone}=W.tile(s,x,y)
     total[zone]++
     if(k==='water') counts[zone]++
   }
 }
-const rates=counts.map((n,i)=>n/total[i])
+const rates=[0,1,3,2].map(i=>counts[i]/total[i])
 assert(rates.every((r,i)=>r>0&&(!i||r<rates[i-1])))
 console.log('Ponds passed. Sampled water coverage (%)',rates.map(r=>(r*100).toFixed(2)))

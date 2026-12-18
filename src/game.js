@@ -204,7 +204,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.22   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.23   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -302,10 +302,31 @@ class Field extends View {
       }
     }})
   }
-  obstacle(layer,kind,x,y,w,h){
+  obstacle(layer,kind,x,y,w,h,zone){
+    if(kind==='ice'){
+      const sheet=this.add.image(x,y-h*.18,'atlas','ripples').setDisplaySize(w+1,h+1)
+      sheet.setTint(0xfaffff,0x91eaff,0x77cdfb,0xeaffff)
+      layer.add(sheet)
+      const gleam=this.add.graphics().fillStyle(0xe4feff,.4)
+      gleam.fillRect(x-w/2,y-h*.68,w+1,h+1)
+      gleam.lineStyle(2,0xffffff,.75)
+      for(const d of [-.2,0]) gleam.lineBetween(x+w*d,y,x+w*(d+.32),y-h*.37)
+      layer.add(gleam)
+      return
+    }
+    if(kind==='iceWall'){
+      const ridge=millImage(this,'deposit',x,y,w*1.2).setOrigin(.5,.86)
+      ridge.setTint(0xbcffff,0xffffff,0x579fff,0x9bf8ff)
+      layer.add(ridge)
+      layer.add(natureSprite(this,'frostBloom',x,y-h*.77,w*.7))
+      return
+    }
     const sand=kind==='quicksand'
     const size=Math.min(w*1.04,h*(sand?1.45:1.65))
-    layer.add(natureSprite(this,kind,x,y,size).setOrigin(.5,sand?.58:.88))
+    const bush=natureSprite(this,kind,x,y,size).setOrigin(.5,sand?.58:.88)
+    if(zone===3) bush.setTint(0x9cffff,0xffffff,0x5dbbff,0x92dbff)
+    else if(!sand&&zone===1) bush.setTint(0xff9999)
+    layer.add(bush)
   }
   pond(layer,a,b,x,y,w,h){
     // Join wet neighbours at tile boundaries. Only exposed edges get banks.
@@ -362,7 +383,7 @@ class Field extends View {
     save()
     if(tool&&result.startsWith('+')&&['tree','fiber','wheat','deposit','copperOre','ironOre'].includes(kind)
       && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.swing(tool,kind)
-    this.slide=moved?[dx,dy]:null
+    this.slide=moved||result.startsWith('Slid ')?[dx,dy]:null
     this.redraw()
   }
   target(i,j){
@@ -408,8 +429,8 @@ class Field extends View {
         const x=cx+i*stride+(i===0?(j===0?.36:.31)*stride:0),y=cy+j*depth
         const r=World.tile(s,s.x+i,s.y+j)
         if(r.k==='ground'||r.wait&&r.k!=='tree'&&!(r.k==='food'&&[0,3].includes(r.zone))) continue
-        if(r.k==='thorns'||r.k==='quicksand'){
-          this.obstacle(layer,r.k,cx+i*stride,y,stride,depth)
+        if(['thorns','quicksand','iceWall','ice'].includes(r.k)){
+          this.obstacle(layer,r.k,cx+i*stride,y,stride,depth,r.zone)
           continue
         }
         if(r.k==='water'){
@@ -466,7 +487,7 @@ class Field extends View {
     this.context=!s.x&&!s.y?'rest':s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
     const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
     const colony=t.hive&&World.bees[t.zone]
-    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+(5-(s.mined[s.x+','+s.y]||0))+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+(5-(s.mined[s.x+','+s.y]||0))+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?'Ice sheet • Cleats give traction':t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)
@@ -634,6 +655,7 @@ const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lini
 const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
   if(craftFrames.includes(id)) return craftSprite(scene,id,x,y,size)
+  if(id==='cleats') return millImage(scene,'parts',x,y,size).setTint(0x97eaff)
   if(id==='sickle') return metalImage(scene,'ironSickle',x,y,size).setTint(0xb0aaa0)
   if(World.honeys.includes(id)||World.rarePlants.includes(id)) return natureSprite(scene,id,x,y,size)
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
@@ -1105,7 +1127,7 @@ class Chart extends Sheet {
       const [px,py]=point(x,y)
       if(!visible(px,py)) continue
       const t=World.tile(s,x,y)
-      const color=t.k==='thorns'?0xb54159:t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
+      const color=t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(step>=6&&!t.wait&&(World.drops[t.k]||World.rarePlants.includes(t.k))&&(x!==s.x||y!==s.y)){
         const idx=t.k==='food'?[7,10,11,12][t.zone]:frames[t.k]

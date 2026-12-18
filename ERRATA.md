@@ -119,3 +119,6 @@ EC-0028 • Recurrence of EC-0027. Four honey jars still used block graphics aft
 
 ## v0.0.22 • 2026-12-17
 EC-0029 • I missed the requested mimic increase during the v0.0.21 flora release. The rate stayed at 1%. Corrected to 1.25% and verified 125 encounters across 10,000 evenly spaced rolls, including separate boundary checks. Check mid-build requests against the release diff before publication.
+
+## v0.0.23 • 2026-12-17
+EC-0030 • Pre-release migration failed for v0.0.22 saves. The honey stack ID was derived from the renamed Highlands label, so the parser expected windlandsHoney in old inventories. Fixed before publication by freezing all four honey IDs independently of display names. Verified old and new item lists are identical, retained stored counts and tested seven old positions with and without encounters. Added regression checks in tests/traversal.cjs. Resolved.

@@ -13,7 +13,8 @@ const World = (() => {
     pick:['Stone pick',{sticks:2,stones:4,fiber:1},'Mine outcrops'],
     sickle:['Stone sickle',{sticks:1,stones:3,fiber:1},'Cut thorn thickets'],
     knife:['Stone knife',{sticks:1,stones:2,fiber:1},'Triple fiber yield'],
-    lining:['Coat lining',{cloth:3,thread:2},'Enter the tundra','loom'],
+    cleats:['Ice cleats',{iron:2,parts3:1,cloth:1},'Walk on ice while carried','artisan'],
+    lining:['Fur lining',{cloth:3,thread:2,copper:3,parts2:2},'Enter the tundra','loom'],
     shack:['Shack',{sticks:6,stones:4,fiber:4},'+20 max stamina'],
     bench:['Crude bench',{wood:4,sticks:3,stones:2,fiber:3},'Saw lumber • cut stone'],
     chest:['Chest',{wood:3,sticks:2,fiber:2},'Store 10 stacks or gear'],
@@ -54,7 +55,7 @@ const World = (() => {
     pot:['Copper pot',{copper:1,parts2:1,masonry2:1},'Unlock cooking','furnace'],
     campfire:['Campfire',{stones:3,sticks:3},'Home cooking fire'],
     jam:['Berry jam',{berries:2,kindling:1},'','pot'],
-    jelly:['Cloudberry jelly',{cloudberries:2,kindling:1},'','pot'],
+    jelly:['Snowberry jelly',{cloudberries:2,kindling:1},'','pot'],
     stew:['Root stew',{roots:1,mushrooms:1,kindling:1},'','pot'],
     straw:['Straw pallet',{sticks:2,fiber:5},'Sleep • +10 stamina'],
     timber:['Wooden bed',{lumber:4,thread:3},'Sleep • +25 stamina','spindle'],
@@ -70,10 +71,11 @@ const World = (() => {
   const bees=[
     {name:'Clover bees',land:'Meadow',sting:0,food:[24,24],color:0xffbc32},
     {name:'Thorn bees',land:'Forest',sting:8,food:[12,60],color:0x8ed15b},
-    {name:'Storm bees',land:'Highland',sting:18,food:[40,18],color:0xbd96ff},
+    {name:'Storm bees',land:'Windlands',sting:18,food:[40,18],color:0xbd96ff},
     {name:'Frost bees',land:'Tundra',sting:34,food:[55,35],color:0x77deff}
   ]
-  const honeys=bees.map(b=>b.land.toLowerCase()+'Honey')
+  // Save IDs stay fixed when biome labels change.
+  const honeys=['meadowHoney','forestHoney','highlandHoney','tundraHoney']
   const nutrition={...dishes,...baked}
   recipes.apiary=['Apiary',{lumber:10,parts:4,cloth:2},'House four queens','carpenter']
   honeys.forEach((id,i)=>{
@@ -117,15 +119,18 @@ const World = (() => {
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
   const outputs={grain:4,bread:2,berryBread:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
-  const title=id=>recipes[id]?.[0]||({glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
+  const title=id=>recipes[id]?.[0]||({cloudberries:'Snowberries',glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
-    return Object.fromEntries(Object.entries(bill).map(([k,n])=>[k,(structures.includes(id)?20:2)*Math.max(1,n-s.perks.thrift)]))
+    return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
+      const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
+      return [k,(tenfold?20:2)*Math.max(1,n-s.perks.thrift)]
+    }))
   }
   const outfits=['robe','uniform','bibs']
   const structures=['shack','bench','chest','workshop']
   const cooking=['campfire','pot']
-  const implementsList=['axe','pick','knife','sickle','steel','drill','shears',...metalTools]
+  const implementsList=['cleats','axe','pick','knife','sickle','steel','drill','shears',...metalTools]
   const home=s=>!s.x&&!s.y
   const seenKey=(x,y)=>x+','+y
   const recallCost=80
@@ -161,7 +166,7 @@ const World = (() => {
   const occupied=box=>usedSlots(box)+box.gear.length
   function discard(s,id){
     if(!implementsList.includes(id)||!carried(s).includes(id)||equipped(s,id)) return 'Keep equipped or starting gear'
-    if(id==='copperPick'&&(s.iron||s.ironOre||s.chests.some(b=>b.iron||b.ironOre)||metalTools.some(k=>k.startsWith('iron')&&s[k]))) return 'Needed for iron progress'
+    if(id==='copperPick'&&(s.cleats||s.iron||s.ironOre||s.chests.some(b=>b.iron||b.ironOre)||metalTools.some(k=>k.startsWith('iron')&&s[k]))) return 'Needed for iron progress'
     s[id]=false
     return 'Discarded '+title(id)
   }
@@ -330,7 +335,7 @@ const World = (() => {
     return gatherTools[kind]?.find(id=>(id===s.tool||s[id]===true)&&storedIn(s,id)<0)||''
   }
   const drops={wheat:['wheat',5],copperOre:['copperOre',0],ironOre:['ironOre',0],stick:['sticks',3],stone:['stones',0],deposit:['stones',0],tree:['wood',14],fiber:['fiber',5],food:['food',4]}
-  const foods = ['Berries','Mushrooms','Wild roots','Cloudberries']
+  const foods = ['Berries','Mushrooms','Wild roots','Snowberries']
   const dirs = [[1,0],[-1,0],[0,1],[0,-1]]
   const threshold=n=>25*n+5*n*n
   const level=s=>Math.floor((Math.sqrt(625+20*s.xp)-25)/10)
@@ -378,7 +383,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:12,floraVersion:1,terrainVersion:1,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,floraVersion:1,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -411,6 +416,22 @@ const World = (() => {
   // Two short runs per pond cell, outside the widest possible shoreline.
   // Leave the perimeter and the opening area walkable in every seed.
   function barrier(s,x,y){
+    const radius=Math.max(Math.abs(x),Math.abs(y))
+    if(radius===47||radius===94) return 'thorns'
+    if(radius===95) return 'quicksand'
+    if(radius===191) return 'iceWall'
+    if(radius>=96){
+      if(radius<100||radius>187) return ''
+      const a=Math.floor(x/16),b=Math.floor(y/16)
+      const u=x-a*16,v=y-b*16
+      // Dry margins keep every sheet bypassable. A slide always terminates.
+      if(u>=4&&u<=10&&v>=5&&v<=9&&roll(s,a+912,b-71)<.52) return 'ice'
+      if(v===2&&u>=3&&u<=10) return 'thorns'
+      return ''
+    }
+    return oldBarrier(s,x,y)
+  }
+  function oldBarrier(s,x,y){
     const d=Math.max(Math.abs(x),Math.abs(y))
     if(d<11||d>=96) return ''
     const a=Math.floor(x/16),b=Math.floor((y+8)/16)
@@ -423,11 +444,22 @@ const World = (() => {
   }
   function tile(s,x=s.x,y=s.y){
     const r=roll(s,x,y),key=x+','+y
-    const zone=Math.min(3,Math.floor(Math.max(Math.abs(x),Math.abs(y))/48))
+    const radius=Math.max(Math.abs(x),Math.abs(y))
+    const legacy=s.legacySite===key
+    const zone=legacy?Math.min(3,Math.floor(radius/48)):radius<48?0:radius<96?1:radius<192?3:2
+    const biome=['Meadow','Forest','Windlands','Tundra'][zone]
     let k=!x&&!y?'home':r<.044?'ground':r<.085?'food':r<.12?'stone':r<.133?'deposit':isTree(r)?'tree':r<.247?'fiber':r<.285?'stick':'ground'
-    if((x||y)&&flooded(s,x,y)) return {k:'water',zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],name:'Water',wait:0,nearby:false}
-    const block=!s.cleared?.[key]&&!s.used[key]&&barrier(s,x,y)
-    if(block) return {k:block,zone,biome:zone?'Forest':'Meadow',name:block==='thorns'?'Thorn thicket':'Quicksand',wait:0,nearby:false}
+    const wall=[47,94,95,191].includes(radius)
+    if(!legacy&&!s.cleared?.[key]&&(wall||!s.used[key]&&!s.mined[key])){
+      const block=barrier(s,x,y)
+      if(block){
+        const name=block==='thorns'?['Thorn thicket','Forest thorns','','Winter thorns'][zone]:
+          block==='iceWall'?'Ice Wall':block==='ice'?'Ice sheet':'Quicksand'
+        return {k:block,zone,biome,name,wait:0,nearby:false}
+      }
+    }
+    if(!legacy&&wall) return {k:'ground',zone,biome,name:'Passage',wait:0,nearby:false}
+    if((x||y)&&flooded(s,x,y)) return {k:'water',zone,biome,name:'Water',wait:0,nearby:false}
     // Only convert previously bare ground, preserving explored resources.
     if(r>=.37&&r<.385){
       if(zone===1) k='copperOre'
@@ -460,7 +492,7 @@ const World = (() => {
     const name=rarePlants.includes(k)||k.endsWith('Ore')?title(k):k==='food'?foods[zone]:k==='deposit'?'Outcrop':k[0].toUpperCase()+k.slice(1)
     // Independent seed channel keeps the same hive on a regrown tree.
     const hive=k==='tree'&&!wait&&roll(s,x+4813,y-9929)<.10
-    return {k,hive,zone,biome:['Meadow','Forest','Highlands','Tundra'][zone],name,wait,nearby}
+    return {k,hive,zone,biome,name,wait,nearby}
   }
   function viable(s){
     // Check reachability, not just counts across a pond.
@@ -492,7 +524,7 @@ const World = (() => {
     const distance=Math.max(Math.abs(s.x),Math.abs(s.y))
     const power=id=>id.startsWith('iron')?20:id.startsWith('copper')?14:
       ['steel','drill','shears'].includes(id)?11:implementsList.includes(id)?8:5
-    const weapon=carried(s).filter(id=>id===s.tool||implementsList.includes(id))
+    const weapon=carried(s).filter(id=>id!=='cleats'&&(id===s.tool||implementsList.includes(id)))
       .sort((a,b)=>power(b)-power(a))[0]
     const defense=(s.worn?2:0)+(s.insulated?3:0)
     const hit=5+zone*5+Math.floor(distance/12)
@@ -519,7 +551,14 @@ const World = (() => {
       if(s.fight<=0){
         delete s.fight
         // Complete the original harvest exactly once, without another roll.
-        return foe.name+' defeated • '+act(s,'gather',0,0,()=>1,true)
+        const result=foe.name+' defeated • '+act(s,'gather',0,0,()=>1,true)
+        if(s.legacySite&&!s.insulated&&tile({...s,legacySite:undefined}).zone===3){
+          delete s.legacySite
+          s.x=s.y=0
+          reveal(s)
+          return result+' • Home before the cold'
+        }
+        return result
       }
       note='Hit for '+foe.attack
     }else return 'Fight, eat or recall'
@@ -527,6 +566,7 @@ const World = (() => {
     s.hp-=foe.damage
     if(s.hp>0) return note+' • Took '+foe.damage
     delete s.fight
+    delete s.legacySite
     s.x=s.y=0
     s.hp=1
     reveal(s)
@@ -562,12 +602,26 @@ const World = (() => {
       s.st+=gainST
       return title(meal)+' • +'+gainHP+' HP +'+gainST+' ST • 4s'
   }
+  function prick(s,winter){
+    const hit=winter?10:4
+    s.hp-=hit
+    s.turn++
+    if(s.hp<=0){
+      s.hp=1
+      s.x=s.y=0
+      delete s.legacySite
+      reveal(s)
+      return 'Thorns! Home • 1 HP'
+    }
+    return '−'+hit+' HP • Need '+(winter?'iron':'copper')+' sickle'
+  }
   function act(s,key,dx,dy,random=Math.random,defeated=false){
     if(s.fight) return duel(s,key)
     let t=tile(s)
     if(key==='recall'){
       if(home(s)) return 'Already home'
       if(s.mp<recallCost) return 'Need 80 mana'
+      delete s.legacySite
       s.mp-=recallCost
       s.turn++
       s.x=s.y=0
@@ -580,32 +634,55 @@ const World = (() => {
       if(next.zone===3&&!s.insulated) return 'Too cold • Equip lining'
       if(next.k==='water') return 'Pond • Drink from shore'
       if(!s.st) return 'Exhausted • Tap Camp'
+      if(next.k==='iceWall'){
+        if(!carried(s).includes('ironPick')) return 'Ice Wall • Need iron pick'
+        s.cleared[seenKey(s.x+dx,s.y+dy)]=true
+        s.st--
+        s.turn++
+        return 'Ice Wall breached • Windlands'
+      }
       if(next.k==='thorns'||next.k==='quicksand'){
         const cut=next.k==='thorns'
         if(cut){
-          if(!gatherTool(s,'thorns')) return 'Thorns • Craft a stone sickle'
-          if(usedSlots(s)+Number(!s.fiber)+Number(!s.sticks)>slots(s)) return 'Make room for fiber and sticks'
-          if(!Number.isSafeInteger(s.fiber+2)||!Number.isSafeInteger(s.sticks+1)) return 'Stack full'
-          s.fiber+=2
-          s.sticks++
+          const blade=gatherTool(s,'thorns')
+          const winter=next.zone===3
+          if(!next.zone&&!blade) return 'Thorns • Craft a stone sickle'
+          if(next.zone&&blade!=='ironSickle'&&(winter||blade!=='copperSickle'))
+            return prick(s,winter)
+          const loot=winter?{fiber:4,thread:2}:{fiber:2,sticks:1}
+          if(usedSlots(s)+Object.keys(loot).filter(k=>!s[k]).length>slots(s)) return packFull
+          if(Object.entries(loot).some(([k,n])=>!Number.isSafeInteger(s[k]+n))) return 'Stack full'
+          for(const [k,n] of Object.entries(loot)) s[k]+=n
         }else{
-          if(!s.shovelHeld||!carried(s).includes(s.shovelHeld)) return 'Quicksand • Equip shovel in Gear'
+          if(!['copperShovel','ironShovel'].includes(s.shovelHeld)||!carried(s).includes(s.shovelHeld))
+            return 'Equip copper shovel in Gear'
           if(s.stones<3) return 'Quicksand • Need 3 stones'
           s.stones-=3
         }
         s.cleared[seenKey(s.x+dx,s.y+dy)]=true
         s.st--
         s.turn++
-        return cut?'Cut • +2 fiber +1 stick':'Filled • −3 stones'
+        if(!cut) return 'Filled • −3 stones'
+        return next.zone===3?'Cut • +4 fiber +2 thread':'Cut • +2 fiber +1 stick'
       }
-      s.x+=dx
-      s.y+=dy
-      s.survey+=reveal(s)
-      if(s.survey>=25){award(s,1);s.survey-=25}
-      if(s.perks.focus) s.mp=Math.min(mana(s),s.mp+s.perks.focus)
+      const sliding=next.k==='ice'&&!carried(s).includes('cleats')
+      delete s.legacySite
+      let steps=0
       s.st--
       s.turn++
-      return ''
+      do{
+        s.x+=dx
+        s.y+=dy
+        steps++
+        s.survey+=reveal(s)
+        if(s.survey>=25){award(s,1);s.survey-=25}
+        if(!sliding||next.k!=='ice') break
+        next=tile(s,s.x+dx,s.y+dy)
+        if(next.k==='thorns') return prick(s,true)
+        if(['water','iceWall','quicksand'].includes(next.k)) break
+      }while(true)
+      if(s.perks.focus) s.mp=Math.min(mana(s),s.mp+s.perks.focus)
+      return sliding?'Slid '+steps+' • Craft ice cleats':''
     }
     if(key==='rest'){
       if(s.x||s.y){
@@ -670,6 +747,11 @@ const World = (() => {
       const stack=item==='food'?crops[t.zone]:item
       if(full(s,stack)) return packFull
       if(!Number.isSafeInteger(s[stack]+count)) return 'Stack full'
+      const ore=t.k.endsWith('Ore')
+      if(ore){
+        if(usedSlots(s)+Number(!s[stack])+Number(!s.stones)>slots(s)) return 'Make room for ore and stones'
+        if(!Number.isSafeInteger(s.stones+1)) return 'Stack full'
+      }
       const honey=honeys[t.zone]
       if(t.hive&&!defeated){
         const extra=Number(!s.wood)+Number(!s[honey])
@@ -686,6 +768,7 @@ const World = (() => {
         s.mined[pos]=(s.mined[pos]||0)+1
         if(s.mined[pos]>=5) s.used[pos]=-1
       }else s.used[pos]=!time||t.k==='stick'&&!t.nearby?-1:s.day+time
+      if(ore) s.stones++
       s[stack]+=count
       s.skill[item]++
       s.st-=2
@@ -699,13 +782,14 @@ const World = (() => {
         const loot=(queen?'Queen! ':'')+'+1 '+title(honey)
         if(s.hp<=0){
           s.hp=1
+          delete s.legacySite
           s.x=s.y=0
           reveal(s)
           return 'Stung! Home 1 HP • '+loot
         }
         return '+'+count+' wood • '+loot+(b.sting?' • −'+b.sting+' HP':'')
       }
-      return '+'+count+' '+(item==='food'?t.name:title(item))+(s.skill[item]%12?'':' • Skill up')
+      return '+'+count+' '+(item==='food'?t.name:title(item))+(ore?' +1 stone':'')+(s.skill[item]%12?'':' • Skill up')
     }
     return craft(s,key)
   }
@@ -838,16 +922,26 @@ const World = (() => {
       s.shovelHeld=''
       s.cleared={}
       // Keep old saves playable even when a run crosses the hero or a fight.
-      if(barrier(s,s.x,s.y)) s.cleared[seenKey(s.x,s.y)]=true
+      if(oldBarrier(s,s.x,s.y)) s.cleared[seenKey(s.x,s.y)]=true
     }
-    check(s.terrainVersion===1&&typeof s.shovelHeld==='string')
+    if(s.terrainVersion===1){
+      s.terrainVersion=2
+      s.cleats=false
+      // Preserve the old encounter and its biome until the player leaves.
+      if(s.fight) s.legacySite=seenKey(s.x,s.y)
+      else if(tile(s).zone===3&&!s.insulated) s.x=s.y=0
+      else if(['thorns','quicksand','iceWall'].includes(tile(s).k)) s.cleared[seenKey(s.x,s.y)]=true
+    }
+    if(s.legacySite!==undefined) check(s.legacySite===seenKey(s.x,s.y)&&s.terrainVersion===2)
+    check(typeof s.cleats==='boolean'&&(!s.cleats||s.artisan&&s.furnace&&s.copperPick))
+    check(s.terrainVersion===2&&typeof s.shovelHeld==='string')
     check(!s.shovelHeld||s.shovelHeld.endsWith('Shovel')&&carried(s).includes(s.shovelHeld))
     check(s.cleared&&typeof s.cleared==='object'&&!Array.isArray(s.cleared))
     for(const [pos,value] of Object.entries(s.cleared)){
       const [x,y]=pos.split(',').map(Number)
       check(value===true&&Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&pos===seenKey(x,y)&&barrier(s,x,y))
     }
-    check(!['water','thorns','quicksand'].includes(tile(s).k)&&(s.insulated||tile(s).zone<3))
+    check(!['water','thorns','quicksand','iceWall'].includes(tile(s).k)&&(s.insulated||tile(s).zone<3))
     for(const [key,value] of Object.entries(s.used)){
       check(/^-?\d+,-?\d+$/.test(key))
       check(value===-1||valid(value))
@@ -857,7 +951,11 @@ const World = (() => {
       check(drops[t.k]&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
       const probe={...s,used:{...s.used},mined:{...s.mined},skill:{...s.skill}}
       delete probe.fight
-      check(act(probe,'gather',0,0,()=>1,true).startsWith('+'))
+      const reward=act(probe,'gather',0,0,()=>1,true)
+      // An old ore fight may predate the second stack. In that case the
+      // deposit stays untouched on victory until both drops fit.
+      check(reward.startsWith('+')||s.legacySite&&t.k.endsWith('Ore')&&
+        (reward==='Make room for ore and stones'||reward==='Stack full'))
     }
     return s
   }

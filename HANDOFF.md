@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-17 • v0.0.19
+# Evercraft • 2026-12-17 • v0.0.23
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -64,3 +64,6 @@ Run all 19 Node scripts. Local pass includes tests/flora.cjs for biome, spacing,
 
 ## v0.0.22 • 2026-12-17
 All 19 local Node scripts passed. tests/mimics.cjs checks the 1.25% threshold. tests/flora.cjs verifies safe rare harvests. No save migration.
+
+## v0.0.23 • 2026-12-17
+Run node tests/traversal.cjs, tests/terrain.cjs and the other Node scripts. Nineteen local scripts exited successfully including peace.cjs (helper), five fresh fine-axe journeys, menu geometry, ore rewards and migration. Also checked seven positions and encounters generated using the actual v0.0.22 world module. No full unaided run to Windlands. Local Chromium binary missing and remote browser unable to access localhost. Check visuals on device at home, craft menus, borders and ice, plus held movement and offline reload. Cleats reuse a tinted fittings icon, ice combines existing art and highlights. Review readability at Tank Mini size. Tune thorn damage, cleat price and stone yield after field reports.

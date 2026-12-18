@@ -2,7 +2,7 @@ const W=require('../src/world.js'),assert=require('node:assert/strict')
 function locate(k,z=0){
   const s=W.start()
   s.seed=4321
-  for(let x=z*48;x<(z+1)*48;x++) for(let y=0;y<48;y++){
+  for(let x=z===2?192:z*48;x<(z===2?240:(z+1)*48);x++) for(let y=0;y<48;y++){
     if(W.tile(s,x,y).k===k){s.seen[x+','+y]=true;return Object.assign(s,{x,y})}
   }
   throw Error(k)

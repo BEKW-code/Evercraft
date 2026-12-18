@@ -4,7 +4,7 @@ const round=s=>W.parse(JSON.stringify(s))
 const fresh=()=>Object.assign(W.start(),{seed:4321,outfit:'BDUs',wardrobe:['BDUs','Overalls'],st:10,mp:10})
 const s=fresh()
 function locate(s,match){
-  for(let y=0;y<160;y++) for(let x=0;x<160;x++){
+  for(let y=0;y<220;y++) for(let x=0;x<220;x++){
     Object.assign(s,{x,y})
     if(match(W.tile(s))) return
   }

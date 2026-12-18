@@ -82,6 +82,7 @@ const World = (() => {
     recipes[id]=[bees[i].land+' honey',{},'','apiary']
     nutrition[id]=bees[i].food
   })
+  for(const id of Object.keys(nutrition)) nutrition[id]=nutrition[id].map(n=>n/2)
   for(const [id,[hp,st]] of Object.entries(nutrition)) recipes[id][2]='+'+hp+' HP • +'+st+' ST'
   const houseStations=['oven','alchemy','enchant']
   const houseItems=['grain',...Object.keys(baked)]
@@ -124,7 +125,7 @@ const World = (() => {
     const bill=recipes[id][1]
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
-      return [k,(tenfold?20:2)*Math.max(1,n-s.perks.thrift)]
+      return [k,(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
     }))
   }
   const outfits=['robe','uniform','bibs']
@@ -529,7 +530,7 @@ const World = (() => {
     const defense=(s.worn?2:0)+(s.insulated?3:0)
     const hit=5+zone*5+Math.floor(distance/12)
     return {name:k==='food'?foragers[zone]:mimics[k],weapon,defense,
-      attack:weapon?power(weapon):3,damage:Math.max(1,hit-defense),
+      attack:weapon?power(weapon):3,damage:Math.round(1.2*Math.max(1,hit-defense)),
       max:14+zone*12+(k==='tree'||k==='deposit'?5:0)}
   }
   function duel(s,key){
@@ -588,6 +589,10 @@ const World = (() => {
     })
     return prepared[0]??meals.find(id=>s[id]>0)
   }
+  // Carry half points between servings while keeping movement and saves integral.
+  function serving(s,id){
+    return (nutrition[id]||[5,12.5]).map((n,i)=>n+((i?s.halfST:s.halfHP)?0.5:0))
+  }
   function eat(s,dx){
       if(s.st>=cap(s)&&s.hp>=health(s)) return 'HP and stamina full'
       if(s.nextMeal>Date.now()) return 'Digesting • '+Math.ceil((s.nextMeal-Date.now())/1000)+'s'
@@ -595,7 +600,10 @@ const World = (() => {
       if(!meals.includes(meal)||!s[meal]) return 'No food left'
       s[meal]--
       s.nextMeal=Date.now()+4000
-      const [hp,st]=nutrition[meal]||[10,25]
+      const values=serving(s,meal)
+      const [hp,st]=values.map(Math.floor)
+      s.halfHP=values[0]!==hp
+      s.halfST=values[1]!==st
       const gainHP=Math.min(hp,health(s)-s.hp),gainST=Math.min(st,cap(s)-s.st)
       s.hp+=gainHP
       s.mp=Math.min(mana(s),s.mp+8)
@@ -743,9 +751,13 @@ const World = (() => {
       const base=tool.startsWith('iron')?9:tool.startsWith('copper')?6:['steel','drill','shears'].includes(tool)?5:
         ['Hatchet','axe','pick','knife','sickle'].includes(tool)?3:
         ['Shovel','Hammer'].includes(tool)?2:1
-      const count=t.k==='stone'?base:base+Math.floor(s.skill[item]/12)+s.perks.harvest
+      const gross=t.k==='stone'?base:base+Math.floor(s.skill[item]/12)+s.perks.harvest
       const stack=item==='food'?crops[t.zone]:item
-      if(full(s,stack)) return packFull
+      // Round the first odd harvest up, then repay that half on the next odd one.
+      const crop=item==='food'||item==='wheat'
+      const carry='half_'+stack
+      const count=crop?(s[carry]?Math.floor:Math.ceil)(gross/2):gross
+      if(count&&full(s,stack)) return packFull
       if(!Number.isSafeInteger(s[stack]+count)) return 'Stack full'
       const ore=t.k.endsWith('Ore')
       if(ore){
@@ -769,6 +781,7 @@ const World = (() => {
         if(s.mined[pos]>=5) s.used[pos]=-1
       }else s.used[pos]=!time||t.k==='stick'&&!t.nearby?-1:s.day+time
       if(ore) s.stones++
+      if(crop&&gross%2) s[carry]=!s[carry]
       s[stack]+=count
       s.skill[item]++
       s.st-=2
@@ -789,6 +802,7 @@ const World = (() => {
         }
         return '+'+count+' wood • '+loot+(b.sting?' • −'+b.sting+' HP':'')
       }
+      if(!count) return 'No ripe food • Try another patch'
       return '+'+count+' '+(item==='food'?t.name:title(item))+(ore?' +1 stone':'')+(s.skill[item]%12?'':' • Skill up')
     }
     return craft(s,key)
@@ -799,6 +813,8 @@ const World = (() => {
     const check=b=>{if(!b) throw Error('Invalid save')}
     check(v&&typeof v==='object'&&v.used&&typeof v.used==='object'&&!Array.isArray(v.used))
     check(Array.isArray(v.chests))
+    for(const key of ['halfHP','halfST','half_wheat',...crops.map(id=>'half_'+id)])
+      check(!Object.hasOwn(v,key)||typeof v[key]==='boolean')
     if(v.version===4){
       let water=0
       for(const bag of [v,...v.chests]){
@@ -959,6 +975,6 @@ const World = (() => {
     }
     return s
   }
-  return {rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

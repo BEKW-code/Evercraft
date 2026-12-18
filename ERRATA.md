@@ -127,3 +127,5 @@ EC-0030 • Pre-release migration failed for v0.0.22 saves. The honey stack ID w
 EC-0031 • The bench bypassed Tier III milling. Added a Craft House Millstone prerequisite. Verified missing-station refusal and batch milling from chest stock. Resolved.
 
 EC-0032 • The previous balance commits left six test scripts expecting old yields, costs, healing or damage and kept the previous cache name. Updated assertions and bumped the worker version. Check balance changes against the full suite. Browser cache replacement still needs device verification.
+
+EC-0033 • 2026-12-17 • v0.0.24 wheat regression test searched the former Windlands ring and expected pre-balance yields. Test failed before finding wheat. Corrected the search region and verified 3 and 5 wheat with a total of 8 stored. Resolved. Review regional fixtures with terrain and economy changes, as in EC-0032.

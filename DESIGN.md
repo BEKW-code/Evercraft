@@ -122,3 +122,6 @@ Use square distance from home. The Meadow ends with thorns at 47. Forest thorns 
 
 ## v0.0.24 • 2026-12-17
 The millstone occupies the ninth Craft House space. Its parts and masonry cost four oven bills and its 50 iron ingots are fixed. Plain bread provides balanced recovery. Berry jam favors healing through berry bread and snowberry jelly favors stamina through pie. The Meadow has one seeded flower and Windlands has one feather candidate per 64×64 square, skipping occupied sites. Neither is edible. Both use the safe rare gather path and a seeded 30–50 day return.
+
+## v0.0.25 • Legendary harvests
+One randomized Meadow site per cycle, including eligible tiles beside home. Gather initiates combat. Spike has 10,000 HP and 80 base damage. Gale Talon has 1,800 HP and 32 base damage. Boss strikes by the player scale with level plus one. Berry bread or snowberry pie doubles those strikes for 20 turns or until sleep. Loss and recall preserve the site. Winning grants the material and starts a 30–50 day cooldown. Spike's first successful harvest wins the game and allows continued play.

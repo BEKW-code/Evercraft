@@ -32,15 +32,56 @@ for(const id of W.rarePlants){
   W.act(packed,'gather')
   assert.equal(JSON.stringify(packed),before)
   W.act(v,'gather',0,0,()=>assert.fail('No random drop'))
+  if(['unicornGrace','galeFeather'].includes(id)){
+    const pos=x+','+y
+    assert.equal(v.fight,id==='unicornGrace'?10000:1800)
+    assert.equal(v[id],0)
+    assert.throws(()=>reload({...v,fight:v.fight+1}))
+    const lost=reload(v)
+    lost.hp=1
+    W.act(lost,'attack')
+    assert(W.home(lost)&&reload(lost).undefeated[pos])
+    assert.equal(W.tile(lost,x,y).wait,0)
+    const retreat=reload(v)
+    retreat.mp=80
+    W.act(retreat,'recall')
+    assert(W.home(retreat)&&reload(retreat).undefeated[pos])
+    v.xp=W.threshold(100)
+    v.stats.hp=280
+    v.hp=W.health(v)-1
+    v.berryBread=1
+    const base=W.opponent(v).attack
+    W.act(v,'eat')
+    assert.equal(W.opponent(reload(v)).attack,base*2)
+    for(let i=0;i<12&&v.fight;i++) W.act(v,'attack')
+    assert(!v.fight&&!v.undefeated)
+    assert.equal(!!v.spikeWon,id==='unicornGrace')
+  }
   assert.equal(v[id],1)
   const delay=W.tile(reload(v)).wait
   if(['unicornGrace','galeFeather'].includes(id)) assert(delay>=30&&delay<=50)
   else assert.equal(delay,30)
   v.day+=delay-1
   assert.equal(W.tile(v).wait,1)
-  v.day++
+  v.x=v.y=0
+  W.act(v,"rest")
+  if(id==="unicornGrace") assert.notEqual(W.tile(reload(v),x,y).k,id)
   assert.equal(W.tile(v).wait,0)
   v.x=v.y=0
   W.transfer(v,0,id,true,true)
   assert.equal(reload(v).chests[0][id],1)
 }
+// Simulate independent worlds without altering the live random stream.
+let adjacent=false
+const sites=new Set()
+for(let seed=1;seed<=30000&&!adjacent;seed++){
+  const world={...fresh,seed}
+  for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    if(W.tile(world,x,y).k==='unicornGrace') adjacent=true
+  }
+  if(seed<=10){
+    for(let x=-46;x<=46;x++) for(let y=-46;y<=46;y++)
+      if(W.tile(world,x,y).k==='unicornGrace') sites.add(x+','+y)
+  }
+}
+assert(adjacent&&sites.size>1)

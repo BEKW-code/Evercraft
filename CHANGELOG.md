@@ -109,3 +109,6 @@ Added continuous meadow and forest borders, tiered thorn damage and loot, metal 
 
 ## v0.0.24 • 2026-12-17
 Added the Millstone, flour, preserve baking, snowberry pie, Unicorn’s Grace and Gale Feather. Includes the crop, recovery, cooking cost and mimic damage changes from the previous balance commits in the offline cache update.
+
+## v0.0.25 • 2026-12-17
+Added Spike and Gale Talon as harvest encounters. Persistent undefeated markers, a victory flag and seeded Meadow relocation after regrowth. Updated offline cache.

@@ -388,7 +388,7 @@ const World = (() => {
   const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
   function start(){
-    let s = {...emptyBag(),version:12,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -447,18 +447,20 @@ const World = (() => {
     if(u<start||u>=start+8) return ''
     return d>=48&&((v===1)===(roll(s,a+43,b-616)<.5))?'quicksand':'thorns'
   }
-  // One flower per Meadow. Search a seeded permutation of the inner square
-  // so even small worlds have a find. Ignore harvest state when choosing it.
+  // A seeded permutation visits every interior tile. Preserve the original
+  // permutation only for a site already seen or harvested in a legacy save.
   const meadowSites=new WeakMap()
   function meadowSite(s){
-    const cached=meadowSites.get(s)
-    if(cached?.seed===s.seed) return cached.key
-    const start=Math.floor(3721*roll(s,2701,903))
-    for(let i=0;i<3721;i++){
-      const n=(start+i*997)%3721,x=n%61-30,y=Math.floor(n/61)-30
-      if(Math.max(Math.abs(x),Math.abs(y))<14||roll(s,x,y)<.416||barrier(s,x,y)||flooded(s,x,y)) continue
-      const key=x+','+y
-      meadowSites.set(s,{seed:s.seed,key})
+    const cycle=s.spikeCycle,cached=meadowSites.get(s)
+    if(cached?.seed===s.seed&&cached.cycle===cycle) return cached.key
+    const old=cycle===undefined,side=old?61:93,count=side*side
+    const start=Math.floor(count*roll(s,2701+(cycle||0),903))
+    for(let i=0;i<count;i++){
+      const n=(start+i*997)%count,x=n%side-(side>>1),y=Math.floor(n/side)-(side>>1)
+      const key=seenKey(x,y)
+      if((old?Math.max(Math.abs(x),Math.abs(y))<14:(!x&&!y||s.cleared?.[key]||key===s.lastSpike))||
+         roll(s,x,y)<.416||barrier(s,x,y)||flooded(s,x,y)) continue
+      meadowSites.set(s,{seed:s.seed,cycle,key})
       return key
     }
   }
@@ -555,6 +557,13 @@ const World = (() => {
     const weapon=carried(s).filter(id=>id!=='cleats'&&(id===s.tool||implementsList.includes(id)))
       .sort((a,b)=>power(b)-power(a))[0]
     const defense=(s.worn?2:0)+(s.insulated?3:0)
+    if(treasures.includes(k)){
+      const spike=k==='unicornGrace'
+      const fed=s.feastUntil>s.turn
+      const attack=(weapon?power(weapon):3)*(1+level(s))*(fed?2:1)
+      return {name:spike?'Spike':'Gale Talon',boss:true,weapon,defense,attack,
+        damage:(spike?80:32)-defense,max:spike?10000:1800}
+    }
     const hit=5+zone*5+Math.floor(distance/12)
     return {name:k==='food'?foragers[zone]:mimics[k],weapon,defense,
       attack:weapon?power(weapon):3,damage:Math.round(1.2*Math.max(1,hit-defense)),
@@ -585,6 +594,14 @@ const World = (() => {
           s.x=s.y=0
           reveal(s)
           return result+' • Home before the cold'
+        }
+        if(foe.boss){
+          delete s.undefeated[seenKey(s.x,s.y)]
+          if(!Object.keys(s.undefeated).length) delete s.undefeated
+          if(tile(s).k==='unicornGrace'){
+            s.spikeWon=true
+            return 'Victory! +1 Unicorn’s Grace'
+          }
         }
         return result
       }
@@ -626,6 +643,7 @@ const World = (() => {
       const meal=dx??bestMeal(s)
       if(!meals.includes(meal)||!s[meal]) return 'No food left'
       s[meal]--
+      if(meal==='berryBread'||meal==='snowPie') s.feastUntil=s.turn+20
       s.nextMeal=Date.now()+4000
       const values=serving(s,meal)
       const [hp,st]=values.map(Math.floor)
@@ -727,6 +745,13 @@ const World = (() => {
         return 'Field camp • +12 stamina'
       }
       s.day++
+      const site=meadowSite(s)
+      if(s.used[site]>0&&s.used[site]<=s.day){
+        delete s.used[site]
+        s.lastSpike=site
+        s.spikeCycle=(s.spikeCycle??0)+1
+      }
+      delete s.feastUntil
       s.rested=[0,10,25,45][bedRank(s)]
       s.nextMeal=0
       s.fullUntil=0
@@ -769,6 +794,13 @@ const World = (() => {
       if(rarePlants.includes(item)){
         if(full(s,item)) return packFull
         if(!Number.isSafeInteger(s[item]+1)) return 'Stack full'
+        if(treasures.includes(item)&&!defeated){
+          const foe=opponent(s)
+          s.undefeated??={}
+          s.undefeated[seenKey(s.x,s.y)]=true
+          s.fight=foe.max
+          return foe.name+' • You strike first'
+        }
         s[item]++
         const extra=treasures.includes(item)?Math.floor(21*roll(s,s.x+s.day,s.y-5521)):0
         s.used[seenKey(s.x,s.y)]=s.day+time+extra
@@ -995,9 +1027,30 @@ const World = (() => {
       check(/^-?\d+,-?\d+$/.test(key))
       check(value===-1||valid(value))
     }
+    if(Object.hasOwn(s,'lastSpike')){
+      check(typeof s.lastSpike==='string'&&valid(s.spikeCycle,1))
+      const [x,y]=s.lastSpike.split(',').map(Number)
+      check(seenKey(x,y)===s.lastSpike&&s.seen[s.lastSpike]===true&&Math.max(Math.abs(x),Math.abs(y))<47)
+    }
+    if(Object.hasOwn(s,'spikeCycle')) check(valid(s.spikeCycle))
+    else{
+      const prior=meadowSite(s)
+      if(!s.seen[prior]&&!s.used[prior]) s.spikeCycle=0
+    }
+    if(Object.hasOwn(s,'spikeWon')) check(s.spikeWon===true)
+    if(Object.hasOwn(s,'feastUntil')) check(valid(s.feastUntil)&&s.feastUntil<=s.turn+20)
+    if(Object.hasOwn(s,'undefeated')){
+      check(s.undefeated&&typeof s.undefeated==='object'&&!Array.isArray(s.undefeated))
+      for(const [pos,value] of Object.entries(s.undefeated)){
+        const [x,y]=pos.split(',').map(Number)
+        check(value===true&&s.seen[pos]===true&&pos===seenKey(x,y)&&Number.isSafeInteger(x)&&Number.isSafeInteger(y))
+        const site=tile(s,x,y)
+        check(treasures.includes(site.k)&&!site.wait)
+      }
+    }
     if(Object.hasOwn(s,'fight')){
       const t=tile(s)
-      check(drops[t.k]&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
+      check((drops[t.k]||treasures.includes(t.k)&&s.undefeated?.[seenKey(s.x,s.y)])&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
       const probe={...s,used:{...s.used},mined:{...s.mined},skill:{...s.skill}}
       delete probe.fight
       const reward=act(probe,'gather',0,0,()=>1,true)

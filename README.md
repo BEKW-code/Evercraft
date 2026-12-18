@@ -1,5 +1,8 @@
 # EVERCRAFT
 
+## v0.0.25 • 2026-12-17
+Two legendary harvests now trigger battles. The map keeps an exclamation mark after an unsuccessful attempt. Victory leaves the world playable.
+
 ## v0.0.24 • 2026-12-17
 [Play Evercraft](https://bekw-code.github.io/Evercraft/)
 

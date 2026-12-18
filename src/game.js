@@ -204,7 +204,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.24   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.25   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -541,7 +541,7 @@ class Battle extends View {
   constructor(){super('Battle')}
   create(){
     this.busy=false
-    this.note='Mimic! You strike first.'
+    this.note=World.opponent(state).boss?'You strike first.':'Mimic! You strike first.'
     this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.redraw()
     if(!this.reduced) this.tweens.add({targets:this.monster,scaleX:{from:.25,to:1},scaleY:{from:.1,to:1},duration:380,ease:'Back.Out'})
@@ -576,6 +576,13 @@ class Battle extends View {
   }
   creature(t,x,y,u){
     const k=t.k
+    if(k==='unicornGrace'||k==='galeFeather'){
+      this.profile=[.17,-12,.39,840]
+      const mob=this.add.container(x,y)
+      mob.add(this.add.image(0,0,k==='unicornGrace'?'spike':k).setDisplaySize(u,u))
+      if(!this.reduced) this.tweens.add({targets:mob,y:y-u*.05,duration:840,yoyo:true,repeat:-1,ease:'Sine.InOut'})
+      return mob
+    }
     const body=k.endsWith('Ore')||k==='wheat'?metalImage(this,k==='wheat'?'ripe':k,0,0,u):
       k==='deposit'?millImage(this,'deposit',0,0,u):this.sprite(0,0,k==='food'?[7,10,11,12][t.zone]:frames[k],u)
     const mob=this.add.container(x,y)
@@ -786,7 +793,7 @@ class Bag extends Book {
         this.label(x,y+b/2-29,'+'+hp+' HP  +'+st+' ST',12,mint,a-4)
       }
       return ()=>{
-        if(World.rarePlants.includes(k)) return this.changed(itemName(k)+' • '+({glowCap:'Rare forest mushroom',frostBloom:'Rare tundra flower',unicornGrace:'Meadow • Alchemy',galeFeather:'Windlands • Enchanting'})[k])
+        if(World.rarePlants.includes(k)) return this.changed(itemName(k)+' • '+({glowCap:'Rare forest mushroom',frostBloom:'Rare tundra flower',unicornGrace:'Meadow • Victory material',galeFeather:'Windlands • Enchanting'})[k])
         if(World.refined.includes(k)&&!World.meals.includes(k)) return this.changed(World.title(k)+' • '+World.recipes[k][2])
         if(vessel||World.meals.includes(k)){
           const msg=World.act(s,vessel?(World.near(s)?'fill':'drink'):'eat',k)
@@ -1130,6 +1137,10 @@ class Chart extends Sheet {
       const t=World.tile(s,x,y)
       const color=t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
+      if(s.undefeated?.[key]){
+        this.label(px,py,'!',16,'#ffdf62')
+        continue
+      }
       if(step>=6&&!t.wait&&(World.drops[t.k]||World.rarePlants.includes(t.k))&&(x!==s.x||y!==s.y)){
         const idx=t.k==='food'?[7,10,11,12][t.zone]:frames[t.k]
         if(World.rarePlants.includes(t.k)) natureSprite(this,t.k,px,py,step)
@@ -1148,7 +1159,7 @@ class Chart extends Sheet {
       this.my+=Math.round((pt.y-cy)/step)
       this.redraw()
     })
-    this.label(cx,h-65,'◆ '+s.x+', '+s.y+'   H Home   •   Tap to pan',13,white,a)
+    this.label(cx,h-65,'◆ '+s.x+', '+s.y+'   H Home   •   '+(s.undefeated?'! Undefeated':'Tap to pan'),13,white,a)
     const actions=[['Zoom',()=>{this.zoom=(this.zoom+1)%4;this.redraw()}],
       ['Me',()=>{this.mx=s.x;this.my=s.y;this.redraw()}],
       ['Recall 80 MP',()=>{const msg=World.act(s,'recall');save();this.close(msg)}]]
@@ -1188,7 +1199,7 @@ class Menu extends Sheet {
   }
   draw(){
     const {w,h,p}=this
-    this.frame('Camp menu')
+    this.frame(state.spikeWon?'Camp • Victory':'Camp menu')
     const options=[
       ['Save',()=>this.close(save()?'Saved':warning)],
       ['Load',()=>{try{state=World.parse(readSave());this.close('Loaded')}catch{this.note='No valid save';this.redraw()}}],

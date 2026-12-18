@@ -1,6 +1,6 @@
 // Paint once at startup. All icons use a 100-unit design grid.
 function paintHouse(textures){
-  for(const id of houseFrames){
+  for(const id of [...houseFrames,'spike']){
     const texture=textures.createCanvas(id,200,200),c=texture.getContext()
     c.scale(2,2)
     c.lineJoin=c.lineCap='round'
@@ -27,7 +27,28 @@ function paintHouse(textures){
       finish(...args)
     }
     oval(50,87,42,7,'#150c204d',null)
-    if(id==='millstone'){
+    if(id==='spike'){
+      const coat=shade(25,48,'#fffdea','#dfe9ff','#837da7'),mane=shade(8,48,'#fff5cf','#75c8ed','#43367d')
+      path([[73,38],[96,27,88,60,99,65],[85,63,84,57,82,51],[81,57],[73,38]],mane)
+      for(const x of [38,72,27,63]){
+        const d=x>50?9:-7
+        path([[x-5,50],[x+4,49],[x+d+3,73],[x+d,87],[x+d-6,87],[x+d-5,72],[x-5,50]],coat)
+        path([[x+d-6,83],[x+d+1,83],[x+d,90],[x+d-10,90],[x+d-6,83]],'#383353')
+        box(x+d-6,80,7,3,gold,ink,1)
+      }
+      path([[25,42],[42,21,50,47,65,36],[88,26,90,54,75,62],[59,58,49,71,27,62],[25,42]],coat)
+      oval(68,49,13,15,coat)
+      path([[22,41],[24,18,35,4,46,19],[51,30,48,32,57,39],[45,37,43,64,32,66],[18,69,12,55,22,41]],coat)
+      path([[29,17],[46,0,51,24,64,24],[56,27],[64,35],[47,32,46,23,41,22],[51,42],[38,38,38,21,29,17]],mane)
+      oval(34,51,11,14,coat,'#676689',1.5)
+      path([[34,17],[38,6],[39,23],[31,32],[17,44],[8,41],[8,35],[19,19],[34,17]],coat)
+      path([[18,23],[1,4],[24,19],[18,23]],gold,ink,1.5)
+      path([[20,19],[27,10,37,16,35,18],[25,19],[16,28],[20,19]],mane)
+      path([[19,27],[27,24],[24,29],[19,27]],'#139eb5',ink,1.5)
+      oval(12,37,2,1.5,ink,null)
+      path([[47,47],[51,53,57,53,61,49]],null,'#8486aa',1.5)
+      path([[62,44],[69,36,77,43,77,48]],null,'#fffbed',2)
+    }else if(id==='millstone'){
       const stone=shade(25,55,'#ffedbd','#9597a0','#44475c','#232138')
       box(13,57,74,29,wood,ink,4)
       for(const x of [19,72]) box(x,59,9,28,'#535169',ink,3)

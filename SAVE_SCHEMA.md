@@ -84,3 +84,6 @@ Migrate terrainVersion 1 on read. Open a new blocking tile underneath the player
 
 ## v0.0.24 • 2026-12-17
 Keep evercraft-v12 and terrainVersion 2. Migrate floraVersion 1 to 2 with millstone false and zero snowPie, unicornGrace and galeFeather in the pack and each chest. Validate station placement and counts. Keep grain as the flour ID. Rare returns use the existing absolute day in used. Optional halfHP, halfST and half_<crop> flags preserve rounding across reloads.
+
+## v0.0.25 • Additive v12 fields
+spikeCycle selects the seeded Meadow permutation. Absence retains a discovered legacy location. lastSpike excludes the preceding site on return. undefeated maps seen active boss positions to true. fight stores remaining HP. spikeWon records victory even if the item is stored. feastUntil is the exclusive turn limit for prepared food. Existing inventory and timers survive migration.

@@ -1,4 +1,4 @@
-# Evercraft • 2026-12-17 • v0.0.24
+# Evercraft • 2026-12-17 • v0.0.25
 
 [Play](https://bekw-code.github.io/Evercraft/) from main on Pages. Open index.html locally or use python3 -m http.server. HTTPS or localhost enables offline caching. Update the cache version and file list in sw.js with each release. A cached version may need a second reload after the worker updates.
 
@@ -70,3 +70,6 @@ Run node tests/traversal.cjs, tests/terrain.cjs and the other Node scripts. Nine
 
 ## v0.0.24 • 2026-12-17
 Checked 25 worlds from d7765cf for save migration and one Meadow flower each. Run all tests/*.cjs with Node. Check new canvas art beside the original frames at home, in the Craft House, field, map and bag on Tank Mini. Local Chromium executable missing, so visual comparison, touch play and offline refresh remain unverified. Test the 50-ingot grind in an unaided run. Alchemy and enchantment recipes remain future work.
+
+## v0.0.25 • 2026-12-17
+Verify natural discovery on device. No forced encounter or location hint. Node simulation checks include new worlds, defeat, recall, victory and persistence. The Chromium launcher lacks its executable. Check Spike's first-pass canvas art beside the original sprites, map markers, touch, offline reload and combat balance on hardware. Gale Talon uses the feather icon. Music deferred.

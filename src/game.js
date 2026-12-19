@@ -207,7 +207,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.27   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.28   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -384,7 +384,7 @@ class Field extends View {
     if(!moved){this.route=[];this.hold=null}
     if(k==='move'&&dx) this.face=dx
     save()
-    if(tool&&result.startsWith('+')&&['tree','fiber','wheat','deposit','copperOre','ironOre'].includes(kind)
+    if(tool&&(result.startsWith('+')||result.startsWith('Chop •'))&&['tree','fiber','wheat','deposit','copperOre','ironOre'].includes(kind)
       && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.swing(tool,kind)
     this.slide=moved||result.startsWith('Slid ')?[dx,dy]:null
     this.redraw()
@@ -490,7 +490,7 @@ class Field extends View {
     this.context=!s.x&&!s.y?'rest':s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
     const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
     const colony=t.hive&&World.bees[t.zone]
-    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+(5-(s.mined[s.x+','+s.y]||0))+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?'Ice sheet • Cleats give traction':t.k==='ground'?'Tap a resource to walk':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?'Ice sheet • Cleats give traction':t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)

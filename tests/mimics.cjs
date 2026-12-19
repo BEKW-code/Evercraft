@@ -39,9 +39,13 @@ assert.equal(W.act(tree,'move',1,0),'Fight, eat or recall')
 const before=tree.hp
 while(tree.fight) W.act(tree,'attack')
 assert.equal(tree.hp,before-2*W.opponent(tree).damage)
+assert.equal(tree.wood,0)
+assert.equal(tree.skill.wood,0)
+assert.equal(tree.turn,4)
+assert.equal(W.strikesLeft(round(tree)),1)
+roll(tree,1)
 assert.equal(tree.wood,3)
 assert.equal(tree.skill.wood,1)
-assert.equal(tree.turn,4)
 assert.equal(W.tile(round(tree)).wait,14)
 const sad=structuredClone(base)
 roll(sad)
@@ -55,10 +59,10 @@ roll(hungry)
 hungry.hp=30
 hungry.bread=1
 W.act(hungry,'eat')
-assert.equal(hungry.hp,65-W.opponent(hungry).damage)
+assert.equal(hungry.hp,60-W.opponent(hungry).damage)
 assert.equal(hungry.bread,0)
 W.act(hungry,'eat')
-assert.equal(hungry.hp,65-W.opponent(hungry).damage)
+assert.equal(hungry.hp,60-W.opponent(hungry).damage)
 hungry.mp=79
 W.act(hungry,'recall')
 assert(hungry.fight)
@@ -73,7 +77,7 @@ for(let z=0;z<4;z++){
   last=d
   s.insulated=true
   const hit=5+z*5+Math.floor(Math.max(s.x,s.y)/12)
-  assert.equal(W.opponent(s).damage,Math.round(1.2*Math.max(1,hit-W.opponent(s).defense)))
+  assert.equal(W.opponent(s).damage,Math.round(1.35*Math.max(1,hit-W.opponent(s).defense)))
   s.ironAxe=true
   assert.equal(W.opponent(s).attack,20)
   s.chests.push({gear:['ironAxe']})

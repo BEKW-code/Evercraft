@@ -22,7 +22,7 @@ function mine(k,start,amount){
   find(k,start)
   const pos=s.x+','+s.y
   s.st=80
-  for(let i=1;i<=5;i++){
+  for(let i=1;i<=W.mineStrikes(k);i++){
     const before=s[k],stones=s.stones
     W.act(s,'gather')
     assert.equal(s.stones,stones+1)
@@ -52,8 +52,8 @@ find('ironOre',144)
 assert.match(W.act(s,'gather'),/copper pick/)
 make('copperPick')
 assert.equal(W.gatherTool(s,'deposit'),'copperPick')
-mine('ironOre',144,6)
-mine('ironOre',144,6)
+mine('ironOre',144,2)
+mine('ironOre',144,2)
 for(let i=0;i<4;i++) make('iron')
 make('ironPick')
 mine('copperOre',48,9)
@@ -65,6 +65,7 @@ for(const metal of ['copper','iron']){
     assert.equal(W.gatherTool(s,type),metal+tool)
     find(type,0)
     const bonus=Math.floor(s.skill[W.drops[type][0]]/12)
+    if(type==='tree') W.act(s,'gather')
     assert.match(W.act(s,'gather'),new RegExp('^\\+'+((metal==='iron'?9:6)+bonus)+' '))
   }
 }

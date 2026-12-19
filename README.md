@@ -1,5 +1,12 @@
 # EVERCRAFT
 
+## v0.0.28 • 2026-12-18 • Earned Progression
+[Play Evercraft](https://bekw-code.github.io/Evercraft/)
+
+Regional guardian counter damage doubles (20/36/52 before armor); ordinary mimics use 1.35× post-armor damage instead of 1.2×. Spike and the worn Amulet remain unchanged. Trees take 2/3/4/5 chops from Meadow to Forest to Tundra to Windlands, with individual mimic rolls and a full wood harvest on the finishing chop. The field shows remaining strikes; partial chops survive saves. Copper and iron deposits take 6 and 8 strikes instead of 5. Iron ore base yield is 2 with copper pick or 3 with iron pick; practice and Harvest bonuses remain uncapped. Exhausted deposits stay gone.
+
+Raw foods restore 5 HP; jam 15, jelly and stew 20, bread 30, berry bread 40, snowberry pie 50. Stamina recovery, cooldowns, food buff and recipe station requirements are unchanged. The iron flask retains 50 sips; its recipe base is 500 iron instead of 1,000 (1,000 actual ingots before Thrift under the existing global 2× multiplier). Copper recipe and 20-sip capacity are unchanged.
+
 ## v0.0.27 • 2026-12-17
 [Play Evercraft](https://bekw-code.github.io/Evercraft/)
 

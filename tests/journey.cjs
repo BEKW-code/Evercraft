@@ -35,7 +35,11 @@ function journey(s,goal='steel'){
     walk(t=>t.k===k&&!t.wait)
     if(s.st<2) act('rest')
     const prev=s[item]
-    const result=act('gather')
+    let result=act('gather')
+    while(result.startsWith('Chop •')){
+      if(s.st<2) act('rest')
+      result=act('gather')
+    }
     assert(s[item]>prev,result)
   }
   function make(id){

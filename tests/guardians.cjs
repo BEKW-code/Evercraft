@@ -23,15 +23,15 @@ const bill=W.price(s,'guardianAmulet')
 a.deepEqual(bill,{mycelialHeart:1,winterHeart:1,galeCore:1})
 a.deepEqual(W.price({...s,perks:{thrift:99}},'guardianAmulet'),bill)
 a.match(W.need(s,'guardianAmulet'),/Short/)
-for(const [id,lv,tool] of [['glowCap',2,'copperAxe'],['frostBloom',4,'ironAxe'],['galeFeather',6,'ironAxe']]){
+for(const [id,lv,tool] of [['glowCap',2,'copperAxe'],['frostBloom',4,'ironAxe'],['galeFeather',10,'ironAxe']]){
   // Actual equipment, deliberately modest stats for the tier.
   s.x=s.y=0
-  s.xp=W.threshold(lv);s.stats.hp=lv;s.stats.st=s.stats.mp=0
+  s.xp=W.threshold(lv);s.stats.hp=lv*3;s.stats.st=s.stats.mp=0
   W.act(s,'rest')
   if(tool==='copperAxe'){
     for(const k of ['ironPick','ironAxe']) W.transfer(s,0,k,true)
   }else for(const k of ['ironPick','ironAxe']) if(!W.carried(s).includes(k)) W.transfer(s,0,k,false)
-  s.snowPie=3 // carried prepared meals, not food injected during combat
+  s.snowPie=5 // carried prepared meals, not food injected during combat
   const pos=locate(s,id),g=W.guardians[id]
   a.equal(W.opponent(s).max,g.max)
   a.equal(W.opponent(s).damage>0,true)
@@ -56,6 +56,12 @@ for(const [id,lv,tool] of [['glowCap',2,'copperAxe'],['frostBloom',4,'ironAxe'],
     for(let i=0;i<30&&half.fight;i++)W.act(half,'attack')
     a(W.home(half)&&half.undefeated[pos]&&!half[g.drop], 'Half-health unprepared iron assault must fail at level 4')
   }
+  // Prepared characters eat before the first strike; high damage requires HP investment.
+  W.act(s,'recall')
+  s.st-=1
+  W.act(s,'eat')
+  locate(s,id)
+  W.act(s,'gather')
   let strikes=0
   // Advance the clock by actual cooldown intervals; no infinite food.
   const realNow=Date.now;let now=realNow()
@@ -63,7 +69,7 @@ for(const [id,lv,tool] of [['glowCap',2,'copperAxe'],['frostBloom',4,'ironAxe'],
     Date.now=()=>now
     for(let i=0;i<100&&s.fight;i++){
       now+=4000
-      if(s.snowPie&&s.hp<=W.health(s)-45) W.act(s,'eat')
+      if(s.snowPie&&s.hp<=W.health(s)-50) W.act(s,'eat')
       else {W.act(s,'attack');strikes++}
     }
   }finally{Date.now=realNow}

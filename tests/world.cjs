@@ -36,6 +36,7 @@ assert.equal(W.tile(s).k,'ground')
 here('tree')
 s.tool='Hatchet'
 act('gather')
+act('gather')
 assert.equal(W.tile(s).wait,14)
 s.turn+=2000
 assert.equal(W.tile(s).wait,14)
@@ -228,10 +229,10 @@ for(const [kind,item,tool,n] of [
   auto.used={}
   const before=auto[item],hand=auto.hand,turn=auto.turn
   assert.equal(W.gatherTool(auto,kind),tool)
-  W.act(auto,'gather')
+  for(let i=0;i<(kind==='tree'?2:1);i++) W.act(auto,'gather')
   assert.equal(auto[item]-before,n)
   assert.equal(auto.hand,hand)
-  assert.equal(auto.turn,turn+1)
+  assert.equal(auto.turn,turn+(kind==='tree'?2:1))
 }
 for(const [id,[,bill]] of Object.entries(W.recipes)){
   for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(id==='guardianAmulet'?1:W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n,id)

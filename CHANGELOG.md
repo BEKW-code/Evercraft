@@ -118,3 +118,11 @@ All four rare harvests trigger guardian battles. Added Mycelial Monarch, Winter 
 
 ## v0.0.27 • 2026-12-17
 Replaced all 15 canvas-painted sprites with KAN-matched raster assets, preserved original atlas and build art, removed the obsolete painting module, and updated offline cache. Regional guardian attack power uses diminishing level returns; Gale Talon HP rebalanced to 360. Existing active Gale fights preserve the fraction of HP remaining; Spike immunity remains exact.
+
+## v0.0.28 • 2026-12-18 • Earned Progression
+- Doubled regional guardian damage; bumped ordinary mimic post-defense scaling from 1.2× to 1.35×. Spike / Amulet untouched.
+- Added 2/3/4/5-chop trees in geographic progression order, per-chop mimic rolls, persisted partial progress and remaining-strike hints. Completing the tree awards wood and one practice increment; only the finishing normal chop awards hive loot.
+- Copper and iron ore require 6/8 strikes. Iron ore gives 2 or 3 base units with copper or iron pick plus existing uncapped practice and perks. Old exhausted deposits remain exhausted.
+- Progressive recovery: raw 5 HP, jam 15, jelly/stew 20, bread 30, berry bread 40, snowberry pie 50. Existing stamina, feast and cooldown unchanged.
+- Halved iron flask base ingot bill to 500 (1,000 actual before Thrift); 50 sips, fittings and copper flask unchanged.
+- Introduced harvestVersion 1 extension under schema 12, new balance regression suite, and v0.0.28 cache.

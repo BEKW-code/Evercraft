@@ -63,7 +63,7 @@ for(const id of ['jam','jelly','stew']) make(id)
 make('snowPie')
 assert.equal(s.jelly,0)
 make('jelly')
-for(const [id,hp,st] of [['jam',6,20],['jelly',6,25],['stew',6,27],['bread',35,35],['berryBread',50,45],['snowPie',45,60]]){
+for(const [id,hp,st] of [['jam',15,20],['jelly',20,25],['stew',20,27],['bread',30,35],['berryBread',40,45],['snowPie',50,60]]){
   s.nextMeal=s.hp=s.st=0
   W.act(s,'eat',id)
   assert.deepEqual([s.hp,s.st,s[id]],[hp,st,1])
@@ -73,7 +73,7 @@ s.nextMeal=0
 s.hp=W.health(s)-5
 s.st=W.cap(s)
 W.act(s,'eat')
-assert.equal(s.berryBread,0)
+assert.equal(s.snowPie,0)
 assert.equal(s.hp,W.health(s))
 assert.equal(W.act(s,'eat','bread'),'HP and stamina full')
 assert.equal(s.bread,1)

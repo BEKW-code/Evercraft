@@ -93,3 +93,6 @@ Keep schema 12 and evercraft-v12. Missing guardianVersion migrates to 1, with fa
 
 ## v0.0.27 • Guardian combat rebalance
 Keep schema 12 and evercraft-v12. guardianVersion 1 (including the prior missing-field migration) upgrades to 2. An active Gale Talon fight scales remaining HP proportionally from its previous maximum of 600 (1,800 for pre-guardian saves) to 360, rounding up. Other fights, inventories, timers, already-won battles and pending reward locations are unchanged.
+
+## v0.0.28 • Harvest extension
+Keep schema 12 and evercraft-v12; harvestVersion 1 is added on read when absent, no inventory changes. Optional chops is a map of seen live tree coordinates to completed chop counts (positive and below the biome's limit). Omit the map if empty. Felling deletes that coordinate, starts existing regrowth and grants wood. Each partial chop costs one turn and two stamina. A saved mimic on a partially chopped tree can resume without losing progress or duplicating loot. Mined counts may extend to 8; existing exhausted 5-strike deposits remain permanently depleted, existing non-exhausted deposits keep their counts. Food and damage are derived rules, not persisted. Active fights retain remaining enemy HP. No change to guardianVersion or vessel capacities.

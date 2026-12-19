@@ -26,7 +26,11 @@ function locate(s,z){
   }
   assert.fail('No hive')
 }
-const chop=(s,r=.019)=>W.act(s,'gather',0,0,()=>r)
+const chop=(s,r=.019)=>{
+  let result=W.act(s,'gather',0,0,()=>r)
+  while(result.startsWith('Chop •')) result=W.act(s,'gather',0,0,()=>r)
+  return result
+}
 for(let z=0;z<4;z++){
   const s=round(base),id=W.honeys[z],damage=[0,8,18,34][z]
   s.st=80;s.hp=100
@@ -53,6 +57,7 @@ for(let z=0;z<4;z++){
   assert.equal(W.home(round(low)),z>0)
   assert.equal(low.hp,1)
   const ent=round(s)
+  for(let i=1;i<W.treeChops(z);i++) W.act(ent,'gather',0,0,()=>1)
   chop(ent,0)
   assert(ent.fight)
   ent.fight=1

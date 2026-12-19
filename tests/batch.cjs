@@ -13,7 +13,7 @@ W.craft(s,'kindling',10)
 assert.equal(s.sticks,0)
 assert.equal(s.chests[0].sticks,2)
 assert.deepEqual(W.parse(JSON.stringify(s)),s)
-for(const id of W.refined){
+for(const id of W.refined.filter(id=>![...W.negaMeals,...W.negaMetals].includes(id))){
   const a=W.start()
   for(const gate of ['campfire','pot','bench','carpenter','workshop','furnace','loom','artisan','oven','millstone','craftHouse','spindle']) a[gate]=true
   a.perks.thrift=1

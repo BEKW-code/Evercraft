@@ -70,6 +70,19 @@ const World = (() => {
     books:['Bookcase',{lumber:3,parts:1},'Library shelf','carpenter']
   }
   const dishes={jam:[15,20],jelly:[20,25],stew:[20,27.5]}
+  const negaCrops=['bileberries','lungcaps','gripRoots','glassberries']
+  const toxicFoods=[...negaCrops,'ashHoney']
+  const negaMeals=['nightJam','lungStew','gripStew','glassJelly','purifiedHoney']
+  const negaFoodNames=['Bileberries','Lungcaps','Grip roots','Glassberries']
+  const negaMetals=['silver','gold','platinum']
+  const negaOre=negaMetals.map(m=>m+'Ore')
+  const negaRewards=['rotHeart','glassHeart','howlCore','negaGrace']
+  const negaNames={bileberries:'Bileberries',lungcaps:'Lungcaps',gripRoots:'Grip roots',glassberries:'Glassberries',
+    ashHoney:'Ash honey',rotHeart:'Rot Heart',glassHeart:'Glass Heart',howlCore:'Howl Core',negaGrace:'Nega Grace'}
+  negaMeals.forEach((id,i)=>{
+    recipes[id]=[['Nightfruit jam','Lungcap stew','Grip-root stew','Glassberry jelly','Purified ash honey'][i],{[toxicFoods[i]]:2,kindling:1,charcoal:1},'Neutralized food','alchemy']
+    dishes[id]=[[55,45],[60,50],[65,55],[70,60],[75,65]][i]
+  })
   const baked={bread:[30,35],berryBread:[40,45],snowPie:[50,60]}
   const bees=[
     {name:'Clover bees',land:'Meadow',sting:0,food:[24,24],color:0xffbc32},
@@ -79,6 +92,7 @@ const World = (() => {
   ]
   // Save IDs stay fixed when biome labels change.
   const honeys=['meadowHoney','forestHoney','highlandHoney','tundraHoney']
+  const hiveFor=(s,z)=>s.world===2?{...bees[z],name:'Ash bees',sting:[10,20,42,32][z],color:0xd790ca}:bees[z]
   const nutrition={...dishes,...baked}
   recipes.apiary=['Apiary',{lumber:10,parts:4,cloth:2},'House four queens','carpenter']
   honeys.forEach((id,i)=>{
@@ -102,9 +116,19 @@ const World = (() => {
       metalTools.push(id)
     }
   }
-  const refined=[...houseItems,...additions,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
+  const advancedTools=[]
+  for(const [i,metal] of negaMetals.entries()){
+    const name=metal[0].toUpperCase()+metal.slice(1)
+    recipes[metal]=[name+' ingot',{[metal+'Ore']:5+i,charcoal:3+i},'Smelt Nega ore','furnace']
+    for(const type of ['Pick','Axe','Knife','Hammer','Shovel','Hoe','Sickle']){
+      const id=metal+type
+      recipes[id]=[name+' '+type.toLowerCase(),{[metal]:4+i*2,parts3:2,masonry3:1},'Nega tool tier '+(i+4),'artisan']
+      advancedTools.push(id)
+    }
+  }
+  const refined=[...houseItems,...additions,...negaMetals,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
   const crops=['berries','mushrooms','roots','cloudberries']
-  const meals=['rations',...crops,...Object.keys(nutrition)]
+  const meals=['rations',...crops,...Object.keys(nutrition),...toxicFoods]
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
   const vessels={flask:3,canteen:6,copperFlask:20,ironFlask:50}
   const containers=Object.keys(vessels)
@@ -114,14 +138,21 @@ const World = (() => {
     unicornGrace:{name:'Spike',max:10000,damage:1000,art:'spike'},
     galeFeather:{name:'Gale Talon',max:360,damage:52,drop:'galeCore',art:'talon'}
   }
+  const negaGuardians={
+    glowCap:{name:'Rot Sovereign',max:480,damage:75,drop:'rotHeart',art:'monarch'},
+    frostBloom:{name:'Glass Widow',max:800,damage:110,drop:'glassHeart',art:'widow'},
+    galeFeather:{name:'Howl Talon',max:1200,damage:145,drop:'howlCore',art:'talon'},
+    unicornGrace:{name:'Nega Spike',max:6000,damage:185,drop:'negaGrace',art:'spike'}
+  }
+  const guardianFor=(s,k)=>(s.world===2?negaGuardians:guardians)[k]
   const rarePlants=Object.keys(guardians)
   const guardianParts=Object.values(guardians).map(g=>g.drop).filter(Boolean)
-  const items=[...rarePlants,...guardianParts,...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat',...honeys]
+  const items=[...rarePlants,...guardianParts,...crops,...containers,'sticks','stones','fiber','wood','rations',...refined,'copperOre','ironOre','wheat',...honeys,...toxicFoods,...negaOre,...negaRewards]
   const empty=id=>containers.includes(id)?null:0
   const has=(bag,id)=>bag[id]!==empty(id)
   const usedSlots=bag=>items.filter(k=>has(bag,k)).length
   const total=(bag,ids)=>ids.reduce((n,k)=>n+(bag[k]||0),0)
-  const portions=s=>total(s,meals)
+  const portions=s=>total(s,meals.filter(id=>!toxicFoods.includes(id)))
   const sips=s=>total(s,containers)
   const full=(s,id)=>!has(s,id)&&usedSlots(s)>=slots(s)
   const packFull='Pack full • Store a stack'
@@ -129,8 +160,8 @@ const World = (() => {
   const stations=['bench','spindle','loom','anvil','furnace',...houseStations]
   const upgrades=['spindle','carpenter','loom','artisan']
   const tier=s=>s.artisan?'Artisan':s.carpenter?'Carpenter':s.bench?'Crude':'Hand'
-  const outputs={grain:4,bread:2,berryBread:2,snowPie:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
-  const title=id=>recipes[id]?.[0]||({mycelialHeart:'Mycelial Heart',winterHeart:'Winter Heart',galeCore:'Gale Core',unicornGrace:"Unicorn’s Grace",galeFeather:'Gale Feather',cloudberries:'Snowberries',glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
+  const outputs={...Object.fromEntries(negaMeals.map(id=>[id,2])),grain:4,bread:2,berryBread:2,snowPie:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
+  const title=id=>recipes[id]?.[0]||negaNames[id]||(negaOre.includes(id)?id.slice(0,-3)[0].toUpperCase()+id.slice(1,-3)+' ore':null)||({mycelialHeart:'Mycelial Heart',winterHeart:'Winter Heart',galeCore:'Gale Core',unicornGrace:"Unicorn’s Grace",galeFeather:'Gale Feather',cloudberries:'Snowberries',glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
@@ -143,10 +174,113 @@ const World = (() => {
   const outfits=['robe','uniform','bibs']
   const structures=['shack','bench','chest','workshop']
   const cooking=['campfire','pot']
-  const implementsList=['cleats','axe','pick','knife','sickle','steel','drill','shears',...metalTools]
-  const home=s=>!s.x&&!s.y
+  const implementsList=['cleats','axe','pick','knife','sickle','steel','drill','shears',...metalTools,...advancedTools]
+  const home=s=>s.world!==2&&!s.x&&!s.y
   const seenKey=(x,y)=>x+','+y
   const recallCost=80
+  const mantlePaths={}
+  const addPath=(id,stat,step,base)=>mantlePaths[id]={stat,step,base}
+  const assignPaths=(ids,stat,step,base)=>ids.forEach(id=>addPath(id,stat,step,base))
+  assignPaths(['sticks','parts','parts2','parts3'],'attack',1,24)
+  assignPaths(['stones','cut','masonry','masonry2','masonry3'],'armor',1,24)
+  assignPaths(['wood','lumber'],'hp',5,24)
+  assignPaths(['fiber','cloth'],'st',5,24)
+  assignPaths(['thread','brocade'],'mp',5,16)
+  assignPaths(['kindling','charcoal'],'ward',1,16)
+  assignPaths(['copperOre','ironOre',...negaOre],'armor',2,18)
+  assignPaths(['copper','iron',...negaMetals],'armor',4,8)
+  assignPaths(['wheat','grain'],'st',4,12)
+  assignPaths([...crops,...toxicFoods],'heal',1,12)
+  assignPaths(['rations',...Object.keys(nutrition)],'heal',2,6)
+  assignPaths(honeys,'regen',1,4)
+  assignPaths([...rarePlants,...guardianParts,...negaRewards],'attack',4,1)
+  addPath('unicornGrace','armor',10,1)
+  addPath('negaGrace','armor',15,1)
+  addPath('glowCap','regen',3,1)
+  addPath('frostBloom','ward',4,1)
+  addPath('galeFeather','mp',20,1)
+  addPath('mycelialHeart','hp',20,1)
+  addPath('winterHeart','armor',8,1)
+  addPath('galeCore','st',20,1)
+  addPath('rotHeart','hp',25,1)
+  addPath('glassHeart','armor',12,1)
+  addPath('howlCore','mp',25,1)
+  addPath('cloth','slots',1,16)
+  addPath('brocade','mp',10,8)
+  addPath('parts3','attack',3,8)
+  addPath('masonry3','ward',3,8)
+  function claimMantle(s){
+    s.spikeWon=true
+    if(!s.mantle){
+      s.mantle={}
+      s.worn=true
+      s.insulated=!!s.lining
+    }
+  }
+  const mantleStats={hp:'Max HP',st:'Max stamina',mp:'Max mana',armor:'Armor',attack:'Strike damage',ward:'Hazard resistance',heal:'Meal healing',regen:'Mana per step',slots:'Pack slots'}
+  function mantleBonus(s,stat){
+    if(!s.spikeWon||!s.mantle) return 0
+    return Object.entries(s.mantle).reduce((n,[id,lv])=>n+(mantlePaths[id]?.stat===stat?lv*mantlePaths[id].step:0),0)
+  }
+  function mantleCost(s,id){
+    const path=mantlePaths[id]
+    if(!path) return Infinity
+    const lv=s.mantle?.[id]||0
+    return path.base*(lv+1)*(lv+1)
+  }
+  function enchantMantle(s,id){
+    if(!s.spikeWon) return 'Defeat Spike first'
+    if(!home(s)) return 'Return to World One for upgrades'
+    if(s.fight) return 'Finish the fight first'
+    const path=mantlePaths[id],cost=mantleCost(s,id)
+    if(!path||!Number.isSafeInteger(cost)||!Number.isSafeInteger(s.turn+1)) return 'Upgrade limit of save format'
+    if(stock(s,id)<cost) return 'Need '+(cost-stock(s,id))+' '+title(id)
+    if(!Number.isSafeInteger(mantleBonus(s,path.stat)+path.step)) return 'Upgrade limit of save format'
+    let left=cost
+    for(const bag of [s,...s.chests]){
+      const n=Math.min(left,bag[id]);bag[id]-=n;left-=n
+      if(!left)break
+    }
+    s.mantle??={}
+    s.mantle[id]=(s.mantle[id]||0)+1
+    if(['hp','st','mp'].includes(path.stat)) s[path.stat]+=path.step
+    s.turn++
+    return title(id)+' enchantment '+s.mantle[id]+' • +'+path.step+' '+mantleStats[path.stat]
+  }
+  // Active map fields swap atomically; inventory, levels and home are shared.
+  const mapFields=['seen','used','mined','cleared','oldTiles','chops','undefeated','pendingGuardian','lastSpike','spikeCycle','legacySite']
+  const blankMap=()=>({seen:{},used:{},mined:{},cleared:{},oldTiles:{},spikeCycle:0})
+  function switchWorld(s){
+    if(!s.spikeWon) return 'Defeat Spike to open the portal'
+    if(s.fight) return 'Finish the fight or Recall'
+    if(s.x||s.y) return 'Find the portal at (0, 0)'
+    const next=s.otherWorld||blankMap(),old={}
+    for(const k of mapFields){
+      if(Object.hasOwn(s,k)) old[k]=s[k]
+      delete s[k]
+    }
+    Object.assign(s,next)
+    s.otherWorld=old;s.world=s.world===2?1:2
+    reveal(s,0,0)
+    s.turn++
+    return s.world===2?'Nega World • Return portal at (0, 0)':'World One • Home'
+  }
+  function returnHome(s){
+    delete s.legacySite
+    s.x=s.y=0
+    if(s.world===2) switchWorld(s)
+    reveal(s)
+  }
+  function hurt(s,n){
+    if(!n)return false
+    s.hp-=n
+    if(s.hp>0)return false
+    delete s.fight
+    s.hp=1;returnHome(s)
+    return true
+  }
+  const negaWard=(s,n)=>Math.max(1,n-mantleBonus(s,'ward')-Math.floor(mantleBonus(s,'armor')/4))
+
   function reveal(s,x=s.x,y=s.y){
     let fresh=0
     for(let i=-3;i<=3;i++) for(let j=-3;j<=3;j++){
@@ -166,7 +300,7 @@ const World = (() => {
     s.seen={}
     s.chests=[]
     s.nextMeal=0
-    for(const id of ['shack','bench','workshop','steel','drill','shears','furnace','craftHouse',...houseStations,...cooking,...metalTools]) s[id]=false
+    for(const id of ['shack','bench','workshop','steel','drill','shears','furnace','craftHouse',...houseStations,...cooking,...metalTools,...advancedTools]) s[id]=false
     reveal(s,0,0)
     reveal(s)
     return s
@@ -174,8 +308,8 @@ const World = (() => {
   const chestSize=10
   const ownedGear=s=>[...s.wardrobe,s.tool,...implementsList.filter(id=>s[id]),...(s.lining?['lining']:[]),...(s.guardianAmulet?['guardianAmulet']:[])]
   const storedIn=(s,id)=>s.chests.findIndex(box=>box.gear.includes(id))
-  const carried=s=>ownedGear(s).filter(id=>storedIn(s,id)<0)
-  const equipped=(s,id)=>id===s.shovelHeld||id===s.outfit&&s.worn||id==='lining'&&s.insulated||id==='guardianAmulet'&&s.amuletWorn
+  const carried=s=>ownedGear(s).filter(id=>storedIn(s,id)<0&&(!s.spikeWon||!s.wardrobe.includes(id)&&id!=='lining'&&id!=='guardianAmulet'))
+  const equipped=(s,id)=>id===s.shovelHeld||!s.spikeWon&&(id===s.outfit&&s.worn||id==='lining'&&s.insulated)||!s.spikeWon&&id==='guardianAmulet'&&s.amuletWorn
   const occupied=box=>usedSlots(box)+box.gear.length
   function discard(s,id){
     if(!implementsList.includes(id)||!carried(s).includes(id)||equipped(s,id)) return 'Keep equipped or starting gear'
@@ -185,6 +319,7 @@ const World = (() => {
   }
   function equip(s,id){
     if(storedIn(s,id)>=0) return 'Take from chest first'
+    if(s.spikeWon&&(s.wardrobe.includes(id)||id==='lining'||id==='guardianAmulet')) return 'Mantle replaces worn gear'
     if(s.wardrobe.includes(id)){
       if(s.worn&&s.outfit==='Overalls'&&usedSlots(s)>16) return 'Free '+(usedSlots(s)-16)+' slots first'
       s.worn=!(s.worn&&s.outfit===id)
@@ -253,6 +388,13 @@ const World = (() => {
     if(!Number.isSafeInteger(count)||count<1||(count!==1&&!refined.includes(id))) return 'Invalid batch'
     if(!Number.isSafeInteger(s.turn+count)) return 'Turn limit'
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
+    if(s.spikeWon&&outfits.includes(id)) return 'Mantle replaces clothing'
+    if([...negaMetals,...negaMeals,...advancedTools].includes(id)&&!s.spikeWon) return 'Unlock Nega World first'
+    if(advancedTools.includes(id)){
+      const tier=negaMetals.findIndex(m=>id.startsWith(m))
+      const prior=tier===0?'ironPick':negaMetals[tier-1]+'Pick'
+      if(!s[prior]) return 'Need '+title(prior)
+    }
     if(!home(s)&&!['axe','pick','knife','sickle'].includes(id)) return 'Return to (0, 0)'
     if(honeys.includes(id)){
       const last=s.colonies[honeys.indexOf(id)]
@@ -349,25 +491,35 @@ const World = (() => {
     fiber:['ironKnife','copperKnife','shears','knife'], stone:['ironHammer','copperHammer','Hammer'], food:['ironShovel','copperShovel','Shovel']
   }
   function gatherTool(s,kind){
-    return gatherTools[kind]?.find(id=>(id===s.tool||s[id]===true)&&storedIn(s,id)<0)||''
+    const type={thorns:'Sickle',wheat:'Sickle',tree:'Axe',deposit:'Pick',fiber:'Knife',stone:'Hammer',food:'Shovel'}[kind]||(kind.endsWith('Ore')?'Pick':'')
+    const high=type?negaMetals.slice().reverse().map(m=>m+type):[]
+    if(negaOre.includes(kind)){
+      const idx=negaOre.indexOf(kind)
+      const permitted=high.filter(id=>negaMetals.findIndex(m=>id.startsWith(m))>=idx-1)
+      if(idx===0) permitted.push('ironPick')
+      return permitted.find(id=>carried(s).includes(id))||''
+    }
+    return [...high,...(gatherTools[kind]||[])].find(id=>(id===s.tool||s[id]===true)&&storedIn(s,id)<0)||''
   }
   const treeChops=zone=>[2,3,5,4][zone]
-  const mineStrikes=kind=>kind==='ironOre'?8:kind==='copperOre'?6:5
+  const mineStrikes=kind=>negaOre.includes(kind)?[9,10,12][negaOre.indexOf(kind)]:kind==='ironOre'?8:kind==='copperOre'?6:5
   function strikesLeft(s,t=tile(s)){
     const pos=seenKey(s.x,s.y)
     return t.k==='tree'?treeChops(t.zone)-(s.chops?.[pos]||0):
       mineStrikes(t.k)-(s.mined[pos]||0)
   }
   const drops={wheat:['wheat',5],copperOre:['copperOre',0],ironOre:['ironOre',0],stick:['sticks',3],stone:['stones',0],deposit:['stones',0],tree:['wood',14],fiber:['fiber',5],food:['food',4]}
+  const negaDrops=Object.fromEntries(negaOre.map(k=>[k,[k,0]]))
+  const dropFor=k=>drops[k]||negaDrops[k]
   const foods = ['Berries','Mushrooms','Wild roots','Snowberries']
   const dirs = [[1,0],[-1,0],[0,1],[0,-1]]
   const threshold=n=>25*n+5*n*n
   const level=s=>Math.floor((Math.sqrt(625+20*s.xp)-25)/10)
   const points=s=>level(s)*3-s.stats.hp-s.stats.st-s.stats.mp
   const perks=s=>Math.floor(level(s)/5)-s.perks.focus-s.perks.thrift-s.perks.harvest
-  const health=s=>100+s.stats.hp*5
-  const cap=s=>100+s.stats.st*5+(s.worn&&s.outfit==='BDUs'?15:0)+(s.shack?20:0)+s.rested
-  const mana=s=>100+s.stats.mp*5+(s.worn&&s.outfit==='Wizard robe'?20:0)
+  const health=s=>100+s.stats.hp*5+mantleBonus(s,'hp')
+  const cap=s=>100+s.stats.st*5+(s.worn&&s.outfit==='BDUs'?15:0)+(s.shack?20:0)+s.rested+mantleBonus(s,'st')
+  const mana=s=>100+s.stats.mp*5+(s.worn&&s.outfit==='Wizard robe'?20:0)+mantleBonus(s,'mp')
   const beds=['straw','timber','quilt']
   const decor=['flowers','rug','lamp','books']
   const furnishings=[...beds,...decor,'cottage']
@@ -404,10 +556,10 @@ const World = (() => {
     return true
   }
   const bedRank=s=>beds.findIndex(id=>s.rooms.shack.includes(id))+1
-  const slots=s=>s.worn&&s.outfit==='Overalls'?18:16
-  const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0})
+  const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
+  const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,guardianVersion:2,harvestVersion:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -419,7 +571,7 @@ const World = (() => {
     return s
   }
   function roll(s,x,y){
-    let n=Math.imul(x,374761393)^Math.imul(y,668265263)^s.seed
+    let n=Math.imul(x,374761393)^Math.imul(y,668265263)^s.seed^(s.world===2?0x3472a981:0)
     n=Math.imul(n^(n>>>13),1274126177)
     return ((n^(n>>>16))>>>0)/4294967296
   }
@@ -471,7 +623,7 @@ const World = (() => {
   const meadowSites=new WeakMap()
   function meadowSite(s){
     const cycle=s.spikeCycle,cached=meadowSites.get(s)
-    if(cached?.seed===s.seed&&cached.cycle===cycle) return cached.key
+    if(cached?.seed===s.seed&&cached.cycle===cycle&&cached.world===s.world) return cached.key
     const old=cycle===undefined,side=old?61:93,count=side*side
     const start=Math.floor(count*roll(s,2701+(cycle||0),903))
     for(let i=0;i<count;i++){
@@ -479,7 +631,7 @@ const World = (() => {
       const key=seenKey(x,y)
       if((old?Math.max(Math.abs(x),Math.abs(y))<14:(!x&&!y||s.cleared?.[key]||key===s.lastSpike))||
          roll(s,x,y)<.416||barrier(s,x,y)||flooded(s,x,y)) continue
-      meadowSites.set(s,{seed:s.seed,cycle,key})
+      meadowSites.set(s,{seed:s.seed,cycle,key,world:s.world})
       return key
     }
   }
@@ -488,25 +640,27 @@ const World = (() => {
     const radius=Math.max(Math.abs(x),Math.abs(y))
     const legacy=s.legacySite===key
     const zone=legacy?Math.min(3,Math.floor(radius/48)):radius<48?0:radius<96?1:radius<192?3:2
-    const biome=['Meadow','Forest','Windlands','Tundra'][zone]
+    const biome=(s.world===2?['Nether Meadow','Rotwood','Howling Barrens','Ash Tundra']:['Meadow','Forest','Windlands','Tundra'])[zone]
     let k=!x&&!y?'home':r<.044?'ground':r<.085?'food':r<.12?'stone':r<.133?'deposit':isTree(r)?'tree':r<.247?'fiber':r<.285?'stick':'ground'
     const wall=[47,94,95,191].includes(radius)
     if(!legacy&&!s.cleared?.[key]&&(wall||!s.used[key]&&!s.mined[key])){
       const block=barrier(s,x,y)
       if(block){
-        const name=block==='thorns'?['Thorn thicket','Forest thorns','','Winter thorns'][zone]:
+        const name=block==='thorns'?(s.world===2?'Razor brambles':['Thorn thicket','Forest thorns','','Winter thorns'][zone]):
           block==='iceWall'?'Ice Wall':block==='ice'?'Ice sheet':'Quicksand'
         return {k:block,zone,biome,name,wait:0,nearby:false}
       }
     }
     if(!legacy&&wall) return {k:'ground',zone,biome,name:'Passage',wait:0,nearby:false}
-    if((x||y)&&flooded(s,x,y)) return {k:'water',zone,biome,name:'Water',wait:0,nearby:false}
+    if((x||y)&&flooded(s,x,y)) return {k:'water',zone,biome,name:s.world===2?'Tainted water':'Water',wait:0,nearby:false}
     // Only convert previously bare ground, preserving explored resources.
-    if(r>=.37&&r<.385){
+    if(s.world===2&&r>=.37&&r<.40){
+      k=zone===0?(r<.385?'copperOre':'ironOre'):zone===1?'silverOre':zone===3?'goldOre':'platinumOre'
+    }else if(r>=.37&&r<.385){
       if(zone===1) k='copperOre'
       if(zone===3) k='ironOre'
     }
-    if(zone===2&&r>=.385&&r<.416) k='wheat'
+    if(zone===2&&r>=(s.world===2?.40:.385)&&r<.416) k='wheat'
     // Fallen branches collect beside mature trees. Other scattered sticks are finite.
     let nearby=false,live=false
     if(k==='stick'||(r>=.285&&r<.37)){
@@ -538,7 +692,7 @@ const World = (() => {
     const mark=s.used[key]||0
     const wait=Math.max(0,mark-s.day)
     if(mark===-1||k==='stick'&&mark&&!live) k='ground'
-    const name=rarePlants.includes(k)||k.endsWith('Ore')?title(k):k==='food'?foods[zone]:k==='deposit'?'Outcrop':k[0].toUpperCase()+k.slice(1)
+    const name=rarePlants.includes(k)&&s.world===2?guardianFor(s,k).name:rarePlants.includes(k)||k.endsWith('Ore')?title(k):k==='food'?(s.world===2?negaFoodNames[zone]:foods[zone]):s.world===2&&k==='tree'?'Pitchwood tree':s.world===2&&k==='fiber'?'Wiregrass fiber':s.world===2&&k==='stone'?'Cinderstone':k==='deposit'?'Outcrop':k[0].toUpperCase()+k.slice(1)
     // Independent seed channel keeps the same hive on a regrown tree.
     const hive=k==='tree'&&!wait&&roll(s,x+4813,y-9929)<.10
     return {k,hive,zone,biome,name,wait,nearby}
@@ -571,26 +725,27 @@ const World = (() => {
   function opponent(s){
     const {k,zone}=tile(s)
     const distance=Math.max(Math.abs(s.x),Math.abs(s.y))
-    const power=id=>id.startsWith('iron')?20:id.startsWith('copper')?14:
+    const power=id=>negaMetals.some(m=>id.startsWith(m))?28+12*negaMetals.findIndex(m=>id.startsWith(m))+mantleBonus(s,'attack'):id.startsWith('iron')?20:id.startsWith('copper')?14:
       ['steel','drill','shears'].includes(id)?11:implementsList.includes(id)?8:5
     const weapon=carried(s).filter(id=>id!=='cleats'&&(id===s.tool||implementsList.includes(id)))
       .sort((a,b)=>power(b)-power(a))[0]
-    const defense=(s.worn?2:0)+(s.insulated?3:0)
+    const defense=(s.worn?2:0)+(s.insulated?3:0)+mantleBonus(s,'armor')
     if(guardians[k]){
-      const spike=k==='unicornGrace'
+      const spike=k==='unicornGrace'&&s.world!==2
       const fed=s.feastUntil>s.turn
       // Regional boss armor dampens the raw level multiplier. Gear and growth
       // still improve attack, but no longer erase encounters at high levels.
-      const lv=level(s),base=weapon?power(weapon):3
+      const lv=level(s),base=(weapon?power(weapon):3)+(weapon&&negaMetals.some(m=>weapon.startsWith(m))?0:mantleBonus(s,'attack'))
       const attack=(spike?base*(1+lv):Math.floor(base*(1+lv/(lv+6))))*(fed?2:1)
-      const g=guardians[k]
+      const g=guardianFor(s,k)
       return {name:g.name,boss:true,weapon,defense,attack,
-        damage:spike&&s.guardianAmulet&&s.amuletWorn&&carried(s).includes('guardianAmulet')?0:Math.max(1,g.damage-defense),max:g.max}
+        damage:spike&&s.guardianAmulet&&(s.spikeWon||s.amuletWorn&&carried(s).includes('guardianAmulet'))?0:Math.max(1,g.damage-defense),max:g.max}
     }
-    const hit=5+zone*5+Math.floor(distance/12)
-    return {name:k==='food'?foragers[zone]:mimics[k],weapon,defense,
-      attack:weapon?power(weapon):3,damage:Math.round(1.35*Math.max(1,hit-defense)),
-      max:14+zone*12+(k==='tree'||k==='deposit'?5:0)}
+    const geographic=[0,1,3,2][zone]
+    const hit=s.world===2?32+geographic*22+Math.floor(distance/10):5+zone*5+Math.floor(distance/12)
+    return {name:s.world===2?'Nega '+(k==='food'?foragers[zone]:mimics[k]||title(k)):k==='food'?foragers[zone]:mimics[k],weapon,defense,
+      attack:(weapon?power(weapon):3)+(weapon&&negaMetals.some(m=>weapon.startsWith(m))?0:mantleBonus(s,'attack')),damage:Math.round(1.35*Math.max(1,hit-defense)),
+      max:(s.world===2?70+geographic*45:14+zone*12)+(k==='tree'||k==='deposit'?5:0)}
   }
   function duel(s,key){
     const foe=opponent(s)
@@ -604,7 +759,7 @@ const World = (() => {
       const meal=bestMeal(s)
       const before=s.hp,stock=s[meal]
       note=eat(s,meal)
-      if(s[meal]===stock) return note
+      if(s[meal]===stock||!s.fight) return note
       note=title(meal)+' +'+(s.hp-before)+' HP'
     }else if(key==='attack'){
       s.fight-=foe.attack
@@ -614,6 +769,7 @@ const World = (() => {
         const site=tile(s).k,pos=seenKey(s.x,s.y)
         const reward=act(s,'gather',0,0,()=>1,true)
         const result=foe.name+' defeated • '+reward
+        if(foe.boss&&site==='unicornGrace'&&s.world!==2){claimMantle(s)}
         if(foe.boss&&!reward.startsWith('+')){
           s.pendingGuardian=pos
           return foe.name+' defeated • Make room, then gather your reward'
@@ -625,7 +781,7 @@ const World = (() => {
           return result+' • Home before the cold'
         }
         if(foe.boss){
-          if(site==='unicornGrace') return 'Victory! '+reward
+          if(site==='unicornGrace') return (s.world===2?'Nega victory! ':'Victory! Mantle awarded • Portal at home • ')+reward
         }
         return result
       }
@@ -636,9 +792,8 @@ const World = (() => {
     if(s.hp>0) return note+' • Took '+foe.damage
     delete s.fight
     delete s.legacySite
-    s.x=s.y=0
     s.hp=1
-    reveal(s)
+    returnHome(s)
     return 'Home • 1 HP • Gear safe • Sleep to heal'
   }
   function bestMeal(s){
@@ -655,11 +810,11 @@ const World = (() => {
       for(let i=0;i<left.length;i++) if(left[i]!==right[i]) return right[i]-left[i]
       return 0
     })
-    return prepared[0]??meals.find(id=>s[id]>0)
+    return prepared[0]??meals.find(id=>s[id]>0&&!toxicFoods.includes(id))
   }
   // Carry half points between servings while keeping movement and saves integral.
   function serving(s,id){
-    return (nutrition[id]||[5,12.5]).map((n,i)=>n+((i?s.halfST:s.halfHP)?0.5:0))
+    return toxicFoods.includes(id)?[-(12+toxicFoods.indexOf(id)*4),-10]:(nutrition[id]||[5,12.5]).map((n,i)=>n+(i?0:mantleBonus(s,'heal'))+((i?s.halfST:s.halfHP)?0.5:0))
   }
   function eat(s,dx){
       if(s.st>=cap(s)&&s.hp>=health(s)) return 'HP and stamina full'
@@ -667,6 +822,12 @@ const World = (() => {
       const meal=dx??bestMeal(s)
       if(!meals.includes(meal)||!s[meal]) return 'No food left'
       s[meal]--
+      if(toxicFoods.includes(meal)){
+        s.nextMeal=Date.now()+4000
+        const [hp,st]=serving(s,meal)
+        s.st=Math.max(0,s.st+st)
+        return hurt(s,-hp)?'Toxic food • Home at 1 HP':title(meal)+' • Toxic '+hp+' HP • Neutralize at alchemy'
+      }
       if(meal==='berryBread'||meal==='snowPie') s.feastUntil=s.turn+20
       s.nextMeal=Date.now()+4000
       const values=serving(s,meal)
@@ -680,20 +841,20 @@ const World = (() => {
       return title(meal)+' • +'+gainHP+' HP +'+gainST+' ST • 4s'
   }
   function prick(s,winter){
-    const hit=winter?10:4
+    const hit=s.world===2?negaWard(s,winter?30:16):winter?10:4
     s.hp-=hit
     s.turn++
     if(s.hp<=0){
       s.hp=1
-      s.x=s.y=0
-      delete s.legacySite
-      reveal(s)
+      returnHome(s)
       return 'Thorns! Home • 1 HP'
     }
     return '−'+hit+' HP • Need '+(winter?'iron':'copper')+' sickle'
   }
   function act(s,key,dx,dy,random=Math.random,defeated=false){
     if(s.fight) return duel(s,key)
+    if(key==='portal') return switchWorld(s)
+    if(key==='mantle') return enchantMantle(s,dx)
     let t=tile(s)
     if(key==='recall'){
       if(home(s)) return 'Already home'
@@ -701,8 +862,7 @@ const World = (() => {
       delete s.legacySite
       s.mp-=recallCost
       s.turn++
-      s.x=s.y=0
-      reveal(s)
+      returnHome(s)
       return 'Recall • Home • −80 MP'
     }
     if(key==='move'){
@@ -712,7 +872,7 @@ const World = (() => {
       if(next.k==='water') return 'Pond • Drink from shore'
       if(!s.st) return 'Exhausted • Tap Camp'
       if(next.k==='iceWall'){
-        if(!carried(s).includes('ironPick')) return 'Ice Wall • Need iron pick'
+        if(!(s.world===2?carried(s).includes('goldPick')||carried(s).includes('platinumPick'):carried(s).includes('ironPick')||negaMetals.some(m=>carried(s).includes(m+'Pick')))) return s.world===2?'Shatter wall • Need gold pick':'Ice Wall • Need iron pick'
         s.cleared[seenKey(s.x+dx,s.y+dy)]=true
         s.st--
         s.turn++
@@ -724,14 +884,14 @@ const World = (() => {
           const blade=gatherTool(s,'thorns')
           const winter=next.zone===3
           if(!next.zone&&!blade) return 'Thorns • Craft a stone sickle'
-          if(next.zone&&blade!=='ironSickle'&&(winter||blade!=='copperSickle'))
+          if(next.zone&&!['ironSickle',...advancedTools.filter(k=>k.endsWith('Sickle'))].includes(blade)&&(winter||blade!=='copperSickle'))
             return prick(s,winter)
           const loot=winter?{fiber:4,thread:2}:{fiber:2,sticks:1}
           if(usedSlots(s)+Object.keys(loot).filter(k=>!s[k]).length>slots(s)) return packFull
           if(Object.entries(loot).some(([k,n])=>!Number.isSafeInteger(s[k]+n))) return 'Stack full'
           for(const [k,n] of Object.entries(loot)) s[k]+=n
         }else{
-          if(!['copperShovel','ironShovel'].includes(s.shovelHeld)||!carried(s).includes(s.shovelHeld))
+          if(!['copperShovel','ironShovel',...advancedTools.filter(k=>k.endsWith('Shovel'))].includes(s.shovelHeld)||!carried(s).includes(s.shovelHeld))
             return 'Equip copper shovel in Gear'
           if(s.stones<3) return 'Quicksand • Need 3 stones'
           s.stones-=3
@@ -758,11 +918,15 @@ const World = (() => {
         if(next.k==='thorns') return prick(s,true)
         if(['water','iceWall','quicksand'].includes(next.k)) break
       }while(true)
-      if(s.perks.focus) s.mp=Math.min(mana(s),s.mp+s.perks.focus)
+      if(s.perks.focus||mantleBonus(s,'regen')) s.mp=Math.min(mana(s),s.mp+s.perks.focus+mantleBonus(s,'regen'))
+      if(s.world===2&&s.turn%4===0){
+        const n=negaWard(s,[5,9,17,13][next.zone])
+        if(hurt(s,n)) return 'Nega exposure • Home 1 HP'
+      }
       return sliding?'Slid '+steps+' • Craft ice cleats':''
     }
     if(key==='rest'){
-      if(s.x||s.y){
+      if(s.x||s.y||s.world===2){
         if(s.st>2) return 'Sleep at home (0, 0)'
         s.st=12
         s.turn+=12
@@ -790,6 +954,11 @@ const World = (() => {
       if(!near(s)) return 'Fill at a pond'
       const id=dx??containers.find(k=>has(s,k)&&s[k]<vessels[k])
       if(!containers.includes(id)||!has(s,id)) return containers.some(k=>has(s,k))?'Already full':'Need a container'
+      if(s.world===2){
+        if(!s.charcoal) return 'Tainted pond • Carry charcoal to filter'
+        if(s[id]===vessels[id]) return 'Already full'
+        s.charcoal--
+      }
       s[id]=vessels[id]
       return 'Filled '+title(id)+' • '+s[id]+'/'+vessels[id]
     }
@@ -801,23 +970,28 @@ const World = (() => {
         if(!containers.includes(vessel)||!s[vessel]) return 'Empty • Find a pond'
         s[vessel]--
       }
+      if(shore&&s.world===2){
+        s.st=Math.min(cap(s),s.st+10)
+        return hurt(s,negaWard(s,15))?'Tainted water • Home 1 HP':'Tainted water • Damaged • Filter with charcoal'
+      }
       s.st=Math.min(cap(s),s.st+20)
       return shore?'Fresh pond water':'Drank from '+title(vessel)
     }
     if(key==='gather'){
-      if(!drops[t.k]&&!rarePlants.includes(t.k)) return 'Stand on a resource'
+      if(!dropFor(t.k)&&!rarePlants.includes(t.k)) return 'Stand on a resource'
       if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
       const tool=gatherTool(s,t.k)
       if(t.k==='wheat'&&!tool) return 'Need a sickle • Copper or Iron'
       if(t.k==='tree'&&!tool) return 'Craft an axe • Tools'
-      if(t.k==='ironOre'&&!s.insulated) return 'Too cold • Equip lining'
+      if(t.k==='ironOre'&&s.world!==2&&!s.insulated) return 'Too cold • Equip lining'
       if(t.k==='ironOre'&&!tool) return 'Need copper pick • Copper'
+      if(negaOre.includes(t.k)&&!tool) return 'Need '+['iron','silver','gold'][negaOre.indexOf(t.k)]+' pick'
       if((t.k==='deposit'||t.k==='copperOre')&&!tool) return 'Craft a pick • Tools'
-      const [item,time]=drops[t.k]||[t.k,30]
+      const [item,time]=dropFor(t.k)||[t.k,30]
       if(rarePlants.includes(item)){
-        const g=guardians[item],pos=seenKey(s.x,s.y)
-        const loot=[item,...(g.drop?[g.drop]:[])]
+        const g=guardianFor(s,item),pos=seenKey(s.x,s.y)
+        const loot=s.world===2?[g.drop]:[item,...(g.drop?[g.drop]:[])]
         if(usedSlots(s)+loot.filter(id=>!s[id]).length>slots(s)) return packFull
         if(loot.some(id=>!Number.isSafeInteger(s[id]+1))) return 'Stack full'
         if(!defeated&&s.pendingGuardian!==pos){
@@ -833,18 +1007,19 @@ const World = (() => {
           delete s.undefeated[pos]
           if(!Object.keys(s.undefeated).length) delete s.undefeated
         }
-        if(item==='unicornGrace') s.spikeWon=true
+        if(item==='unicornGrace'){if(s.world===2)s.negaWon=true;else{claimMantle(s)}}
         const extra=Math.floor(21*roll(s,s.x+s.day,s.y-5521))
         s.used[seenKey(s.x,s.y)]=s.day+time+extra
         s.st-=2
         s.turn++
         return loot.map(id=>'+1 '+title(id)).join(' • ')
       }
-      const base=t.k==='ironOre'?(tool==='ironPick'?3:2):tool.startsWith('iron')?9:tool.startsWith('copper')?6:['steel','drill','shears'].includes(tool)?5:
+      const advanced=negaMetals.findIndex(m=>tool.startsWith(m))
+      const base=negaOre.includes(t.k)?2+Math.max(0,advanced-negaOre.indexOf(t.k)+1):t.k==='ironOre'?(advanced>=0?4+advanced:tool==='ironPick'?3:2):advanced>=0?12+advanced*3:tool.startsWith('iron')?9:tool.startsWith('copper')?6:['steel','drill','shears'].includes(tool)?5:
         ['Hatchet','axe','pick','knife','sickle'].includes(tool)?3:
         ['Shovel','Hammer'].includes(tool)?2:1
       const gross=t.k==='stone'?base:base+Math.floor(s.skill[item]/12)+s.perks.harvest
-      const stack=item==='food'?crops[t.zone]:item
+      const stack=item==='food'?(s.world===2?negaCrops[t.zone]:crops[t.zone]):item
       // Round the first odd harvest up, then repay that half on the next odd one.
       const crop=item==='food'||item==='wheat'
       const carry='half_'+stack
@@ -856,13 +1031,13 @@ const World = (() => {
         if(usedSlots(s)+Number(!s[stack])+Number(!s.stones)>slots(s)) return 'Make room for ore and stones'
         if(!Number.isSafeInteger(s.stones+1)) return 'Stack full'
       }
-      const honey=honeys[t.zone]
+      const honey=s.world===2?'ashHoney':honeys[t.zone]
       if(t.hive&&!defeated){
         const extra=Number(!s.wood)+Number(!s[honey])
         if(usedSlots(s)+extra>slots(s)) return 'Make space for wood and honey'
         if(!Number.isSafeInteger(s[honey]+1)) return 'Stack full'
       }
-      if(!defeated&&random()<.0125){
+      if(!defeated&&random()<(s.world===2?.055:.0125)){
         const foe=opponent(s)
         s.fight=foe.max
         return foe.name+' • Mimic!'
@@ -873,6 +1048,7 @@ const World = (() => {
         s.chops[pos]=(s.chops[pos]||0)+1
         s.st-=2
         s.turn++
+        if(s.world===2&&hurt(s,negaWard(s,3))) return 'Nega exposure • Home 1 HP'
         return 'Chop • '+strikesLeft(s,t)+' left'
       }
       if(t.k==='tree'&&s.chops){
@@ -890,33 +1066,34 @@ const World = (() => {
       s.st-=2
       s.turn++
       if(t.hive&&!defeated){
-        const b=bees[t.zone]
+        const b=hiveFor(s,t.zone)
         s[honey]++
-        const queen=s.colonies[t.zone]===null&&random()<.02
+        const queen=s.world!==2&&s.colonies[t.zone]===null&&random()<.02
         if(queen) s.colonies[t.zone]=0
         s.hp-=b.sting
         const loot=(queen?'Queen! ':'')+'+1 '+title(honey)
         if(s.hp<=0){
           s.hp=1
           delete s.legacySite
-          s.x=s.y=0
-          reveal(s)
+          returnHome(s)
           return 'Stung! Home 1 HP • '+loot
         }
+        if(s.world===2&&hurt(s,negaWard(s,4))) return 'Nega exposure • Home 1 HP • Loot kept'
         return '+'+count+' wood • '+loot+(b.sting?' • −'+b.sting+' HP':'')
       }
+      if(s.world===2&&hurt(s,negaWard(s,4))) return 'Nega exposure • Home 1 HP • Loot kept'
       if(!count) return '+0 • No ripe food • Try another patch'
       return '+'+count+' '+(item==='food'?t.name:title(item))+(ore?' +1 stone':'')+(s.skill[item]%12?'':' • Skill up')
     }
     return craft(s,key)
   }
-  function parse(raw){
+  function parse(raw,internal=false){
     const v=JSON.parse(raw)
     const valid=(n,min=0)=>Number.isSafeInteger(n)&&n>=min
     const check=b=>{if(!b) throw Error('Invalid save')}
     check(v&&typeof v==='object'&&v.used&&typeof v.used==='object'&&!Array.isArray(v.used))
     check(Array.isArray(v.chests))
-    for(const key of ['halfHP','halfST','half_wheat',...crops.map(id=>'half_'+id)])
+    for(const key of ['halfHP','halfST','half_wheat',...[...crops,...negaCrops].map(id=>'half_'+id)])
       check(!Object.hasOwn(v,key)||typeof v[key]==='boolean')
     if(v.version===4){
       let water=0
@@ -982,6 +1159,25 @@ const World = (() => {
     for(const id of metalTools) check(!v[id]||(v.furnace&&v[recipes[id][3]]))
     check(!(v.iron||v.ironOre||metalTools.filter(k=>k.startsWith("iron")).some(id=>v[id]))||v.copperPick)
     const bags=[v,...v.chests]
+    if(!Object.hasOwn(v,'worldVersion')){
+      v.worldVersion=1;v.world=1
+    }
+    check(v.worldVersion===1&&(v.world===1||v.world===2))
+    check(v.world===1||v.spikeWon===true&&(internal||v.otherWorld))
+    for(const bag of bags) for(const id of [...toxicFoods,...negaMeals,...negaOre,...negaMetals,...negaRewards]) if(!Object.hasOwn(bag,id)) bag[id]=0
+    for(const k of negaOre) if(!Object.hasOwn(v.skill,k)) v.skill[k]=0
+    for(const id of advancedTools){
+      if(!Object.hasOwn(v,id)) v[id]=false
+      check(typeof v[id]==='boolean'&&(!v[id]||v.spikeWon&&v.furnace&&v.artisan))
+    }
+    if(v.spikeWon){
+      if(!Object.hasOwn(v,'mantle')) claimMantle(v)
+      check(v.mantle&&typeof v.mantle==='object'&&!Array.isArray(v.mantle))
+      for(const [id,lv] of Object.entries(v.mantle)) check(mantlePaths[id]&&valid(lv,1)&&Number.isSafeInteger(lv*mantlePaths[id].step)&&Number.isSafeInteger(mantleCost(v,id)))
+      for(const stat of Object.keys(mantleStats)) check(Number.isSafeInteger(mantleBonus(v,stat)))
+    }else check(!Object.hasOwn(v,'mantle')&&!v.otherWorld)
+    if(Object.hasOwn(v,'negaWon'))check(v.negaWon===true&&v.spikeWon)
+
     if(!Object.hasOwn(v,'floraVersion')){
       for(const bag of bags) for(const id of rarePlants) if(!Object.hasOwn(bag,id)) bag[id]=0
       v.floraVersion=1
@@ -1020,7 +1216,7 @@ const World = (() => {
     check(s.harvestVersion===1)
     check(s.mined&&typeof s.mined==='object'&&!Array.isArray(s.mined))
     for(const [pos,count] of Object.entries(s.mined)){
-      check(/^-?\d+,-?\d+$/.test(pos)&&valid(count,1)&&count<=8&&(s.used[pos]===-1?[5,6,8].includes(count):count<8))
+      check(/^-?\d+,-?\d+$/.test(pos)&&valid(count,1)&&count<=(s.world===2?12:8)&&(s.used[pos]===-1?(s.world===2?[5,6,8,9,10,12]:[5,6,8]).includes(count):count<(s.world===2?12:8)))
     }
     check(clothes.includes(s.outfit)&&tools.includes(s.tool)&&valid(s.day,1))
     for(const k of ['seed','turn','xp','hp','st','mp','fiber','sticks','stones','wood','fullUntil']) check(valid(s[k]))
@@ -1127,18 +1323,27 @@ const World = (() => {
         check(s.fight<=oldMax)
         s.fight=Math.ceil(s.fight*guardians.galeFeather.max/oldMax)
       }
-      check((drops[t.k]||guardians[t.k]&&s.undefeated?.[seenKey(s.x,s.y)])&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
-      const probe={...s,used:{...s.used},mined:{...s.mined},skill:{...s.skill},undefeated:{...s.undefeated},...(s.chops?{chops:{...s.chops}}:{})}
+      check((dropFor(t.k)||guardians[t.k]&&s.undefeated?.[seenKey(s.x,s.y)])&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
+      const probe=JSON.parse(JSON.stringify(s))
       delete probe.fight
       const reward=act(probe,'gather',0,0,()=>1,true)
       // An old ore fight may predate the second stack. In that case the
       // deposit stays untouched on victory until both drops fit.
-      check(reward.startsWith('+')||reward.startsWith('Chop •')||guardians[t.k]&&[packFull,'Stack full','Too tired • Rest or eat'].includes(reward)||s.legacySite&&t.k.endsWith('Ore')&&
+      check(reward.startsWith('+')||reward.startsWith('Chop •')||reward.startsWith('Nega exposure')||guardians[t.k]&&[packFull,'Stack full','Too tired • Rest or eat'].includes(reward)||s.legacySite&&t.k.endsWith('Ore')&&
         (reward==='Make room for ore and stones'||reward==='Stack full'))
     }
     s.guardianVersion=2
+    if(s.otherWorld&&!internal){
+      check(typeof s.otherWorld==='object'&&!Array.isArray(s.otherWorld)&&Object.keys(s.otherWorld).every(k=>mapFields.includes(k)))
+      for(const k of ['seen','used','mined','cleared','oldTiles']) check(s.otherWorld[k]&&typeof s.otherWorld[k]==='object'&&!Array.isArray(s.otherWorld[k]))
+      const other={...s,x:0,y:0,world:s.world===2?1:2}
+      for(const k of mapFields) delete other[k]
+      Object.assign(other,s.otherWorld)
+      delete other.fight;delete other.otherWorld
+      parse(JSON.stringify(other),true)
+    }
     return s
   }
-  return {treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

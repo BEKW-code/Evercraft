@@ -1,5 +1,27 @@
 # EVERCRAFT
 
+## v0.0.29 • 2026-12-18 • Nega World
+[Play Evercraft](https://bekw-code.github.io/Evercraft/)
+
+Defeat Spike in World One to receive the permanent **Mantle of Unicorn** and open the portal at home (0,0). Prior victorious saves receive the Mantle on load. It replaces the clothing and lining slots, retains the active outfit benefits, inherits owned lining insulation, and integrates the earned Guardian Amulet's World One Spike immunity. Old tools remain carried; old clothing and amulet ownership records remain in the save.
+
+Open **Menu → Mantle**, tap the Mantle in Bag → Gear, press N, or tap the enchantment table. There are **65 individually leveled resource enchantments**, covering every stackable resource (not vessels). Each path displays the exact cost and current/next stat. Costs are base × (rank + 1)²; rank has no gameplay cap. Upgrades work at World One home using pack and chests. Armor, HP, stamina, mana, attack, ward, meal healing, mana regeneration and pack size are affected by different paths. Existing stat points and practice remain.
+
+Tap the **Nega Portal** at home (or press P / Menu → Portal). World Two uses separate exploration, resource-depletion and guardian markers. Return free at its origin, or Recall for 80 mana. Defeat returns you to World One with 1 HP and your equipment.
+
+| Ring | Metal |
+|---|---|
+| Nether Meadow | Copper and iron |
+| Rotwood | Silver (iron pick) |
+| Ash Tundra | Gold (silver pick) |
+| Howling Barrens | Platinum (gold pick; breach the shatter wall with gold or platinum pick) |
+
+Nega mimics roll at 5.5% and hit much harder. Hazard exposure chips HP on every fourth movement action and completed ordinary gather/chop, reduced by the Mantle. Razor brambles and other established hazards remain; thorn damage increases. Natural ponds are tainted: drinking directly harms you, or fill a vessel by spending one charcoal. Bring clean water from World One. Bileberries, Lungcaps, Grip roots, Glassberries and Ash honey are toxic raw; automatic Eat never chooses them. At the World One Alchemy bench, neutralize them into stronger meals (55–75 HP). New metals smelt at the existing furnace; forge silver, gold and platinum tools at Artisan tier.
+
+Rot Sovereign, Glass Widow, Howl Talon and Nega Spike guard unique Mantle resources. World One's amulet does **not** protect against Nega Spike. Nega victory is recorded but no World Three is implemented. Common wood/stone/fiber/wheat still use existing stack IDs; reskinned surroundings and creatures use tinted original approved sprites, not new finished artwork. Continuous storms, disease/long-lived debuffs and separate exotic basic material chains remain future refinements.
+
+**Save:** new browser key evercraft-v13, with automatic fallback to v12 and earlier. Existing save slots remain intact. Refresh until the title reports v0.0.29.
+
 ## v0.0.28 • 2026-12-18 • Earned Progression
 [Play Evercraft](https://bekw-code.github.io/Evercraft/)
 

@@ -126,3 +126,12 @@ Replaced all 15 canvas-painted sprites with KAN-matched raster assets, preserved
 - Progressive recovery: raw 5 HP, jam 15, jelly/stew 20, bread 30, berry bread 40, snowberry pie 50. Existing stamina, feast and cooldown unchanged.
 - Halved iron flask base ingot bill to 500 (1,000 actual before Thrift); 50 sips, fittings and copper flask unchanged.
 - Introduced harvestVersion 1 extension under schema 12, new balance regression suite, and v0.0.28 cache.
+
+## v0.0.29 • 2026-12-18 • Nega World
+- Spike unlocks a persistent home portal and Mantle of Unicorn. Old victorious saves are migrated; Mantle consolidates clothing, inherited insulation and earned amulet protection. No new armor pieces.
+- 65 resource-specific quadratic-cost paths, all with independently saved ranks and real stat effects; mobile paginated screen with exact benefits and costs.
+- Nega World uses independent seed channel and map records, same compass/harvest verbs, free origin exit, 80 MP Recall or defeat return to World One.
+- New silver/gold/platinum mining, refining and 21 matching tools; copper and iron in Nether Meadow. Higher picks gate later ore and gold-tier wall breach.
+- Toxic raw plants and Ash honey, safe filtered water (one charcoal per fill), five stronger alchemy foods, harsher terrain exposure and mimic damage/frequency.
+- Four Nega guardian reskins with unique enchantment rewards and persistent Nega victory. Reuse approved sprites with color tints; no World Three or continuous weather systems.
+- Preserve old saves in v12 slot, use evercraft-v13 with schema 12/worldVersion 1, and v0.0.29 service worker cache.

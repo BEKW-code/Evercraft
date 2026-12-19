@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v12'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v13'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -45,7 +45,7 @@ function beeArt(scene,id,x,y,size){
 }
 function buzz(scene,layer,x,y,size,zone){
   layer.add(beeArt(scene,'hive',x,y,size))
-  const color=World.bees[zone].color
+  const color=World.hiveFor(state,zone).color
   for(const d of [-1,1]){
     const g=scene.add.graphics({x:x+d*size*.57,y:y-d*size*.25})
     g.fillStyle(0xfffbd6).fillEllipse(0,-3,6,5)
@@ -80,13 +80,27 @@ const craftFrames=['craftHouse','alchemy','enchant','oven',
   'furnace','copper','iron','canteen','ironFlask','copperFlask','campfire','pot',
   'jelly','jam','stew','apiary']
 const craftSprite=(scene,id,x,y,size)=>scene.add.image(x,y,'craft',id).setDisplaySize(size,size)
-const metalImage=(scene,id,x,y,size)=>(highlandFrames.includes(id)?scene.add.image(x,y,'highlands',id):scene.add.image(x,y,id)).setDisplaySize(size,size)
+const metalTints=[0xd8e5f5,0xffce4b,0xb4f1df]
+const metalImage=(scene,id,x,y,size)=>{
+  const n=World.negaOre.indexOf(id)
+  if(n>=0) return scene.add.image(x,y,'highlands','ironOre').setDisplaySize(size,size).setTint(metalTints[n])
+  return (highlandFrames.includes(id)?scene.add.image(x,y,'highlands',id):scene.add.image(x,y,id)).setDisplaySize(size,size)
+}
 const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
 const specialArt=highlandFrames
 const houseFrames=['grain','bread','berryBread','snowPie','millstone','unicornGrace','galeFeather','guardianAmulet',...World.guardianParts]
-const material=(scene,id,x,y,size)=>craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
+const negaReskin=(scene,id,x,y,size)=>{
+  const ore=World.negaOre.indexOf(id),metal=World.negaMetals.indexOf(id),raw=World.negaCrops.indexOf(id),meal=World.negaMeals.indexOf(id),reward=World.negaRewards.indexOf(id)
+  if(ore>=0)return metalImage(scene,id,x,y,size)
+  if(metal>=0)return craftSprite(scene,'iron',x,y,size).setTint(metalTints[metal])
+  if(id==='ashHoney')return scene.add.image(x,y,'wild','forestHoney').setDisplaySize(size,size).setTint(0xb580ba)
+  if(raw>=0)return scene.sprite(x,y,[7,10,11,12][raw],size).setTint(0xbf84dd)
+  if(meal>=0)return craftSprite(scene,['jam','stew','stew','jelly','jelly'][meal],x,y,size).setTint(0xb2afd9)
+  if(reward>=0)return guardianSprite(scene,['mycelialHeart','winterHeart','galeCore','unicornGrace'][reward],x,y,size).setTint(0xc28fee)
+}
+const material=(scene,id,x,y,size)=>negaReskin(scene,id,x,y,size)|| (craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
-  id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size)
+  id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size))
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
 const frames={stick:4,stone:5,fiber:6,tree:8,water:9}
 const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],
@@ -142,8 +156,10 @@ class View extends Phaser.Scene {
   backdrop(zone=0,height=this.h){
     const w=this.w
     const width=Math.max(w*1.1,height*(zone?3:1.5))
-    return this.add.image(w/2,height/2,zone?'lands':'meadow',zone?String(zone):undefined)
+    const bg=this.add.image(w/2,height/2,zone?'lands':'meadow',zone?String(zone):undefined)
       .setDisplaySize(width,Math.max(height,width/(zone?3:1.5)))
+    if(state?.world===2)bg.setTint([0xb3a3ab,0x9b7eaa,0xbd969d,0xb5a9c6][zone])
+    return bg
   }
 }
 class Title extends View {
@@ -207,7 +223,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.28   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.29   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -231,6 +247,8 @@ class Field extends View {
     else if(k==='h'&&state.shack&&World.home(state)) this.scene.start('Interior',{room:'shack'})
     else if(k==='j'&&state.workshop&&World.home(state)) this.scene.start('Interior',{room:'workshop'})
     else if(k==='m') this.scene.start('Chart')
+    else if(k==='n'&&state.spikeWon) this.scene.start('Mantle')
+    else if(k==='p'&&state.spikeWon) this.action('portal')
     else if(arrows[k]) this.walk(arrows[k])
     else if(k==='i'||k==='c'||k==='Escape') this.scene.start(({i:'Bag',c:'Craft',Escape:'Menu'})[k],{})
     else if(['e','f','r','v',' '].includes(k)) this.action(({e:this.context,f:'eat',r:'drink',v:'fill',' ':'rest'})[k])
@@ -376,7 +394,7 @@ class Field extends View {
     this.notice([!harvest.hive&&tool&&result.startsWith('+')&&gearName(tool),result,xp&&'+'+xp+' XP'].filter(Boolean).join(' • '))
     if(harvest.hive&&(result.startsWith('+')||result.startsWith('Stung!'))){
       this.clearAt=this.time.now+4200
-      if(World.bees[harvest.zone].sting&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if(World.hiveFor(state,harvest.zone).sting&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
         this.cameras.main.flash(240,255,82,20,false)
     }
     this.mealWait=k==='eat'&&state.nextMeal>Date.now()?Math.ceil((state.nextMeal-Date.now())/1000):0
@@ -444,10 +462,11 @@ class Field extends View {
         const special=r.wait?(r.k==='tree'?'stump':'bush'):r.k==='deposit'?'deposit':''
         const index=r.k==='food'?[7,10,11,12][r.zone]:frames[r.k]
         const size=stride*(ore?.88:special?.78:r.k==='tree'?(i?1.16:.82):.66)
-        if(r.k==='home'&&(i||j)) layer.add(this.label(x,y-6,'HOME',13,gold))
+        if(r.k==='home'&&(i||j)) layer.add(this.label(x,y-6,s.world===2?'PORTAL':'HOME',13,gold))
         else if(r.k!=='home'){
           const item=(World.rarePlants.includes(r.k)?natureSprite(this,r.k,x,y+4,stride*.91):ore?metalImage(this,r.k==='wheat'?'ripe':r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
           layer.add(this.add.ellipse(x,y,size*.85,depth*.27,0x07190d,.46))
+          if(s.world===2&&!World.negaOre.includes(r.k)) item.setTint(0xc1a6da)
           layer.add(item)
           if(r.hive) buzz(this,layer,x+size*.19,y-size*.39,Math.max(18,size*.31),r.zone)
           if(!i&&!j) item.setAlpha(.95)
@@ -487,10 +506,16 @@ class Field extends View {
           .on('pointerdown',()=>this.scene.start('Interior',{room}))
       }
     }
-    this.context=!s.x&&!s.y?'rest':s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
-    const verb=this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
-    const colony=t.hive&&World.bees[t.zone]
-    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?'Ice sheet • Cleats give traction':t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    if(s.spikeWon&&!s.x&&!s.y){
+      const size=Math.min(68,field*.18),py=field*.34
+      gearImage(this,'recall',cx,py,size).setTint(0xd3aafd)
+      this.label(cx,py+size*.43,s.world===2?'RETURN PORTAL':'NEGA PORTAL',13,gold,120)
+      this.add.zone(cx,py,size*1.2,size).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.action('portal'))
+    }
+    this.context=!s.x&&!s.y?(s.world===2?'portal':'rest'):s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
+    const verb=this.context==='portal'?'Return':this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
+    const colony=t.hive&&World.hiveFor(s,t.zone)
+    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?'Ice sheet • Cleats give traction':t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)
@@ -527,7 +552,7 @@ class Field extends View {
     const right=w-left,sw=pad*1.44
     this.button(right,base-pad,sw*2,pad,colony&&verb==='Chop'?(colony.sting?'Chop −'+colony.sting+' HP':'Chop + honey'):verb,()=>this.action(this.context),true,18)
     for(const [i,label,fn] of [
-      [0,'Eat '+World.portions(s),()=>this.action('eat')],[1,World.near(s)?'Pond':'Sip '+World.sips(s),()=>this.action('drink')],
+      [0,'Eat '+World.portions(s),()=>this.action('eat')],[1,World.near(s)?(s.world===2?'Tainted':'Pond'):'Sip '+World.sips(s),()=>this.action('drink')],
       [2,'Bag '+loadText(s),()=>this.scene.start('Bag',{})],[3,'Craft',()=>this.scene.start('Craft',{})]]){
       this.button(right+(i%2-.5)*sw,base+(i>>1)*pad,sw,pad,label,fn)
     }
@@ -582,14 +607,16 @@ class Battle extends View {
     if(World.guardians[k]){
       this.profile=[.17,-12,.39,840]
       const mob=this.add.container(x,y)
-      mob.add(guardianSprite(this,World.guardians[k].art,0,0,u))
+      const art=guardianSprite(this,World.guardianFor(state,k).art,0,0,u)
+      if(state.world===2)art.setTint(0xb493db)
+      mob.add(art)
       if(!this.reduced) this.tweens.add({targets:mob,y:y-u*.05,duration:840,yoyo:true,repeat:-1,ease:'Sine.InOut'})
       return mob
     }
     const body=k.endsWith('Ore')||k==='wheat'?metalImage(this,k==='wheat'?'ripe':k,0,0,u):
       k==='deposit'?millImage(this,'deposit',0,0,u):this.sprite(0,0,k==='food'?[7,10,11,12][t.zone]:frames[k],u)
     const mob=this.add.container(x,y)
-    const [lift,tilt,reach,period]=this.profile=motion[k]
+    const [lift,tilt,reach,period]=this.profile=motion[k]||motion.ironOre
     const tint=k==='tree'?0x995226:k==='wheat'?0xd49832:k==='fiber'||k==='food'?0x5e982e:
       k==='copperOre'?0xc76539:0x677790
     for(const side of [-1,1]){
@@ -601,6 +628,7 @@ class Battle extends View {
       mob.add(limb)
       if(!this.reduced) this.tweens.add({targets:limb,angle:side*(20+Math.abs(tilt)/2),duration:period*.62,yoyo:true,repeat:-1})
     }
+    if(state.world===2&&!World.negaOre.includes(k)) body.setTint(0xbba2d2)
     mob.add(body)
     const face=this.add.graphics()
     face.fillStyle(0x231324).fillRoundedRect(-20,-9,40,25,8)
@@ -662,8 +690,16 @@ class Sheet extends View {
   }
 }
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
-const gearName=id=>World.recipes[id]?.[0]||id||'Hands'
+const gearName=id=>id==='mantle'?'Mantle':World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
+  const reskin=negaReskin(scene,id,x,y,size)
+  if(reskin)return reskin
+  if(id==='mantle') return scene.add.image(x,y,'gear','0').setDisplaySize(size,size).setTint(0xd6baff)
+  const upper=World.negaMetals.findIndex(m=>id.startsWith(m))
+  if(upper>=0){
+    const suffix=id.slice(World.negaMetals[upper].length)
+    return gearImage(scene,'iron'+suffix,x,y,size).setTint(metalTints[upper])
+  }
   if(craftFrames.includes(id)) return craftSprite(scene,id,x,y,size)
   if(id==='cleats') return millImage(scene,'parts',x,y,size).setTint(0x97eaff)
   if(id==='sickle') return metalImage(scene,'ironSickle',x,y,size).setTint(0xb0aaa0)
@@ -757,15 +793,26 @@ class Bag extends Book {
     this.tabs(['Pack','Gear','Chest','Food'])
     if(this.page===2) return this.storage()
     if(this.page===1){
-      const ids=World.carried(s)
+      const ids=[...(s.spikeWon?['mantle']:[]),...World.carried(s)]
+      const per=p?9:6, pages=Math.max(1,Math.ceil(ids.length/per))
+      this.chunk=Math.min(this.chunk,pages-1)
       const toggle=()=>{this.discardMode=!this.discardMode;this.note='';this.redraw()}
       this.shortcuts.d=toggle
       this.button(this.left+(this.width-76)/2,30,this.width-95,40,this.discardMode?'Cancel discard':'Discard tool…',toggle,this.discardMode,15)
-      this.grid(ids,p?3:6,p?Math.max(3,Math.ceil(ids.length/3)):Math.max(2,Math.ceil(ids.length/6)),32,(id,x,y,a,b)=>{
-        const active=World.equipped(s,id)
+      if(s.spikeWon)this.shortcuts.n=()=>this.scene.start('Mantle')
+      const change=d=>()=>{this.chunk=(this.chunk+pages+d)%pages;this.redraw()}
+      if(pages>1){
+        this.shortcuts.ArrowLeft=change(-1);this.shortcuts.ArrowRight=change(1)
+        this.button(this.left+40,h-48,65,29,'‹',this.shortcuts.ArrowLeft)
+        this.label(w/2,h-48,(this.chunk+1)+' / '+pages,14,gold)
+        this.button(this.left+this.width-40,h-48,65,29,'›',this.shortcuts.ArrowRight)
+      }
+      this.grid(ids.slice(this.chunk*per,(this.chunk+1)*per),p?3:6,p?3:1,pages>1?69:32,(id,x,y,a,b)=>{
+        const active=id==='mantle'||World.equipped(s,id)
         this.panel(x,y,a,b,active?0x215546:0x193448,active?0xffcc64:0x668592)
         gearImage(this,id,x,y-8,Math.min(a-8,b-17,74))
         this.label(x,y+b/2-10,(active?'✓ ':'')+gearName(id),13,active?gold:white,a-2)
+        if(id==='mantle')return ()=>this.scene.start('Mantle')
         if(!this.discardMode&&!id.endsWith('Shovel')&&id!=='lining'&&id!=='guardianAmulet'&&!s.wardrobe.includes(id)) return
         return ()=>{
           if(!this.discardMode) return this.changed(World.equip(s,id))
@@ -793,9 +840,10 @@ class Bag extends Book {
       this.label(x,y+b/2-11,itemName(k),14,white,a-3)
       if(detail){
         const [hp,st]=World.serving(s,k).map(Math.floor)
-        this.label(x,y+b/2-29,'+'+hp+' HP  +'+st+' ST',12,mint,a-4)
+        this.label(x,y+b/2-29,World.toxicFoods.includes(k)?'TOXIC raw':('+'+hp+' HP  +'+st+' ST'),12,World.toxicFoods.includes(k)?'#ffa18a':mint,a-4)
       }
       return ()=>{
+        if(World.negaRewards.includes(k)) return this.changed(itemName(k)+' • Mantle enchantment')
         if(World.guardianParts.includes(k)) return this.changed(itemName(k)+' • Guardian Amulet component')
         if(World.rarePlants.includes(k)) return this.changed(itemName(k)+' • '+({glowCap:'Rare forest mushroom',frostBloom:'Rare tundra flower',unicornGrace:'Meadow • Victory material',galeFeather:'Windlands • Enchanting'})[k])
         if(World.refined.includes(k)&&!World.meals.includes(k)) return this.changed(World.title(k)+' • '+World.recipes[k][2])
@@ -804,7 +852,7 @@ class Bag extends Book {
           if(detail) return this.changed(msg)
           save()
           this.close(msg)
-        }else this.changed(itemName(k)+' • '+s.skill[k]+' harvests • +'+Math.floor(s.skill[k]/12)+' yield')
+        }else this.changed(itemName(k)+' • '+(s.skill[k]??0)+' harvests • +'+Math.floor((s.skill[k]??0)/12)+' yield')
       }
     })
     if(food){
@@ -877,10 +925,10 @@ const sections=[
   ['Build',[...World.structures,...World.upgrades,'craftHouse',...World.houseStations]],
   ['Mill & Parts',['lumber','cut','grain','parts','masonry','parts2','masonry2','parts3','masonry3']],
   ['Bake',['bread','berryBread','snowPie']],
-  ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron']],
+  ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron',...World.negaMetals]],
   ['Weave',['thread','cloth','brocade']],
   ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','lining','guardianAmulet']],
-  ['Cook',['campfire','pot','jam','jelly','stew']],
+  ['Cook',['campfire','pot','jam','jelly','stew',...World.negaMeals]],
   ['Apiary',['apiary',...World.honeys]]
 ]
 class Craft extends Book {
@@ -905,8 +953,10 @@ class Craft extends Book {
       })
     }
     let entries=house?[[...World.beds,'cottage'],World.decor][this.page]:sections[this.page][1]
+    if(!house&&s.spikeWon&&this.page===6)entries=entries.filter(id=>!World.outfits.includes(id)&&!(id==='lining'&&s.lining)&&!(id==='guardianAmulet'&&s.guardianAmulet))
+    if(!house&&!s.spikeWon)entries=entries.filter(id=>![...World.advancedTools,...World.negaMetals,...World.negaMeals].includes(id))
     if(!house&&this.page===0){
-      const rank=id=>id.startsWith('iron')?3:id.startsWith('copper')?2:World.recipes[id][3]?1:0
+      const rank=id=>World.negaMetals.some(m=>id.startsWith(m))?4+World.negaMetals.findIndex(m=>id.startsWith(m)):id.startsWith('iron')?3:id.startsWith('copper')?2:World.recipes[id][3]?1:0
       const priority=id=>{const gate=World.recipes[id][3];return gate&&!s[gate]?-rank(id):rank(id)}
       entries=[...entries].sort((a,b)=>priority(b)-priority(a))
     }
@@ -979,6 +1029,47 @@ class Craft extends Book {
       ['Best unlocked tier first','Bench → Workshop → Craft House','Have / need • Pack + chests','Millstone → Flour • Cook → Preserves','Have / need • Pack + chests','Build → Spindle, then Loom','Lining • Enter the tundra','Campfire + pot + kindling'][this.page])
   }
 }
+class Mantle extends Book {
+  constructor(){super('Mantle')}
+  create(data={}){
+    this.heldOnly=false
+    super.create(data)
+  }
+  draw(){
+    const s=state,{w,h,p}=this
+    this.frame('Mantle of Unicorn')
+    if(!s.spikeWon){this.foot('Defeat Spike to unlock');return}
+    const paths=Object.keys(World.mantlePaths)
+    const all=this.heldOnly?paths.filter(id=>World.stock(s,id)>0||s.mantle?.[id]):paths
+    const cols=p?1:2, rows=Math.max(1,Math.floor((h-136)/70)), per=cols*rows
+    const pages=Math.max(1,Math.ceil(all.length/per));this.chunk=Math.min(this.chunk,pages-1)
+    const half=(this.width-16)/2
+    const flip=()=>{this.heldOnly=!this.heldOnly;this.chunk=0;this.redraw()}
+    const stats='Armor '+World.mantleBonus(s,'armor')+' • ATK +'+World.mantleBonus(s,'attack')+' • Ward '+World.mantleBonus(s,'ward')
+    this.label(this.left+8+half/2,66,stats,13,gold,half-2)
+    this.button(this.left+8+half*1.5,66,half-3,30,this.heldOnly?'Held / upgraded':'All paths',flip,this.heldOnly,13)
+    this.shortcuts.h=flip
+    this.grid(all.slice(this.chunk*per,(this.chunk+1)*per),cols,rows,54,(id,x,y,a,b)=>{
+      const path=World.mantlePaths[id],lv=s.mantle?.[id]||0,cost=World.mantleCost(s,id),stock=World.stock(s,id),ready=World.home(s)&&stock>=cost
+      this.panel(x,y,a,b,ready?0x215448:0x1e3048,ready?0xffcb74:0x858fa4)
+      const size=Math.min(42,a*.19,b-10)
+      material(this,id,x-a/2+size/2+6,y,size)
+      const tx=x+size/2,tw=a-size-11,gap=Math.min(18,b*.3)
+      this.label(tx,y-gap,World.title(id)+' • Lv '+lv,15,gold,tw)
+      this.label(tx,y,World.mantleStats[path.stat]+' +'+(lv*path.step)+' → +'+((lv+1)*path.step),13,white,tw)
+      this.label(tx,y+gap,stock+'/'+cost+' • '+(ready?'Upgrade':'Need material / home'),13,ready?mint:'#ffa18a',tw)
+      return ()=>this.changed(World.act(s,'mantle',id))
+    },0,84)
+    const prev=()=>{this.chunk=(this.chunk+pages-1)%pages;this.note='';this.redraw()}
+    const next=()=>{this.chunk=(this.chunk+1)%pages;this.note='';this.redraw()}
+    this.shortcuts.ArrowLeft=prev;this.shortcuts.ArrowRight=next
+    this.button(this.left+44,h-33,72,32,'‹',prev)
+    this.label(w/2,h-33,(this.chunk+1)+' / '+pages,13,gold)
+    this.button(this.left+this.width-44,h-33,72,32,'›',next)
+    this.label(w/2,h-10,this.note||(World.home(s)?'Tap a path to enchant • Pack + chests':'Return to World One to enchant'),12,mint,this.width-8)
+    document.querySelector('#live').textContent=this.note||stats
+  }
+}
 class Growth extends Book {
   constructor(){super('Growth')}
   draw(){
@@ -1037,8 +1128,9 @@ class Interior extends View {
     }else if(World.beds.includes(id)) this.sleep()
     else if(id==='millstone') this.open(2)
     else if(id==='oven') this.open(3)
-    else if(id==='enchant') this.open(6)
+    else if(id==='enchant'){if(s.spikeWon)this.scene.start('Mantle');else this.open(6)}
     else if(id==='alchemy'){
+      if(s.spikeWon)return this.open(7)
       this.note='Alchemy • No potion recipes yet'
       this.redraw()
     }
@@ -1146,7 +1238,7 @@ class Chart extends Sheet {
         this.label(px,py,s.pendingGuardian===key?'✓':'!',16,'#ffdf62')
         continue
       }
-      if(step>=6&&!t.wait&&(World.drops[t.k]||World.rarePlants.includes(t.k))&&(x!==s.x||y!==s.y)){
+      if(step>=6&&!t.wait&&(World.dropFor(t.k)||World.rarePlants.includes(t.k))&&(x!==s.x||y!==s.y)){
         const idx=t.k==='food'?[7,10,11,12][t.zone]:frames[t.k]
         if(World.rarePlants.includes(t.k)) natureSprite(this,t.k,px,py,step)
         else if(t.k==='wheat') metalImage(this,'ripe',px,py,step)
@@ -1155,7 +1247,7 @@ class Chart extends Sheet {
         else this.sprite(px,py,idx,step*.93)
       }
     }
-    for(const [x,y,label,color] of [[0,0,'H',gold],[s.x,s.y,'◆',mint]]){
+    for(const [x,y,label,color] of [[0,0,s.world===2?'P':'H',gold],[s.x,s.y,'◆',mint]]){
       const [px,py]=point(x,y)
       if(visible(px,py)) this.label(px,py,label,16,color)
     }
@@ -1164,7 +1256,7 @@ class Chart extends Sheet {
       this.my+=Math.round((pt.y-cy)/step)
       this.redraw()
     })
-    this.label(cx,h-65,'◆ '+s.x+', '+s.y+'   H Home   •   '+(s.pendingGuardian?'✓ Reward ready':s.undefeated?'! Undefeated':'Tap to pan'),13,white,a)
+    this.label(cx,h-65,'◆ '+s.x+', '+s.y+'   '+(s.world===2?'P Portal':'H Home')+'   •   '+(s.pendingGuardian?'✓ Reward ready':s.undefeated?'! Undefeated':'Tap to pan'),13,white,a)
     const actions=[['Zoom',()=>{this.zoom=(this.zoom+1)%4;this.redraw()}],
       ['Me',()=>{this.mx=s.x;this.my=s.y;this.redraw()}],
       ['Recall 80 MP',()=>{const msg=World.act(s,'recall');save();this.close(msg)}]]
@@ -1204,7 +1296,7 @@ class Menu extends Sheet {
   }
   draw(){
     const {w,h,p}=this
-    this.frame(state.spikeWon?'Camp • Victory':'Camp menu')
+    this.frame(state.spikeWon?(state.world===2?'Nega World':'World One'):'Camp menu')
     const options=[
       ['Save',()=>this.close(save()?'Saved':warning)],
       ['Load',()=>{try{state=World.parse(readSave());this.close('Loaded')}catch{this.note='No valid save';this.redraw()}}],
@@ -1213,18 +1305,22 @@ class Menu extends Sheet {
       ['Errata',()=>window.open('https://github.com/BEKW-code/Evercraft/issues','_blank','noopener')],
       ['New world',()=>this.replace(World.start())],['Title',()=>this.scene.start('Title')]
     ]
-    const cols=p?2:4,sw=(this.width-20)/cols,sh=Math.min(76,(h-126)/(8/cols))
+    if(state.spikeWon){
+      options.unshift(['Mantle',()=>this.scene.start('Mantle')],['Portal',()=>{const msg=World.act(state,'portal');save();this.close(msg)}])
+      this.shortcuts.n=options[0][1];this.shortcuts.p=options[1][1]
+    }
+    const cols=p?2:4,rows=Math.ceil(options.length/cols),sw=(this.width-20)/cols,sh=Math.min(76,(h-112)/rows)
     options.forEach(([label,fn],i)=>{
       this.shortcuts[i+1]=fn
       this.button(this.left+10+(i%cols+.5)*sw,54+sh*(Math.floor(i/cols)+.5),sw-3,sh-2,label,fn)
     })
-    const y=54+sh*8/cols
+    const y=54+sh*rows
     ;['Tap to walk • Gather on a plant or pile','Arrows / WASD • E act • F eat • R sip • V fill',this.note||warning||'I bag • C craft • Sleep at 0, 0'].forEach((line,i)=>this.label(w/2,y+(h-y-8)*(i+.5)/3,line,14,i===2?gold:white,this.width-10))
   }
 }
 const game=new Phaser.Game({
   type:Phaser.CANVAS,loader:{imageLoadType:'HTMLImageElement'},parent:root,...dimensions(),backgroundColor:'#101c28',
-  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Battle,Bag,Craft,Menu,Chart,Interior,Growth],
+  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Battle,Bag,Craft,Menu,Chart,Interior,Growth,Mantle],
   input:{activePointers:2},banner:false
 })
 new ResizeObserver(()=>{

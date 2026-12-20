@@ -128,7 +128,18 @@ const World = (() => {
       advancedTools.push(id)
     }
   }
-  const potions=['healthPotion','manaPotion']
+  const potionEffects={healthPotion:{stat:'hp',power:75},manaPotion:{stat:'mp',power:50}}
+  const potions=Object.keys(potionEffects)
+  function potionChoice(s,stat){
+    let best=null,count=0,power=0
+    for(const id of potions){
+      const effect=potionEffects[id]
+      if(effect.stat!==stat||!s[id]) continue
+      count+=s[id]
+      if(effect.power>power){best=id;power=effect.power}
+    }
+    return {best,count,power,enabled:!!best&&s[stat]<(stat==='hp'?health(s):mana(s))}
+  }
   const refined=[...potions,...houseItems,...additions,...negaMetals,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
   const crops=['berries','mushrooms','roots','cloudberries']
   const meals=['rations',...crops,...Object.keys(nutrition),...toxicFoods]
@@ -758,8 +769,8 @@ const World = (() => {
       max:(s.world===2?70+geographic*45:14+zone*12)+(k==='tree'||k==='deposit'?5:0)}
   }
   function usePotion(s,key){
-    const red=key==='healthPotion',stat=red?'hp':'mp'
-    const gain=Math.min(red?75:50,(red?health(s):mana(s))-s[stat])
+    const {stat,power}=potionEffects[key]
+    const gain=Math.min(power,(stat==='hp'?health(s):mana(s))-s[stat])
     if(!s[key]) return 'No '+title(key)
     if(gain<=0) return stat.toUpperCase()+' full'
     s[key]--
@@ -776,6 +787,7 @@ const World = (() => {
       return act(s,'recall')
     }
     if(potions.includes(key)){
+      key=potionChoice(s,potionEffects[key].stat).best||key
       const before=s[key]
       note=usePotion(s,key)
       if(s[key]===before) return note
@@ -1369,6 +1381,6 @@ const World = (() => {
     }
     return s
   }
-  return {potions,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

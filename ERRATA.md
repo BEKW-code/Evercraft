@@ -152,3 +152,5 @@ EC-0044 • The existing local Chromium wrapper reports a missing browser binary
 
 EC-0045 • 2026-12-19 • v0.0.29 flask prices. Generic scaling doubled recipe ingots to 500 copper and 1000 iron. Fixed the actual prices at 250 and 500 respectively in v0.0.30. Verified with flasks, balance and world tests. Resolved.
 EC-0046 • 2026-12-19 • Potion integration initially missed Mantle paths and assumed bulk crafting for single-flask recipes. Added matching HP/MP paths and separate single-brew tests. Corrected the combat fixture to enter via gather for valid guardian saves. Nega, batch and potion checks passed. Resolved.
+
+EC-0047 • 2026-12-19 • v0.0.30 battle potion submenu forced another tap even with two health and zero mana potions. Replaced with fixed one-tap HP and MP controls and strongest carried selection in v0.0.31. Simulated handlers at three sizes and keyboard checks passed, including absent stock, full HP, explicit mana selection and stronger test tiers. Physical touch and appearance unverified.

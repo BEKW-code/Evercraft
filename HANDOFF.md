@@ -92,3 +92,10 @@ Playable post-Spike increment. Defeat Spike or resume a previously victorious sa
 At the Alchemy bench or Craft → Alchemy, each single brew drains 20 sips from a carried full copper flask and keeps the vessel. Health uses 250 berries and 250 mushrooms for 75 HP. Mana uses 250 snowberries and 250 wild roots for 50 MP. Fixed ingot costs are 250 copper and 500 iron, with existing parts costs and capacities unchanged. Tap a potion in Pack or use P in battle, then 1 for health or 2 for mana. Back or Escape cancels for free. Drinking takes a turn including the normal counterattack. No consumption at full stat. Mantle paths start at one potion for five matching max points.
 
 18 Node scripts passed including tests/potions.cjs. Battle handlers stub-rendered at 270×430, 480×228 and 1280×800. Verify live Pages refresh, tinted flask art and touch on device. No new art files.
+
+
+## v0.0.31 • 2026-12-19 • Direct battle potions
+
+Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all carried doses of each type. Empty or full-stat controls are disabled. Combat uses the highest base restoration for the chosen stat from the pack, even for small deficits. No chest access or automatic substitution between stats. Successful use still takes one turn. Map use remains item-specific in Pack. No new tiers, recipes, balance or save changes.
+
+All 18 local Node scripts passed. Battle handlers simulated at 270×430, 480×228 and 1280×800. Test-only higher tiers verified selection and fallback. Physical device rendering and live Pages cache unverified.

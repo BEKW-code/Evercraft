@@ -98,7 +98,7 @@ const negaReskin=(scene,id,x,y,size)=>{
   if(meal>=0)return craftSprite(scene,['jam','stew','stew','jelly','jelly'][meal],x,y,size).setTint(0xb2afd9)
   if(reward>=0)return guardianSprite(scene,['mycelialHeart','winterHeart','galeCore','unicornGrace'][reward],x,y,size).setTint(0xc28fee)
 }
-const potionArt=(scene,id,x,y,size)=>World.potions.includes(id)&&craftSprite(scene,'ironFlask',x,y,size).setTint(id==='healthPotion'?0xff5757:0x529aff)
+const potionArt=(scene,id,x,y,size)=>World.potions.includes(id)&&craftSprite(scene,'ironFlask',x,y,size).setTint(World.potionEffects[id].stat==='hp'?0xff5757:0x529aff)
 const material=(scene,id,x,y,size)=>potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)|| (craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size))
@@ -147,8 +147,9 @@ class View extends Phaser.Scene {
   button(x,y,w,h,str,fn,hot=false,size=15,fill=null){
     this.panel(x,y,w-3,h-4,fill??(hot?0x98421c:0x163348),hot?0xffda78:0x90aeaa)
     const dir=['▲','▶','▼','◀'].indexOf(str)
-    if(dir<0) this.label(x,y,str,size,hot?gold:white,w-9)
+    if(dir<0) this.label(x,y,str,size,fn?(hot?gold:white):'#acb8bf',w-9)
     else this.add.triangle(x,y,0,14,10,0,20,14,0xffe7af).setAngle(90*dir)
+    if(!fn) return
     return this.add.zone(x,y,w,h).setInteractive({useHandCursor:true}).on('pointerdown',fn)
   }
   sprite(x,y,index,size){
@@ -224,7 +225,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.30   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.31   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -569,7 +570,6 @@ const motion={
 class Battle extends View {
   constructor(){super('Battle')}
   create(){
-    this.choosing=false
     this.busy=false
     this.note=World.opponent(state).boss?'You strike first.':'Mimic! You strike first.'
     this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -577,24 +577,14 @@ class Battle extends View {
     if(!this.reduced) this.tweens.add({targets:this.monster,scaleX:{from:.25,to:1},scaleY:{from:.1,to:1},duration:380,ease:'Back.Out'})
   }
   keypress(k){
-    if(k==='p'||(this.choosing&&k==='Escape')) return this.togglePotions()
-    if(this.choosing){
-      if(k==='1'||k==='2') this.playTurn(World.potions[Number(k)-1])
-      return
-    }
-    const command={e:'attack',Enter:'attack',' ':'attack',f:'eat',r:'recall'}[k]
+    const command={e:'attack',Enter:'attack',' ':'attack',f:'eat',r:'recall',1:'healthPotion',2:'manaPotion'}[k]
     if(command) this.playTurn(command)
-  }
-  togglePotions(){
-    if(this.busy) return
-    this.choosing=!this.choosing
-    this.redraw()
   }
   playTurn(command){
     if(this.busy||!state.fight) return
+    if(World.potions.includes(command)&&!World.potionChoice(state,World.potionEffects[command].stat).enabled) return
     const turn=state.turn
     this.note=World.act(state,command)
-    this.choosing=false
     save()
     const finish=()=>{
       this.busy=false
@@ -675,14 +665,21 @@ class Battle extends View {
     this.panel(c,h-47,span-8,91)
     const stats=gearName(f.weapon)+' • '+f.attack+' ATK  /  '+f.defense+' DEF  •  Enemy hits for '+f.damage
     this.label(c,h-80,stats,14,gold,span-18)
-    this.label(c,h-59,warning||(this.choosing?'MP '+state.mp+'/'+World.mana(state)+' • Drink takes a turn':this.note),15,white,span-18)
-    const actions=this.choosing?
-      [['1 HP +75 ×'+state.healthPotion,'healthPotion'],['2 MP +50 ×'+state.manaPotion,'manaPotion'],['Back','toggle']]:
-      [['E Strike','attack'],['F Eat '+World.portions(state),'eat'],['P Use potion','toggle'],['R Recall 80','recall']]
+    this.label(c,h-59,warning||this.note,15,white,span-18)
+    const compact=span<460
+    const actions=[[compact?'Strike':'E Strike','attack'],[(compact?'Eat ':'F Eat ')+World.portions(state),'eat']]
+    const descriptions=[]
+    for(const [stat,key,color,shortcut] of [['hp','healthPotion',0x90293a,1],['mp','manaPotion',0x184e96,2]]){
+      const {count,power,enabled}=World.potionChoice(state,stat)
+      const label=stat.toUpperCase()
+      actions.push([(compact?'':shortcut+' ')+label+' ×'+count,key,enabled?color:0x27313b,!enabled])
+      descriptions.push(shortcut+' '+label+' potions '+count+(enabled?', restores '+power:', unavailable'))
+    }
+    actions.push([compact?'Recall':'R Recall 80','recall'])
     const width=(span-18)/actions.length
-    actions.forEach(([name,key],i)=>this.button(left+9+(i+.5)*width,h-26,width,40,name,
-      ()=>key==='toggle'?this.togglePotions():this.playTurn(key),!i,14,key==='healthPotion'?0x90293a:key==='manaPotion'?0x184e96:null))
-    document.querySelector('#live').textContent=[this.note,f.name,state.fight+' HP','You '+state.hp+' HP',state.mp+' MP',stats,...actions.map(a=>a[0]),this.choosing?'Drink takes a turn. Escape goes back':''].join('. ')
+    actions.forEach(([name,key,fill,disabled],i)=>this.button(left+9+(i+.5)*width,h-26,width,44,name,
+      disabled?null:()=>this.playTurn(key),!i,14,fill))
+    document.querySelector('#live').textContent=[this.note,f.name,state.fight+' HP','You '+state.hp+' HP',state.mp+' MP',stats,'E strike, F eat',...descriptions,'R recall 80 mana'].join('. ')
   }
 }
 class Sheet extends View {

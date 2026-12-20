@@ -72,16 +72,45 @@ for(const [w,h] of [[270,430],[480,228],[1280,800]]){
       a(x-width/2>=0&&x+width/2<=w&&y+height/2<=h)
       buttons[label]=click
     }})
-  s.healthPotion=1;s.hp=20
+  s.healthPotion=2;s.manaPotion=0;s.hp=20;s.mp=10
   const before=s.turn
   b.draw()
-  buttons['P Use potion']()
-  buttons.Back()
+  const tap=label=>buttons[Object.keys(buttons).find(k=>k.endsWith(label))]
+  a.equal(tap('MP ×0'),null)
+  b.keypress('2')
   a.equal(s.turn,before)
-  b.keypress('p')
-  a.match(live.textContent,/HP \+75/)
-  buttons['1 HP +75 ×1']()
+  tap('HP ×2')()
+  a.equal(s.healthPotion,1)
   a.equal(s.hp,95-hit)
   a.equal(s.turn,before+1)
+  b.keypress('1')
+  a.equal(s.healthPotion,0)
+  a.equal(s.turn,before+2)
+  s.hp=90;s.manaPotion=1;s.healthPotion=1
+  b.draw()
+  tap('MP ×1')()
+  a.equal(s.mp,60)
+  a.equal(s.healthPotion,1)
+  a.equal(s.hp,90-hit)
+  s.hp=W.health(s)
+  b.draw()
+  a.equal(tap('HP ×1'),null)
+  b.keypress('1')
+  a.equal(s.turn,before+3)
 }
-console.log('Combat controls passed')
+for(const [stat,base,boost] of [['hp','healthPotion',90],['mp','manaPotion',80]]){
+  W.potions.push('testStrong')
+  W.potionEffects.testStrong={stat,power:boost}
+  s.hp=90;s[stat]=5;s[base]=2;s.testStrong=1
+  a.equal(W.potionChoice(s,stat).count,3)
+  W.act(s,base)
+  a.equal(s[stat],5+boost-(stat==='hp'?hit:0))
+  a.equal(s.testStrong,0)
+  a.equal(s[base],2)
+  a.equal(W.potionChoice(s,stat).best,base)
+  s.chests[0].testStrong=3
+  a.equal(W.potionChoice(s,stat).best,base)
+  W.potions.pop()
+  delete W.potionEffects.testStrong
+}
+console.log('Direct combat controls and strongest carried potions passed')

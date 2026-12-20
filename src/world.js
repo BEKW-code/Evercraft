@@ -21,7 +21,9 @@ const World = (() => {
     workshop:['Workshop',{wood:6,lumber:5,cut:3,fiber:4},'Spindle • bench upgrades','bench'],
     craftHouse:['Craft House',{parts3:15,masonry3:15,lumber:10,iron:5,brocade:3},'Expand workshop • 9 spaces','artisan'],
     oven:['Oven',{masonry3:12,parts3:6,iron:4,charcoal:10},'Bake bread and pies','craftHouse'],
-    alchemy:['Alchemy bench',{parts3:9,masonry3:6,iron:5,brocade:4},'Potion recipes pending','craftHouse'],
+    healthPotion:['Health potion',{berries:250,mushrooms:250,copperFlask:20},'+75 HP • 20 copper sips','alchemy'],
+    manaPotion:['Mana potion',{cloudberries:250,roots:250,copperFlask:20},'+50 MP • 20 copper sips','alchemy'],
+    alchemy:['Alchemy bench',{parts3:9,masonry3:6,iron:5,brocade:4},'Brew health and mana potions','craftHouse'],
     enchant:['Enchantment table',{parts3:15,masonry3:15,iron:8,brocade:6},'Forge the Guardian Amulet','craftHouse'],
     guardianAmulet:['Guardian Amulet',{mycelialHeart:1,winterHeart:1,galeCore:1},'Spike damage: 0 while worn','enchant'],
     millstone:['Millstone',{iron:25,masonry3:48,parts3:24},'Mill Windlands wheat','craftHouse'],
@@ -126,7 +128,8 @@ const World = (() => {
       advancedTools.push(id)
     }
   }
-  const refined=[...houseItems,...additions,...negaMetals,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
+  const potions=['healthPotion','manaPotion']
+  const refined=[...potions,...houseItems,...additions,...negaMetals,'thread','cloth','lumber','parts','cut','masonry','kindling','charcoal','brocade','copper','iron']
   const crops=['berries','mushrooms','roots','cloudberries']
   const meals=['rations',...crops,...Object.keys(nutrition),...toxicFoods]
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
@@ -165,7 +168,7 @@ const World = (() => {
   function price(s,id){
     const bill=recipes[id][1]
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
-      if(id==='guardianAmulet') return [k,n]
+      if(potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
       if(id==='millstone'&&k==='iron') return [k,50]
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
       return [k,(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
@@ -198,6 +201,8 @@ const World = (() => {
   addPath('negaGrace','armor',15,1)
   addPath('glowCap','regen',3,1)
   addPath('frostBloom','ward',4,1)
+  addPath('healthPotion','hp',5,1)
+  addPath('manaPotion','mp',5,1)
   addPath('galeFeather','mp',20,1)
   addPath('mycelialHeart','hp',20,1)
   addPath('winterHeart','armor',8,1)
@@ -379,6 +384,7 @@ const World = (() => {
   }
   function maxCraft(s,id){
     if(!refined.includes(id)) return 0
+    if(potions.includes(id)) return need(s,id)?0:1
     const limit=Math.min(Number.MAX_SAFE_INTEGER-s.turn,
       Math.floor((Number.MAX_SAFE_INTEGER-s[id])/(outputs[id]||1)),
       ...Object.entries(price(s,id)).map(([k,n])=>Math.floor(Math.min(Number.MAX_SAFE_INTEGER,stock(s,k))/n)))
@@ -421,6 +427,10 @@ const World = (() => {
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
     if((id==='craftHouse'||id==='ironFlask')&&!s.furnace) return 'Need furnace • Fuel & Forge'
+    if(potions.includes(id)){
+      if(count!==1) return 'One brew per full copper flask'
+      if(s.copperFlask!==20) return 'Carry full copper flask • 20 sips'
+    }
     if(id in dishes&&!s.campfire) return 'Build campfire • Cook'
     for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       if(!Number.isSafeInteger(n)) return 'Batch too large'
@@ -428,7 +438,7 @@ const World = (() => {
     }
     // Pack ingredients are spent first. A consumed stack can make space.
     if((refined.includes(id)||containers.includes(id))&&full(s,id)&&
-      !Object.entries(batchPrice(s,id,count)).some(([k,n])=>s[k]>0&&s[k]<=n)) return packFull
+      !Object.entries(batchPrice(s,id,count)).some(([k,n])=>!containers.includes(k)&&s[k]>0&&s[k]<=n)) return packFull
     if(refined.includes(id)&&!Number.isSafeInteger(s[id]+count*(outputs[id]||1))) return 'Stack full'
     return ''
   }
@@ -747,6 +757,16 @@ const World = (() => {
       attack:(weapon?power(weapon):3)+(weapon&&negaMetals.some(m=>weapon.startsWith(m))?0:mantleBonus(s,'attack')),damage:Math.round(1.35*Math.max(1,hit-defense)),
       max:(s.world===2?70+geographic*45:14+zone*12)+(k==='tree'||k==='deposit'?5:0)}
   }
+  function usePotion(s,key){
+    const red=key==='healthPotion',stat=red?'hp':'mp'
+    const gain=Math.min(red?75:50,(red?health(s):mana(s))-s[stat])
+    if(!s[key]) return 'No '+title(key)
+    if(gain<=0) return stat.toUpperCase()+' full'
+    s[key]--
+    s[stat]+=gain
+    s.turn++
+    return '+'+gain+' '+stat.toUpperCase()
+  }
   function duel(s,key){
     const foe=opponent(s)
     let note
@@ -755,7 +775,11 @@ const World = (() => {
       delete s.fight
       return act(s,'recall')
     }
-    if(key==='eat'){
+    if(potions.includes(key)){
+      const before=s[key]
+      note=usePotion(s,key)
+      if(s[key]===before) return note
+    }else if(key==='eat'){
       const meal=bestMeal(s)
       const before=s.hp,stock=s[meal]
       note=eat(s,meal)
@@ -787,7 +811,7 @@ const World = (() => {
       }
       note='Hit for '+foe.attack
     }else return 'Fight, eat or recall'
-    s.turn++
+    if(!potions.includes(key)) s.turn++
     s.hp-=foe.damage
     if(s.hp>0) return note+' • Took '+foe.damage
     delete s.fight
@@ -853,6 +877,7 @@ const World = (() => {
   }
   function act(s,key,dx,dy,random=Math.random,defeated=false){
     if(s.fight) return duel(s,key)
+    if(potions.includes(key)) return usePotion(s,key)
     if(key==='portal') return switchWorld(s)
     if(key==='mantle') return enchantMantle(s,dx)
     let t=tile(s)
@@ -1164,7 +1189,7 @@ const World = (() => {
     }
     check(v.worldVersion===1&&(v.world===1||v.world===2))
     check(v.world===1||v.spikeWon===true&&(internal||v.otherWorld))
-    for(const bag of bags) for(const id of [...toxicFoods,...negaMeals,...negaOre,...negaMetals,...negaRewards]) if(!Object.hasOwn(bag,id)) bag[id]=0
+    for(const bag of bags) for(const id of [...potions,...toxicFoods,...negaMeals,...negaOre,...negaMetals,...negaRewards]) if(!Object.hasOwn(bag,id)) bag[id]=0
     for(const k of negaOre) if(!Object.hasOwn(v.skill,k)) v.skill[k]=0
     for(const id of advancedTools){
       if(!Object.hasOwn(v,id)) v[id]=false
@@ -1344,6 +1369,6 @@ const World = (() => {
     }
     return s
   }
-  return {mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {potions,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

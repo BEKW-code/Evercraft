@@ -18,8 +18,8 @@ for(const bag of [old,...old.chests]){
 }
 assert.deepEqual(round(old),s)
 for(const [id,limit,metal,amount,parts,n] of [
-  ['copperFlask',20,'copper',500,'parts2',20],
-  ['ironFlask',50,'iron',1000,'parts3',50]
+  ['copperFlask',20,'copper',250,'parts2',20],
+  ['ironFlask',50,'iron',500,'parts3',50]
 ]){
   assert.deepEqual(W.price(s,id),{[metal]:amount,[parts]:n})
   s[metal]=amount-1

@@ -98,7 +98,8 @@ const negaReskin=(scene,id,x,y,size)=>{
   if(meal>=0)return craftSprite(scene,['jam','stew','stew','jelly','jelly'][meal],x,y,size).setTint(0xb2afd9)
   if(reward>=0)return guardianSprite(scene,['mycelialHeart','winterHeart','galeCore','unicornGrace'][reward],x,y,size).setTint(0xc28fee)
 }
-const material=(scene,id,x,y,size)=>negaReskin(scene,id,x,y,size)|| (craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
+const potionArt=(scene,id,x,y,size)=>World.potions.includes(id)&&craftSprite(scene,'ironFlask',x,y,size).setTint(id==='healthPotion'?0xff5757:0x529aff)
+const material=(scene,id,x,y,size)=>potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)|| (craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size))
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
@@ -143,8 +144,8 @@ class View extends Phaser.Scene {
     g.lineStyle(1,0xffffff,.14).lineBetween(x-w/2+6,y-h/2+3,x+w/2-6,y-h/2+3)
     return g
   }
-  button(x,y,w,h,str,fn,hot=false,size=15){
-    this.panel(x,y,w-3,h-4,hot?0x98421c:0x163348,hot?0xffda78:0x90aeaa)
+  button(x,y,w,h,str,fn,hot=false,size=15,fill=null){
+    this.panel(x,y,w-3,h-4,fill??(hot?0x98421c:0x163348),hot?0xffda78:0x90aeaa)
     const dir=['▲','▶','▼','◀'].indexOf(str)
     if(dir<0) this.label(x,y,str,size,hot?gold:white,w-9)
     else this.add.triangle(x,y,0,14,10,0,20,14,0xffe7af).setAngle(90*dir)
@@ -223,7 +224,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.29   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.30   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -568,6 +569,7 @@ const motion={
 class Battle extends View {
   constructor(){super('Battle')}
   create(){
+    this.choosing=false
     this.busy=false
     this.note=World.opponent(state).boss?'You strike first.':'Mimic! You strike first.'
     this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -575,13 +577,24 @@ class Battle extends View {
     if(!this.reduced) this.tweens.add({targets:this.monster,scaleX:{from:.25,to:1},scaleY:{from:.1,to:1},duration:380,ease:'Back.Out'})
   }
   keypress(k){
+    if(k==='p'||(this.choosing&&k==='Escape')) return this.togglePotions()
+    if(this.choosing){
+      if(k==='1'||k==='2') this.playTurn(World.potions[Number(k)-1])
+      return
+    }
     const command={e:'attack',Enter:'attack',' ':'attack',f:'eat',r:'recall'}[k]
     if(command) this.playTurn(command)
+  }
+  togglePotions(){
+    if(this.busy) return
+    this.choosing=!this.choosing
+    this.redraw()
   }
   playTurn(command){
     if(this.busy||!state.fight) return
     const turn=state.turn
     this.note=World.act(state,command)
+    this.choosing=false
     save()
     const finish=()=>{
       this.busy=false
@@ -662,10 +675,14 @@ class Battle extends View {
     this.panel(c,h-47,span-8,91)
     const stats=gearName(f.weapon)+' • '+f.attack+' ATK  /  '+f.defense+' DEF  •  Enemy hits for '+f.damage
     this.label(c,h-80,stats,14,gold,span-18)
-    this.label(c,h-59,warning||this.note,15,white,span-18)
-    const actions=[['E Strike','attack'],['F Eat '+World.portions(state),'eat'],['R Recall 80','recall']]
-    actions.forEach(([name,key],i)=>this.button(left+9+(i+.5)*(span-18)/3,h-26,(span-18)/3,40,name,()=>this.playTurn(key),!i,14))
-    document.querySelector('#live').textContent=[this.note,f.name,state.fight+' HP','You '+state.hp+' HP',stats,'E strike, F eat, R recall for 80 mana'].join('. ')
+    this.label(c,h-59,warning||(this.choosing?'MP '+state.mp+'/'+World.mana(state)+' • Drink takes a turn':this.note),15,white,span-18)
+    const actions=this.choosing?
+      [['1 HP +75 ×'+state.healthPotion,'healthPotion'],['2 MP +50 ×'+state.manaPotion,'manaPotion'],['Back','toggle']]:
+      [['E Strike','attack'],['F Eat '+World.portions(state),'eat'],['P Use potion','toggle'],['R Recall 80','recall']]
+    const width=(span-18)/actions.length
+    actions.forEach(([name,key],i)=>this.button(left+9+(i+.5)*width,h-26,width,40,name,
+      ()=>key==='toggle'?this.togglePotions():this.playTurn(key),!i,14,key==='healthPotion'?0x90293a:key==='manaPotion'?0x184e96:null))
+    document.querySelector('#live').textContent=[this.note,f.name,state.fight+' HP','You '+state.hp+' HP',state.mp+' MP',stats,...actions.map(a=>a[0]),this.choosing?'Drink takes a turn. Escape goes back':''].join('. ')
   }
 }
 class Sheet extends View {
@@ -692,7 +709,7 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>id==='mantle'?'Mantle':World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
-  const reskin=negaReskin(scene,id,x,y,size)
+  const reskin=potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)
   if(reskin)return reskin
   if(id==='mantle') return scene.add.image(x,y,'gear','0').setDisplaySize(size,size).setTint(0xd6baff)
   const upper=World.negaMetals.findIndex(m=>id.startsWith(m))
@@ -831,6 +848,7 @@ class Bag extends Book {
       const detail=World.meals.includes(k)
       this.panel(x,y,a,b,detail?0x164637:0x203b49,detail?0x87d9ac:0xca9352)
       material(this,k,x,y-(detail?16:9),Math.min(a-6,b-(detail?36:21),82))
+      if(World.potions.includes(k)) this.label(x-a/2+17,y-b/2+12,'Use',12,mint,28)
       if(detail) this.label(x-a/2+17,y-b/2+12,'Eat',12,mint,28)
       const qty=vessel&&!s[k]?'Empty':String(amount(s,k))
       const badge=Math.min(a-4,Math.max(25,qty.length*8+10))
@@ -843,6 +861,7 @@ class Bag extends Book {
         this.label(x,y+b/2-29,World.toxicFoods.includes(k)?'TOXIC raw':('+'+hp+' HP  +'+st+' ST'),12,World.toxicFoods.includes(k)?'#ffa18a':mint,a-4)
       }
       return ()=>{
+        if(World.potions.includes(k)) return this.changed(World.act(s,k))
         if(World.negaRewards.includes(k)) return this.changed(itemName(k)+' • Mantle enchantment')
         if(World.guardianParts.includes(k)) return this.changed(itemName(k)+' • Guardian Amulet component')
         if(World.rarePlants.includes(k)) return this.changed(itemName(k)+' • '+({glowCap:'Rare forest mushroom',frostBloom:'Rare tundra flower',unicornGrace:'Meadow • Victory material',galeFeather:'Windlands • Enchanting'})[k])
@@ -929,7 +948,8 @@ const sections=[
   ['Weave',['thread','cloth','brocade']],
   ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','lining','guardianAmulet']],
   ['Cook',['campfire','pot','jam','jelly','stew',...World.negaMeals]],
-  ['Apiary',['apiary',...World.honeys]]
+  ['Apiary',['apiary',...World.honeys]],
+  ['Alchemy',[...World.potions,...World.negaMeals]]
 ]
 class Craft extends Book {
   constructor(){super('Craft')}
@@ -948,7 +968,7 @@ class Craft extends Book {
       sections.forEach(([name],i)=>{
         const go=()=>{this.page=i;this.chunk=0;this.batch=1;this.discardMode=false;this.note='';this.redraw()}
         this.button(this.left+7+dx*(Math.floor(i/rows)+.5),53+dy*(i%rows+.5),dx,dy,name,go,i===this.page,14)
-        this.shortcuts['tbmauwgky'[i]]=go
+        this.shortcuts['tbmauwgkyz'[i]]=go
         if(i===(this.page+1)%sections.length) this.shortcuts.Tab=go
       })
     }
@@ -961,7 +981,7 @@ class Craft extends Book {
       entries=[...entries].sort((a,b)=>priority(b)-priority(a))
     }
     const cols=p?1:2
-    const batches=entries.some(id=>World.refined.includes(id))
+    const batches=entries.some(id=>World.refined.includes(id)&&!World.potions.includes(id))
     const controls=!house&&batches
     const top=house?98:controls?95:53
     const capacity=house?entries.length:cols*Math.max(1,Math.floor((this.h-top-31)/68))
@@ -988,7 +1008,7 @@ class Craft extends Book {
     const visible=entries.slice(this.chunk*capacity,(this.chunk+1)*capacity)
     this.grid(visible,cols,Math.ceil(Math.min(capacity,entries.length)/cols),31,(key,x,y,a,b)=>{
       const [name,,effect]=World.recipes[key]
-      const made=World.refined.includes(key)
+      const made=World.refined.includes(key)&&!World.potions.includes(key)
       const count=!made?1:this.batch==='MAX'?World.maxCraft(s,key):this.batch
       const why=World.need(s,key,count||1)
       const ingredients=Object.entries(World.batchPrice(s,key,count||1))
@@ -1016,7 +1036,7 @@ class Craft extends Book {
         if(why&&why!=='Owned'){
           const shortage=ingredients.filter(([k,n])=>World.stock(s,k)<n).map(([k,n])=>(n-World.stock(s,k))+' '+World.title(k))
           const gate=World.recipes[key][3]
-          const location={apiary:'Apiary',bench:'Build',workshop:'Build',spindle:'Build',carpenter:'Build',loom:'Build',artisan:'Build',furnace:'Fuel & Forge',pot:'Cook',craftHouse:'Build',oven:'Build',millstone:'Build',enchant:'Build'}
+          const location={alchemy:'Build',apiary:'Apiary',bench:'Build',workshop:'Build',spindle:'Build',carpenter:'Build',loom:'Build',artisan:'Build',furnace:'Fuel & Forge',pot:'Cook',craftHouse:'Build',oven:'Build',millstone:'Build',enchant:'Build'}
           this.note=why.startsWith('Short')?'Need '+shortage.join(', '):why+(gate&&!s[gate]?' • '+location[gate]:'')
           this.redraw()
         }else{
@@ -1129,11 +1149,7 @@ class Interior extends View {
     else if(id==='millstone') this.open(2)
     else if(id==='oven') this.open(3)
     else if(id==='enchant'){if(s.spikeWon)this.scene.start('Mantle');else this.open(6)}
-    else if(id==='alchemy'){
-      if(s.spikeWon)return this.open(7)
-      this.note='Alchemy • No potion recipes yet'
-      this.redraw()
-    }
+    else if(id==='alchemy') this.open(9)
     else if(['anvil','loom','bench','spindle','furnace'].includes(id)) this.open({furnace:4,anvil:0,loom:5,bench:2,spindle:5}[id])
     else if(id){
       this.edit=true

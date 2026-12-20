@@ -135,3 +135,8 @@ Replaced all 15 canvas-painted sprites with KAN-matched raster assets, preserved
 - Toxic raw plants and Ash honey, safe filtered water (one charcoal per fill), five stronger alchemy foods, harsher terrain exposure and mimic damage/frequency.
 - Four Nega guardian reskins with unique enchantment rewards and persistent Nega victory. Reuse approved sprites with color tints; no World Three or continuous weather systems.
 - Preserve old saves in v12 slot, use evercraft-v13 with schema 12/worldVersion 1, and v0.0.29 service worker cache.
+
+
+## v0.0.30 • 2026-12-19 • Iron Age alchemy
+
+At the Alchemy bench or Craft → Alchemy, each single brew drains 20 sips from a carried full copper flask and keeps the vessel. Health uses 250 berries and 250 mushrooms for 75 HP. Mana uses 250 snowberries and 250 wild roots for 50 MP. Fixed ingot costs are 250 copper and 500 iron, with existing parts costs and capacities unchanged. Tap a potion in Pack or use P in battle, then 1 for health or 2 for mana. Back or Escape cancels for free. Drinking takes a turn including the normal counterattack. No consumption at full stat. Mantle paths start at one potion for five matching max points.

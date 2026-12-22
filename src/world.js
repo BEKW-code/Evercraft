@@ -264,7 +264,7 @@ const World = (() => {
     return title(id)+' enchantment '+s.mantle[id]+' • +'+path.step+' '+mantleStats[path.stat]
   }
   // Active map fields swap atomically; inventory, levels and home are shared.
-  const mapFields=['seen','used','mined','cleared','oldTiles','chops','undefeated','pendingGuardian','lastSpike','spikeCycle','legacySite']
+  const mapFields=['gates','seen','used','mined','cleared','oldTiles','chops','undefeated','pendingGuardian','lastSpike','spikeCycle','legacySite']
   const blankMap=()=>({seen:{},used:{},mined:{},cleared:{},oldTiles:{},spikeCycle:0})
   function switchWorld(s){
     if(!s.spikeWon) return 'Defeat Spike to open the portal'
@@ -661,6 +661,7 @@ const World = (() => {
     const radius=Math.max(Math.abs(x),Math.abs(y))
     const legacy=s.legacySite===key
     const zone=legacy?Math.min(3,Math.floor(radius/48)):radius<48?0:radius<96?1:radius<192?3:2
+    if(s.world===1&&radius>=(s.waterLimit||256)) return {k:'waterWall',zone:2,biome:'Windlands',name:'Wall of Water',wait:0,nearby:false}
     const biome=(s.world===2?['Nether Meadow','Rotwood','Howling Barrens','Ash Tundra']:['Meadow','Forest','Windlands','Tundra'])[zone]
     let k=!x&&!y?'home':r<.044?'ground':r<.085?'food':r<.12?'stone':r<.133?'deposit':isTree(r)?'tree':r<.247?'fiber':r<.285?'stick':'ground'
     const wall=[47,94,95,191].includes(radius)
@@ -679,7 +680,7 @@ const World = (() => {
       k=zone===0?(r<.385?'copperOre':'ironOre'):zone===1?'silverOre':zone===3?'goldOre':'platinumOre'
     }else if(r>=.37&&r<.385){
       if(zone===1) k='copperOre'
-      if(zone===3) k='ironOre'
+      if(zone===3||zone===2) k='ironOre'
     }
     if(zone===2&&r>=(s.world===2?.40:.385)&&r<.416) k='wheat'
     // Fallen branches collect beside mature trees. Other scattered sticks are finite.
@@ -887,6 +888,34 @@ const World = (() => {
     }
     return '−'+hit+' HP • Need '+(winter?'iron':'copper')+' sickle'
   }
+  const gateName=name=>typeof name==='string'&&name.length>0&&name.length<=24&&!/[\x00-\x1f]/.test(name)
+  const gateLand=t=>!['water','waterWall','iceWall','ice','thorns','quicksand'].includes(t.k)
+  function waygate(s,value){
+    if(s.fight||s.legacySite) return 'Finish the encounter first'
+    const gates=s.gates||[],here=gates.find(g=>g.x===s.x&&g.y===s.y)
+    if(typeof value==='string'){
+      const name=value.trim()
+      if(!gateName(name)) return 'Use 1–24 characters'
+      if(gates.some(g=>g!==here&&g.name.toLowerCase()===name.toLowerCase())) return 'Name already used'
+      if(!here){
+        if(!gateLand(tile(s))) return 'Choose stable land'
+        if(s.copper<250||s.iron<100) return 'Need 250 copper + 100 iron ingots'
+        s.copper-=250;s.iron-=100
+        ;(s.gates??=[]).push({x:s.x,y:s.y,name})
+      }else here.name=name
+      return 'Waygate • '+name
+    }
+    const to=gates[value]
+    if(!here||!Number.isInteger(value)||!to||to===here) return 'Select another Waygate'
+    const t=tile(s,to.x,to.y)
+    if(!gateLand(t)) return 'Destination blocked'
+    if(t.zone===3&&!s.insulated) return 'Too cold • Equip lining'
+    if(s.mp<10) return 'Need 10 MP'
+    s.mp-=10
+    s.x=to.x;s.y=to.y;s.turn++
+    reveal(s)
+    return 'Arrived • '+to.name
+  }
   function act(s,key,dx,dy,random=Math.random,defeated=false){
     if(s.fight) return duel(s,key)
     if(potions.includes(key)) return usePotion(s,key)
@@ -906,6 +935,7 @@ const World = (() => {
       if(Math.abs(dx)+Math.abs(dy)!==1 || !Number.isInteger(dx)) return 'One step at a time'
       let next=tile(s,s.x+dx,s.y+dy)
       if(next.zone===3&&!s.insulated) return 'Too cold • Equip lining'
+      if(next.k==='waterWall') return 'Wall of Water • End of the Windlands'
       if(next.k==='water') return 'Pond • Drink from shore'
       if(!s.st) return 'Exhausted • Tap Camp'
       if(next.k==='iceWall'){
@@ -1021,7 +1051,7 @@ const World = (() => {
       const tool=gatherTool(s,t.k)
       if(t.k==='wheat'&&!tool) return 'Need a sickle • Copper or Iron'
       if(t.k==='tree'&&!tool) return 'Craft an axe • Tools'
-      if(t.k==='ironOre'&&s.world!==2&&!s.insulated) return 'Too cold • Equip lining'
+      if(t.k==='ironOre'&&t.zone===3&&s.world!==2&&!s.insulated) return 'Too cold • Equip lining'
       if(t.k==='ironOre'&&!tool) return 'Need copper pick • Copper'
       if(negaOre.includes(t.k)&&!tool) return 'Need '+['iron','silver','gold'][negaOre.indexOf(t.k)]+' pick'
       if((t.k==='deposit'||t.k==='copperOre')&&!tool) return 'Craft a pick • Tools'
@@ -1245,6 +1275,26 @@ const World = (() => {
       if(bags.some(b=>has(b,id))) check(v.furnace&&v[recipes[id][3]])
     }
     const s=v
+    if(s.waterLimit===undefined){
+      // Preserve distant legacy sites, including active encounters and mining.
+      s.waterLimit=256
+      const map=s.world===1?s:s.otherWorld
+      for(const pos in map?.seen){
+        const [x,y]=pos.split(',').map(Number)
+        s.waterLimit=Math.max(s.waterLimit,Math.abs(x)+1,Math.abs(y)+1)
+      }
+    }
+    check(valid(s.waterLimit,256))
+    if(s.gates!==undefined){
+      check(Array.isArray(s.gates))
+      const keys=new Set()
+      for(const g of s.gates){
+        check(g&&Number.isSafeInteger(g.x)&&Number.isSafeInteger(g.y)&&gateName(g.name)&&g.name===g.name.trim())
+        const key=seenKey(g.x,g.y)
+        check(s.seen[key]&&!keys.has(key)&&gateLand(tile(s,g.x,g.y)))
+        keys.add(key)
+      }
+    }
     if(!Object.hasOwn(s,'terrainVersion')) s.sickle=false
     check(refined.every(k=>valid(s[k]))&&upgrades.every(k=>typeof s[k]==='boolean'))
     for(const k of upgrades) check(!s[k]||s[recipes[k][3]])
@@ -1381,6 +1431,6 @@ const World = (() => {
     }
     return s
   }
-  return {potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World

@@ -225,7 +225,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.31   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.32   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -451,6 +451,17 @@ class Field extends View {
       for(let i=-range;i<=range;i++){
         const x=cx+i*stride+(i===0?(j===0?.36:.31)*stride:0),y=cy+j*depth
         const r=World.tile(s,s.x+i,s.y+j)
+        if(r.k==='waterWall'){
+          const wave=this.add.graphics(),w=stride,h=depth
+          wave.fillStyle(0x06689e,.94).fillRect(x-w*.51,y-h*1.55,w*1.02,h*1.9)
+          for(let n=0;n<5;n++){
+            const u=x+w*(n/5-.4),v=y-h*(1.48+.09*Math.sin(n*3+i))
+            wave.fillStyle(0x39cced,.8).fillRect(u-w*.1,v,w*.2,h*1.36)
+            wave.fillStyle(0xdfffff).fillCircle(u,v,w*.112)
+          }
+          layer.add(wave)
+          continue
+        }
         if(r.k==='ground'||r.wait&&r.k!=='tree'&&!(r.k==='food'&&[0,3].includes(r.zone))) continue
         if(['thorns','quicksand','iceWall','ice'].includes(r.k)){
           this.obstacle(layer,r.k,cx+i*stride,y,stride,depth,r.zone)
@@ -1170,8 +1181,8 @@ class Interior extends View {
     this.label(cx+9,23,house?'Day '+s.day:World.tier(s),14,mint,w-182)
     this.keys={x:()=>this.leave()}
     this.button(w-38,23,67,40,'Exit',this.keys.x,false,12)
-    const msg=this.note||(this.edit?'Pick an item, then a space':house?(World.bedRank(s)?'Tap a bed to sleep • Arrange to move':'Beds → Craft a straw pallet'):s.craftHouse?'Build → Millstone, Oven or magic benches':s.artisan?'Build → Craft House':!s.spindle?'Build → Spindle':!s.carpenter?'Build → Carpenter bench':!s.loom?'Build → Loom':'Build → Artisan bench')
-    this.label(cx,Math.max(54,top*.68),msg,14,white,w-10)
+    const msg=this.note||(this.edit?'Pick an item, then a space':house?(World.bedRank(s)?'Tap a bed to sleep • Arrange to move':'Beds → Craft a straw pallet'):s.craftHouse?'':s.artisan?'Build → Craft House':!s.spindle?'Build → Spindle':!s.carpenter?'Build → Carpenter bench':!s.loom?'Build → Loom':'Build → Artisan bench')
+    if(msg) this.label(cx,Math.max(54,top*.68),msg,14,white,w-10)
     document.querySelector('#live').textContent=room+' • '+msg
     cells.forEach((id,i)=>{
       const x=cx+dx*(i%3-1),y=top+dy*((i/3|0)+.5)
@@ -1218,6 +1229,7 @@ class Interior extends View {
 class Chart extends Sheet {
   constructor(){super('Chart')}
   create(){
+    this.gatePage=null
     this.zoom=0
     this.mx=state.x
     this.my=state.y
@@ -1233,7 +1245,38 @@ class Chart extends Sheet {
   }
   draw(){
     const s=state,{w,h}=this
-    this.frame('Wayfinder')
+    const gates=s.gates||[],here=gates.find(g=>g.x===s.x&&g.y===s.y)
+    if(this.gatePage!==null){
+      this.frame('Waygates • '+s.mp+' MP')
+      const c=w/2,width=this.width-28
+      const run=value=>{
+        const msg=World.waygate(s,value)
+        save()
+        if(msg.startsWith('Arrived')) return this.close(msg)
+        this.note=msg;this.redraw()
+      }
+      const build=()=>{
+        const name=window.prompt(here?'Rename Waygate':'Permanent gate here • 250 copper + 100 iron ingots',here?.name||'')
+        if(name!==null) run(name)
+      }
+      this.button(c,78,width,40,here?'Rename • '+here.name:'Build here • 250 copper + 100 iron',build,true)
+      this.shortcuts.b=build
+      this.label(c,115,this.note||(here?'Travel • 10 MP per trip':'Stand on a gate to travel'),14,gold,width)
+      const rows=Math.max(1,Math.min(9,Math.floor((h-190)/44)))
+      const destinations=gates.filter(g=>g!==here)
+      if(!destinations.length) this.label(c,153,'Build a gate at another stop',14,white,width)
+      destinations.slice(this.gatePage*rows,(this.gatePage+1)*rows).forEach((g,i)=>{
+        const jump=()=>{if(here) run(gates.indexOf(g))}
+        this.button(c,152+i*44,width,42,(i+1)+'  '+g.name+'  ('+g.x+', '+g.y+')',jump,!!here)
+        this.shortcuts[i+1]=jump
+      })
+      const page=n=>{this.gatePage=n;this.note='';this.redraw()}
+      this.button(c,h-32,width/3,40,'Map',()=>page(null))
+      if(this.gatePage>0) this.button(c-width/3,h-32,width/3,40,'Prev',this.shortcuts['[']=()=>page(this.gatePage-1))
+      if((this.gatePage+1)*rows<destinations.length) this.button(c+width/3,h-32,width/3,40,'Next',this.shortcuts[']']=()=>page(this.gatePage+1))
+      return
+    }
+    this.frame(here?'Gate • '+here.name:'Wayfinder')
     const a=this.width-24,b=h-132,cx=w/2,cy=54+b/2
     const step=[Math.max(6,Math.min(25,Math.floor(Math.min(a,b)/10))),5,2,1][this.zoom]
     const g=this.add.graphics()
@@ -1245,7 +1288,7 @@ class Chart extends Sheet {
       const [px,py]=point(x,y)
       if(!visible(px,py)) continue
       const t=World.tile(s,x,y)
-      const color=t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
+      const color=t.k==='waterWall'?0x00eaff:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(s.undefeated?.[key]){
         this.label(px,py,s.pendingGuardian===key?'✓':'!',16,'#ffdf62')
@@ -1260,6 +1303,10 @@ class Chart extends Sheet {
         else this.sprite(px,py,idx,step*.93)
       }
     }
+    for(const gate of gates){
+      const [px,py]=point(gate.x,gate.y)
+      if(visible(px,py)) g.lineStyle(3,0xe9a6ff).strokeCircle(px,py,10)
+    }
     for(const [x,y,label,color] of [[0,0,s.world===2?'P':'H',gold],[s.x,s.y,'◆',mint]]){
       const [px,py]=point(x,y)
       if(visible(px,py)) this.label(px,py,label,16,color)
@@ -1272,11 +1319,12 @@ class Chart extends Sheet {
     this.label(cx,h-65,'◆ '+s.x+', '+s.y+'   '+(s.world===2?'P Portal':'H Home')+'   •   '+(s.pendingGuardian?'✓ Reward ready':s.undefeated?'! Undefeated':'Tap to pan'),13,white,a)
     const actions=[['Zoom',()=>{this.zoom=(this.zoom+1)%4;this.redraw()}],
       ['Me',()=>{this.mx=s.x;this.my=s.y;this.redraw()}],
+      ['Waygates',()=>{this.gatePage=0;this.redraw()}],
       ['Recall 80 MP',()=>{const msg=World.act(s,'recall');save();this.close(msg)}]]
     actions.forEach(([name,fn],i)=>{
       const span=a/4
       this.shortcuts[i+1]=fn
-      this.button(this.left+12+span*[.5,1.5,3][i],h-32,span*(i===2?2:1)-2,44,name,fn,i===2)
+      this.button(this.left+12+span*(i+.5),h-32,span-2,44,name,fn,i===2)
     })
   }
 }

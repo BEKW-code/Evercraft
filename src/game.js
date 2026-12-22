@@ -252,7 +252,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.35   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.36   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -560,11 +560,11 @@ class Field extends View {
       this.label(cx,py+size*.43,s.world===2?'RETURN PORTAL':'NEGA PORTAL',13,gold,120)
       this.add.zone(cx,py,size*1.2,size).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.action('portal'))
     }
-    this.context=!s.x&&!s.y?(s.world===2?'portal':'rest'):s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
-    const verb=this.context==='portal'?'Return':this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
+    this.context=World.canClaimSpoils(s)?'gather':!s.x&&!s.y?(s.world===2?'portal':'rest'):s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
+    const verb=World.canClaimSpoils(s)?'Collect loot':this.context==='portal'?'Return':this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
     const colony=t.hive&&World.hiveFor(s,t.zone)
     const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?'Ice sheet • Cleats give traction':t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
-    const status=warning||this.message||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
+    const status=warning||this.message||(s.combatSpoils?'Loot waiting • Make room, then Collect loot':'')||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)
     this.panel(hud/2+5,26,hud,43)
@@ -618,7 +618,7 @@ class Battle extends View {
   create(){
     this.busy=false
     const foe=World.opponent(state)
-    this.note=foe.pit?'Sand Wurm! You strike first.':foe.boss?'You strike first.':'Mimic! You strike first.'
+    this.note=foe.pit?foe.name+'! You strike first.':foe.boss?'You strike first.':'Mimic! You strike first.'
     this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.redraw()
     if(!this.reduced) this.tweens.add({targets:this.monster,scaleX:{from:.25,to:1},scaleY:{from:.1,to:1},duration:380,ease:'Back.Out'})
@@ -1413,7 +1413,7 @@ class Menu extends Sheet {
       this.button(this.left+10+(i%cols+.5)*sw,54+sh*(Math.floor(i/cols)+.5),sw-3,sh-2,label,fn)
     })
     const y=54+sh*rows
-    ;['Tap to walk • Gather on a plant or pile','Arrows / WASD • E act • F eat • R sip • V fill',this.note||warning||'I bag • C craft • Sleep at 0, 0'].forEach((line,i)=>this.label(w/2,y+(h-y-8)*(i+.5)/3,line,14,i===2?gold:white,this.width-10))
+    ;['Tap to walk • Gather on a plant or pile','Arrows / WASD • E act • F eat • R sip • V fill',this.note||warning||(state.combatSpoils?'Loot waiting • Gather after making room':'I bag • C craft • Sleep at 0, 0')].forEach((line,i)=>this.label(w/2,y+(h-y-8)*(i+.5)/3,line,14,i===2?gold:white,this.width-10))
   }
 }
 const game=new Phaser.Game({

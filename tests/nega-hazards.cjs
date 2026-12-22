@@ -65,10 +65,11 @@ for(const world of [1,2]){
   }else W.equip(s,'copperShovel')
   s.stones=3;s.hp=W.health(s)
   const breach=round(s)
-  a.match(move(breach,.08),/Filled/);a(!breach.fight)
-  a.match(move(s,.079999),/Sand Wurm/)
+  const chance=world===2?.05:.03
+  a.match(move(breach,chance),/Filled/);a(!breach.fight)
+  a.match(move(s,chance-.000001),/Sand W[ou]rm/)
   a(s.fight&&s.cleared[pos]);a.equal(s.stones,0)
-  a.equal(W.opponent(s).name,world===2?'Nega Sand Wurm':'Sand Wurm')
+  a.equal(W.opponent(s).name,world===2?'Nega Sand Wurm':'Sand Worm')
   s=round(s);a.equal(s.pitFight,pos)
   a.throws(()=>round({...s,pitFight:'0,0'}))
   const fled=round(s);fled.mp=W.mana(fled);a.match(W.act(fled,'recall'),/Home/);a(!fled.pitFight&&!fled.fight)
@@ -78,7 +79,7 @@ for(const world of [1,2]){
   else {s.stats.hp=30;s.xp=W.threshold(10);s.hp=W.health(s)}
   const xp=s.xp
   for(let i=0;s.fight&&i<100;i++)W.act(s,'attack')
-  a(!s.fight&&!s.pitFight);a(s.cleared[pos]);a(s.xp>xp)
+  a(!s.fight&&!s.pitFight);a(s.cleared[pos]);a(s.xp>xp);a.equal(s.stones,world===2?12:6);a.equal(s[world===2?'silverOre':'copperOre'],world===2?5:3)
   a.deepEqual(round(s),s)
 }
 // Legacy save imported with no pit encounter, plus random roll exactly at the cutoff.

@@ -153,3 +153,8 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Nega wheat needs gold-or-better sickle; prior metal pick gates and gold Shatter Wall remain. All existing ordinary resource/skill growth and ore yields retained.
 - Replace 35 recolored tool icons with individually generated forged art; four additional unique fine/stone-tool sprites. New metal ore/ingot art, two Sand Wurms and four independently illustrated Nega biome panoramas based on the approved original atlases. Common sprite selection for crafting, gear and swings.
 - Preserve saves, add optional validated active-pit encounter marker; initialize the already-supported water limit and Mantle balance marker on newly created state. Update cache and versioned entry pages.
+
+## v0.0.36 • 2026-12-22 • Combat spoils
+- Every ordinary resource mimic awards guaranteed bonus loot matching its resource (including the first chop of a tree) on victory, in addition to the normal interrupted harvest. Bonus quantities escalate with region and world.
+- Sand Worm (World One) encounters now roll 3% per completed pit; the stronger Nega Sand Wurm rolls 5% (both previously 8%). Worm loot: 6 stones and 3 copper ore; Wurm loot: 12 stones and 5 silver ore. Existing encounter HP, damage and XP unchanged.
+- Full pack spoils wait safely in shared inventory state and can be collected after making room. Existing saves and active fights migrate unchanged.

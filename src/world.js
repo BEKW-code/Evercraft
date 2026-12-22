@@ -769,6 +769,38 @@ const World = (() => {
     copperOre:'Copper Claw',ironOre:'Ironback',fiber:'Briar Lash',wheat:'Scarecrow'
   }
   const foragers=['Berry Biter','Sporecap','Root Wriggler','Frost Bloom']
+  // Guaranteed victory spoils are separate from the interrupted normal harvest.
+  // The geographic order is Meadow → Forest → Tundra → Windlands.
+  const mimicLoot=(s,t)=>{
+    const item=dropFor(t.k)[0]
+    const stack=item==='food'?(s.world===2?negaCrops[t.zone]:crops[t.zone]):item
+    return {[stack]:(s.world===2?10:2)+2*[0,1,3,2][t.zone]}
+  }
+  const pitLoot=s=>s.world===2?{stones:12,silverOre:5}:{stones:6,copperOre:3}
+  const pitChance=s=>s.world===2?.05:.03
+  // Spoils are earned once, even with a full pack. Reserve any unclaimed
+  // amount separately and collect on Gather after making space.
+  const canClaimSpoils=s=>!!s.combatSpoils&&Object.keys(s.combatSpoils).some(id=>s[id]<Number.MAX_SAFE_INTEGER&&!full(s,id))
+  function collectSpoils(s){
+    if(!s.combatSpoils)return ''
+    const collected=[]
+    for(const [id,n] of Object.entries(s.combatSpoils)){
+      if(full(s,id))continue
+      const count=Math.min(n,Number.MAX_SAFE_INTEGER-s[id])
+      if(!count)continue
+      s[id]+=count
+      if(count===n)delete s.combatSpoils[id]
+      else s.combatSpoils[id]-=count
+      collected.push('+'+count+' '+title(id))
+    }
+    if(!Object.keys(s.combatSpoils).length)delete s.combatSpoils
+    return [collected.length?'Loot: '+collected.join(' • '):'',s.combatSpoils?'Loot waiting • Make room, then Gather':''].filter(Boolean).join(' • ')
+  }
+  function grantSpoils(s,loot){
+    s.combatSpoils??={}
+    for(const [id,n] of Object.entries(loot))s.combatSpoils[id]=Math.min(Number.MAX_SAFE_INTEGER,(s.combatSpoils[id]||0)+n)
+    return collectSpoils(s)
+  }
   function opponent(s){
     const {k,zone}=tile(s)
     const distance=Math.max(Math.abs(s.x),Math.abs(s.y))
@@ -779,7 +811,7 @@ const World = (() => {
     const defense=(s.worn?2:0)+(s.insulated?3:0)+mantleBonus(s,'armor')
     if(s.pitFight){
       const nega=s.world===2
-      return {name:nega?'Nega Sand Wurm':'Sand Wurm',pit:true,weapon,defense,
+      return {name:nega?'Nega Sand Wurm':'Sand Worm',pit:true,weapon,defense,
         attack:(weapon?power(weapon):3)+(weapon&&negaMetals.some(m=>weapon.startsWith(m))?0:mantleBonus(s,'attack')),
         damage:Math.max(1,(nega?65:18)-defense),max:nega?300:55}
     }
@@ -838,12 +870,13 @@ const World = (() => {
           s.turn++
           const xp=s.world===2?18:6
           award(s,xp)
-          return foe.name+' defeated • Pit filled • +'+xp+' XP'
+          return foe.name+' defeated • '+grantSpoils(s,pitLoot(s))+' • +'+xp+' XP'
         }
         // Complete the original harvest exactly once, without another roll.
-        const site=tile(s).k,pos=seenKey(s.x,s.y)
+        const target=tile(s),site=target.k,pos=seenKey(s.x,s.y)
+        const bonus=foe.boss?null:mimicLoot(s,target)
         const reward=act(s,'gather',0,0,()=>1,true)
-        const result=foe.name+' defeated • '+reward
+        const result=foe.name+' defeated • '+reward+(bonus?' • '+grantSpoils(s,bonus):'')
         if(foe.boss&&site==='unicornGrace'&&s.world!==2){claimMantle(s)}
         if(foe.boss&&!reward.startsWith('+')){
           s.pendingGuardian=pos
@@ -1014,7 +1047,7 @@ const World = (() => {
         if(!cut){
           // Roll exactly once on a successful fill, even if a save is reloaded.
           // The player remains on the safe approach tile, as with other barriers.
-          if(random()<.08){
+          if(random()<pitChance(s)){
             s.pitFight=pos
             s.fight=opponent(s).max
             return opponent(s).name+' • You strike first'
@@ -1099,6 +1132,7 @@ const World = (() => {
       return shore?'Fresh pond water':'Drank from '+title(vessel)
     }
     if(key==='gather'){
+      if(!defeated&&canClaimSpoils(s))return collectSpoils(s)
       if(!dropFor(t.k)&&!rarePlants.includes(t.k)) return 'Stand on a resource'
       if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
@@ -1471,6 +1505,12 @@ const World = (() => {
       const t=tile(s,x,y)
       check(s.pendingGuardian===seenKey(x,y)&&s.undefeated?.[s.pendingGuardian]&&guardians[t.k]&&!t.wait)
     }
+    if(Object.hasOwn(s,'combatSpoils')){
+      const loot=s.combatSpoils
+      const allowed=new Set([...Object.values(drops).map(r=>r[0]).filter(id=>id!=='food'),...crops,...negaCrops,...negaOre])
+      check(loot&&typeof loot==='object'&&!Array.isArray(loot)&&Object.keys(loot).length>0&&
+        Object.entries(loot).every(([id,n])=>allowed.has(id)&&valid(n,1)))
+    }
     if(Object.hasOwn(s,'pitFight')){
       const [x,y]=String(s.pitFight).split(',').map(Number)
       check(s.pitFight===seenKey(x,y)&&Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&Math.abs(x-s.x)+Math.abs(y-s.y)===1&&
@@ -1503,7 +1543,7 @@ const World = (() => {
     }
     return s
   }
-  return {potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World
 

@@ -109,3 +109,6 @@ Keep evercraft-v13. healthPotion and manaPotion are ordinary nonnegative safe in
 
 ## v0.0.35 • Additive active pit encounter
 Schema 12 / worldVersion 1 retained. Optional top-level pitFight is the canonical coordinate string of a successfully cleared adjacent sandpit and requires an active positive fight HP no greater than that world's Wurm maximum. Validate adjacency, original barrier type and cleared marker. This is encounter state, never part of the inactive map. Victory, defeat and Recall remove the marker; the original filled pit remains in cleared. No duplicate harvest or encounter roll on save/reload. Older saves lack pitFight and remain valid. Existing map and tool IDs unchanged. Initialize waterLimit=256 and new-Mantle mantleBalance=2 as already supported by the loader.
+
+## v0.0.36 • Additive combat spoils
+Optional shared top-level combatSpoils maps permitted raw resource IDs to positive safe-integer quantities. Entries exist only when earned victory loot cannot fit in the pack; collecting subtracts entries, removes the object when empty and never overfills pack slots. The inactive map does not store a separate copy. Earlier saves omit the object. Existing pitFight and ordinary/guardian active fights remain valid. No save-key change.

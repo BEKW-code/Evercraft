@@ -225,6 +225,11 @@ const World = (() => {
   addPath('brocade','mp',10,8)
   addPath('parts3','attack',3,8)
   addPath('masonry3','ward',3,8)
+  // Keep existing ranks. Apply the new gains to current and future ranks.
+  for(const path of Object.values(mantlePaths)){
+    path.step=Math.max(1,Math.floor(path.step/2))
+    path.base*=4
+  }
   function claimMantle(s){
     s.spikeWon=true
     if(!s.mantle){
@@ -773,7 +778,7 @@ const World = (() => {
     const hit=s.world===2?32+geographic*22+Math.floor(distance/10):5+zone*5+Math.floor(distance/12)
     return {name:s.world===2?'Nega '+(k==='food'?foragers[zone]:mimics[k]||title(k)):k==='food'?foragers[zone]:mimics[k],weapon,defense,
       attack:(weapon?power(weapon):3)+(weapon&&negaMetals.some(m=>weapon.startsWith(m))?0:mantleBonus(s,'attack')),damage:Math.round(1.35*Math.max(1,hit-defense)),
-      max:(s.world===2?70+geographic*45:14+zone*12)+(k==='tree'||k==='deposit'?5:0)}
+      max:(s.world===2?1:2)*((s.world===2?70+geographic*45:14+zone*12)+(k==='tree'||k==='deposit'?5:0))}
   }
   function usePotion(s,key){
     const {stat,power}=potionEffects[key]
@@ -1110,6 +1115,12 @@ const World = (() => {
         if(usedSlots(s)+extra>slots(s)) return 'Make space for wood and honey'
         if(!Number.isSafeInteger(s[honey]+1)) return 'Stack full'
       }
+      const sticks=t.k==='tree'&&strikesLeft(s,t)===1?3:0
+      if(sticks){
+        if(!Number.isSafeInteger(s.sticks+sticks)) return 'Stack full'
+        if(usedSlots(s)+Number(!s.wood)+Number(!s.sticks)+Number(t.hive&&!defeated&&!s[honey])>slots(s))
+          return 'Make room for wood and sticks'
+      }
       if(!defeated&&random()<(s.world===2?.055:.0125)){
         const foe=opponent(s)
         s.fight=foe.max
@@ -1132,6 +1143,7 @@ const World = (() => {
         s.mined[pos]=(s.mined[pos]||0)+1
         if(s.mined[pos]>=mineStrikes(t.k)) s.used[pos]=-1
       }else s.used[pos]=!time||t.k==='stick'&&!t.nearby?-1:s.day+time
+      if(sticks) s.sticks+=sticks
       if(ore) s.stones++
       if(crop&&gross%2) s[carry]=!s[carry]
       s[stack]+=count
@@ -1152,11 +1164,11 @@ const World = (() => {
           return 'Stung! Home 1 HP • '+loot
         }
         if(s.world===2&&hurt(s,negaWard(s,4))) return 'Nega exposure • Home 1 HP • Loot kept'
-        return '+'+count+' wood • '+loot+(b.sting?' • −'+b.sting+' HP':'')
+        return '+'+count+' wood +3 sticks • '+loot+(b.sting?' • −'+b.sting+' HP':'')
       }
       if(s.world===2&&hurt(s,negaWard(s,4))) return 'Nega exposure • Home 1 HP • Loot kept'
       if(!count) return '+0 • No ripe food • Try another patch'
-      return '+'+count+' '+(item==='food'?t.name:title(item))+(ore?' +1 stone':'')+(s.skill[item]%12?'':' • Skill up')
+      return '+'+count+' '+(item==='food'?t.name:title(item))+(ore?' +1 stone':sticks?' +3 sticks':'')+(s.skill[item]%12?'':' • Skill up')
     }
     return craft(s,key)
   }
@@ -1341,6 +1353,12 @@ const World = (() => {
     if(v.oldTiles===undefined) s.oldTiles={...s.seen}
     check(s.oldTiles&&typeof s.oldTiles==='object'&&!Array.isArray(s.oldTiles))
     for(const [pos,value] of Object.entries(s.oldTiles)) check(value===true&&s.seen[pos]===true)
+    if(s.spikeWon&&!s.mantleBalance){
+      s.hp=Math.min(s.hp,health(s))
+      s.st=Math.min(s.st,cap(s))
+      s.mp=Math.min(s.mp,mana(s))
+      s.mantleBalance=2
+    }
     check(Number.isSafeInteger(s.x)&&Number.isSafeInteger(s.y)&&s.hp<=health(s)&&s.st<=cap(s)&&s.mp<=mana(s))
     if(!Object.hasOwn(s,'terrainVersion')){
       s.terrainVersion=1
@@ -1440,3 +1458,4 @@ const World = (() => {
   return {potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World
+

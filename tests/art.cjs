@@ -3,13 +3,17 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const source=fs.readFileSync(require.resolve('../src/game.js'),'utf8')
 const scene={add:{image:(x,y,key,frame)=>({setDisplaySize:()=>[key,frame]})}}
 const {gearImage,material,guardianSprite,guardianFrames}=vm.runInNewContext(source.slice(0,source.indexOf('const game=new Phaser.Game'))+';({gearImage,material,guardianSprite,guardianFrames})',{
-  document:{querySelector:()=>null},localStorage:{getItem:()=>null},World:require('../src/world.js'),Phaser:{Scene:class{}}
+  document:{querySelector:()=>null,addEventListener:()=>{}},window:{addEventListener:()=>{}},localStorage:{getItem:()=>null},World:require('../src/world.js'),Phaser:{Scene:class{}}
 })
-for(const m of ['copper','iron']){
-  assert.deepEqual(gearImage(scene,m+'Hoe'),['hoes',m+'Hoe'])
-  assert.deepEqual(gearImage(scene,m+'Sickle'),['highlands',m+'Sickle'])
-  assert.deepEqual(material(scene,m+'Ore'),['highlands',m+'Ore'])
+for(const [i,m] of ['copper','iron','silver','gold','platinum'].entries()){
+  for(const [j,tool] of ['Pick','Axe','Knife','Hammer','Shovel','Hoe','Sickle'].entries())
+    assert.deepEqual(gearImage(scene,m+tool),['forgedTools',i*7+j])
+  assert.deepEqual(material(scene,m+'Ore'),i<2?['highlands',m+'Ore']:['metalsAndWurms',i-2])
+  if(i>=2) assert.deepEqual(material(scene,m),['metalsAndWurms',i+2])
 }
+for(const [i,id] of ['steel','drill','shears','sickle'].entries())
+  assert.deepEqual(gearImage(scene,id),['fineTools',i])
+assert.deepEqual(gearImage(scene,'knife'),['gear','6'])
 assert.deepEqual(material(scene,'wheat'),['highlands','wheat'])
 console.log('Art routing passed')
 const frames=['craftHouse','alchemy','enchant','oven','furnace','copper','iron','canteen',
@@ -27,3 +31,4 @@ for(const id of ['grain','bread','berryBread','snowPie','millstone']) for(const 
 for(const g of Object.values(W.guardians)) assert.deepEqual(guardianSprite(scene,g.art),['guardians',g.art])
 assert.equal(new Set(guardianFrames).size,15)
 assert(fs.existsSync(require('node:path').join(__dirname,'../assets/guardians.webp')))
+

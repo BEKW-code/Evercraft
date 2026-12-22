@@ -15,10 +15,10 @@ function saveWalk(){
   if(pendingWalk===null) pendingWalk=setTimeout(save,900)
 }
 function flushWalk(){if(pendingWalk!==null) save()}
-window.addEventListener('pagehide',flushWalk)
-document.addEventListener('visibilitychange',()=>{if(document.hidden) flushWalk()})
+if(typeof window!=='undefined') window.addEventListener?.('pagehide',flushWalk)
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden) flushWalk()})
 function save(){
-  clearTimeout(pendingWalk)
+  if(pendingWalk!==null) clearTimeout(pendingWalk)
   pendingWalk=null
   if(blocked) return false
   try {
@@ -89,10 +89,15 @@ const craftFrames=['craftHouse','alchemy','enchant','oven',
   'furnace','copper','iron','canteen','ironFlask','copperFlask','campfire','pot',
   'jelly','jam','stew','apiary']
 const craftSprite=(scene,id,x,y,size)=>scene.add.image(x,y,'craft',id).setDisplaySize(size,size)
-const metalTints=[0xd8e5f5,0xffce4b,0xb4f1df]
+const forgedTypes=['Pick','Axe','Knife','Hammer','Shovel','Hoe','Sickle']
+const forgedIds=['copper','iron',...World.negaMetals].flatMap(m=>forgedTypes.map(t=>m+t))
+const forgedImage=(scene,id,x,y,size)=>{
+  const i=forgedIds.indexOf(id)
+  return i>=0?scene.add.image(x,y,'forgedTools',i).setDisplaySize(size,size):null
+}
 const metalImage=(scene,id,x,y,size)=>{
   const n=World.negaOre.indexOf(id)
-  if(n>=0) return scene.add.image(x,y,'metals',n).setDisplaySize(size,size)
+  if(n>=0) return scene.add.image(x,y,'metalsAndWurms',n).setDisplaySize(size,size)
   return (highlandFrames.includes(id)?scene.add.image(x,y,'highlands',id):scene.add.image(x,y,id)).setDisplaySize(size,size)
 }
 const highlandFrames=['copperOre','ironOre','ripe','copperSickle','ironSickle','wheat']
@@ -101,7 +106,7 @@ const houseFrames=['grain','bread','berryBread','snowPie','millstone','unicornGr
 const negaReskin=(scene,id,x,y,size)=>{
   const ore=World.negaOre.indexOf(id),metal=World.negaMetals.indexOf(id),raw=World.negaCrops.indexOf(id),meal=World.negaMeals.indexOf(id),reward=World.negaRewards.indexOf(id)
   if(ore>=0)return metalImage(scene,id,x,y,size)
-  if(metal>=0)return scene.add.image(x,y,'metals',metal+3).setDisplaySize(size,size)
+  if(metal>=0)return scene.add.image(x,y,'metalsAndWurms',metal+4).setDisplaySize(size,size)
   if(id==='ashHoney')return scene.add.image(x,y,'wild','forestHoney').setDisplaySize(size,size).setTint(0xb580ba)
   if(raw>=0)return scene.sprite(x,y,[7,10,11,12][raw],size).setTint(0xbf84dd)
   if(meal>=0)return craftSprite(scene,['jam','stew','stew','jelly','jelly'][meal],x,y,size).setTint(0xb2afd9)
@@ -168,26 +173,13 @@ class View extends Phaser.Scene {
   }
   backdrop(zone=0,height=this.h){
     const w=this.w
-    const width=Math.max(w*1.1,height*(zone?3:1.5))
+    const aspect=state?.world===2?4:zone?3:1.5
+    const width=Math.max(w*1.1,height*aspect)
     const bg=this.add.image(w/2,height/2,zone?'lands':'meadow',zone?String(zone):undefined)
-      .setDisplaySize(width,Math.max(height,width/(zone?3:1.5)))
-    if(state?.world===2){
-      // Canvas ignores setTint. Bake a bounded, reusable palette per landscape.
-      const id='negaLand'+zone
-      if(!this.textures.exists(id)){
-        const f=bg.frame,sw=f.cutWidth,sh=f.cutHeight,ratio=Math.min(1,1440/sw)
-        const land=this.textures.createCanvas(id,Math.round(sw*ratio),Math.round(sh*ratio))
-        const ctx=land.getContext(),{width,height}=ctx.canvas
-        ctx.filter=['hue-rotate(185deg) saturate(145%)','hue-rotate(245deg) saturate(155%)','hue-rotate(135deg) saturate(160%)','hue-rotate(145deg) saturate(145%)'][zone]
-        ctx.drawImage(f.source.image,f.cutX,f.cutY,sw,sh,0,0,width,height)
-        ctx.filter='none'
-        ctx.globalCompositeOperation='multiply'
-        ctx.fillStyle=['#dab0ff','#ff928a','#99e8dc','#ffc391'][zone]
-        ctx.fillRect(0,0,width,height)
-        land.refresh()
-      }
-      const bw=bg.displayWidth,bh=bg.displayHeight
-      bg.setTexture(id).setDisplaySize(bw,bh)
+      .setDisplaySize(width,Math.max(height,width/aspect))
+    if(state?.world===2&&this.textures.exists('negaLands')){
+      const w=bg.displayWidth,h=bg.displayHeight
+      bg.setTexture('negaLands',String(zone)).setDisplaySize(w,h)
     }
     return bg
   }
@@ -195,7 +187,10 @@ class View extends Phaser.Scene {
 class Title extends View {
   constructor(){super('Title')}
   preload(){
-    this.load.spritesheet('metals','assets/metals.webp',{frameWidth:192,frameHeight:192})
+    this.load.spritesheet('metalsAndWurms','assets/metalsAndWurms.webp',{frameWidth:192,frameHeight:192})
+    this.load.spritesheet('forgedTools','assets/forgedTools.webp',{frameWidth:192,frameHeight:192})
+    this.load.spritesheet('fineTools','assets/fineTools.webp',{frameWidth:192,frameHeight:192})
+    this.load.image('negaLands','assets/negaLands.webp')
     for(const id of ['surf','healthPotion','manaPotion']) this.load.image(id,'assets/'+id+'.webp')
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
@@ -236,6 +231,8 @@ class Title extends View {
     atlas.add('reeds',0,493,655,93,132)
     const lands=this.textures.get('lands'), img=lands.getSourceImage()
     for(let i=0;i<3;i++) lands.add(String(i+1),0,0,Math.round(i*img.height/3),img.width,Math.floor(img.height/3))
+    const negaLands=this.textures.get('negaLands'),negaImg=negaLands.getSourceImage()
+    for(let i=0;i<4;i++) negaLands.add(String(i),0,0,Math.round(i*negaImg.height/4),negaImg.width,Math.floor(negaImg.height/4))
     this.redraw()
   }
   play(){
@@ -255,7 +252,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.34   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.35   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -322,10 +319,7 @@ class Field extends View {
     const slice=kind==='fiber'||kind==='wheat',chop=kind==='tree'
     const duration=slice?165:chop?245:300
     const size=u*(slice?.46:chop?.66:.74)
-    const blade=kind==='wheat'?metalImage(this,tool,0,0,size*1.25).setOrigin(.18,.82):this.add.image(0,0,slice?'gear':'atlas',slice?'6':chop?'13':'14')
-      .setDisplaySize(size,size).setOrigin(.23,.78)
-    if(tool.startsWith('copper')) blade.setTint(0xffb37a)
-    if(tool.startsWith('iron')) blade.setTint(0xbdeaff)
+    const blade=gearImage(this,tool,0,0,kind==='wheat'?size*1.25:size).setOrigin(.23,.78)
     hero.setFlipX(false)
     const grip=this.add.circle(0,0,u*.053,0xb96c36).setStrokeStyle(1,0x372128)
     const x=cx+u*.36,y=cy-u*(slice?.18:chop?.29:.22)
@@ -520,7 +514,7 @@ class Field extends View {
         else if(r.k!=='home'){
           const item=(World.rarePlants.includes(r.k)?natureSprite(this,r.k,x,y+4,stride*.91):ore?metalImage(this,r.k==='wheat'?'ripe':r.k,x,y+4,size):special?millImage(this,special,x,y+4,size):this.sprite(x,y+4,index,size)).setOrigin(.5,.85)
           layer.add(this.add.ellipse(x,y,size*.85,depth*.27,0x07190d,.46))
-          if(s.world===2&&!World.negaOre.includes(r.k)) item.setTint(0xc1a6da)
+          if(s.world===2&&['tree','fiber','food'].includes(r.k)) item.setTint([0xc9bccf,0xd5aaaa,0xbcc5c6,0xc3c5d7][r.zone])
           layer.add(item)
           if(r.hive) buzz(this,layer,x+size*.19,y-size*.39,Math.max(18,size*.31),r.zone)
           if(!i&&!j) item.setAlpha(.95)
@@ -623,7 +617,8 @@ class Battle extends View {
   constructor(){super('Battle')}
   create(){
     this.busy=false
-    this.note=World.opponent(state).boss?'You strike first.':'Mimic! You strike first.'
+    const foe=World.opponent(state)
+    this.note=foe.pit?'Sand Wurm! You strike first.':foe.boss?'You strike first.':'Mimic! You strike first.'
     this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.redraw()
     if(!this.reduced) this.tweens.add({targets:this.monster,scaleX:{from:.25,to:1},scaleY:{from:.1,to:1},duration:380,ease:'Back.Out'})
@@ -659,6 +654,13 @@ class Battle extends View {
   }
   creature(t,x,y,u){
     const k=t.k
+    if(state.pitFight){
+      this.profile=[.1,-8,.35,750]
+      const mob=this.add.container(x,y)
+      mob.add(this.add.image(0,0,'metalsAndWurms',state.world===2?7:3).setDisplaySize(u*1.11,u*1.11))
+      if(!this.reduced) this.tweens.add({targets:mob,y:y-u*.035,duration:750,yoyo:true,repeat:-1,ease:'Sine.InOut'})
+      return mob
+    }
     if(World.guardians[k]){
       this.profile=[.17,-12,.39,840]
       const mob=this.add.container(x,y)
@@ -683,7 +685,7 @@ class Battle extends View {
       mob.add(limb)
       if(!this.reduced) this.tweens.add({targets:limb,angle:side*(20+Math.abs(tilt)/2),duration:period*.62,yoyo:true,repeat:-1})
     }
-    if(state.world===2&&!World.negaOre.includes(k)) body.setTint(0xbba2d2)
+    if(state.world===2&&['tree','fiber','food'].includes(k)) body.setTint(0xd1bdca)
     mob.add(body)
     const face=this.add.graphics()
     face.fillStyle(0x231324).fillRoundedRect(-20,-9,40,25,8)
@@ -761,23 +763,16 @@ const gearImage=(scene,id,x,y,size)=>{
   const reskin=potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)
   if(reskin)return reskin
   if(id==='mantle') return scene.add.image(x,y,'gear','0').setDisplaySize(size,size).setTint(0xd6baff)
-  const upper=World.negaMetals.findIndex(m=>id.startsWith(m))
-  if(upper>=0){
-    const suffix=id.slice(World.negaMetals[upper].length)
-    return gearImage(scene,'iron'+suffix,x,y,size).setTint(metalTints[upper])
-  }
+  const forged=forgedImage(scene,id,x,y,size)
+  if(forged)return forged
+  const fine=['steel','drill','shears','sickle'].indexOf(id)
+  if(fine>=0)return scene.add.image(x,y,'fineTools',fine).setDisplaySize(size,size)
   if(craftFrames.includes(id)) return craftSprite(scene,id,x,y,size)
   if(id==='cleats') return millImage(scene,'parts',x,y,size).setTint(0x97eaff)
-  if(id==='sickle') return metalImage(scene,'ironSickle',x,y,size).setTint(0xb0aaa0)
   if(World.honeys.includes(id)||World.rarePlants.includes(id)) return natureSprite(scene,id,x,y,size)
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)
   if(houseFrames.includes(id)||specialArt.includes(id)||/^(parts|masonry)[23]$/.test(id)) return material(scene,id,x,y,size)
-  if(/^(copper|iron)/.test(id)){
-    const tool=id.replace(/^(iron|copper)/,'')
-    const base=['Hammer','Shovel'].includes(tool)?tool:tool.toLowerCase()
-    return gearImage(scene,base,x,y,size).setTint(id.startsWith('iron')?0x9ce4ff:0xff9955)
-  }
   if(Object.hasOwn(millFrames,id)) return millImage(scene,id,x,y,size)
   const furniture=[...World.beds,...World.decor,'anvil','loom'].indexOf(id)
   if(furniture>=0) return scene.add.image(x,y,'furniture',String(furniture)).setDisplaySize(size,size)
@@ -1330,7 +1325,7 @@ class Chart extends Sheet {
       const [px,py]=point(x,y)
       if(!visible(px,py)) continue
       const t=World.tile(s,x,y)
-      const color=t.k==='waterWall'?0x267f91:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:(s.world===2?[0x8541a6,0x872c40,0x207479,0xe18456]:[0x6da550,0x216752,0xba7945,0xbfdbe3])[t.zone]
+      const color=t.k==='waterWall'?0x267f91:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:(s.world===2?[0x836988,0x8d4c48,0x849897,0x7892a9]:[0x6da550,0x216752,0xba7945,0xbfdbe3])[t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(s.undefeated?.[key]){
         this.label(px,py,s.pendingGuardian===key?'✓':'!',16,'#ffdf62')

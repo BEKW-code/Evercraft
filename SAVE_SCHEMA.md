@@ -105,3 +105,7 @@ The active world's map fields seen, used, mined, cleared, oldTiles and optional 
 ## v0.0.30 • Additive schema 12 change
 
 Keep evercraft-v13. healthPotion and manaPotion are ordinary nonnegative safe integer stacks in the pack and each chest. Missing fields default to zero before validation. No saved UI state. Existing copperFlask stores 0 after brewing, null only when absent.
+
+
+## v0.0.35 • Additive active pit encounter
+Schema 12 / worldVersion 1 retained. Optional top-level pitFight is the canonical coordinate string of a successfully cleared adjacent sandpit and requires an active positive fight HP no greater than that world's Wurm maximum. Validate adjacency, original barrier type and cleared marker. This is encounter state, never part of the inactive map. Victory, defeat and Recall remove the marker; the original filled pit remains in cleared. No duplicate harvest or encounter roll on save/reload. Older saves lack pitFight and remain valid. Existing map and tool IDs unchanged. Initialize waterLimit=256 and new-Mantle mantleBalance=2 as already supported by the loader.

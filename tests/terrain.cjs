@@ -20,7 +20,7 @@ for(const [zone,kind] of [[0,'thorns'],[1,'thorns'],[1,'quicksand']]){
   const old={...s,x,y}
   for(const k of ['terrainVersion','sickle','cleared','shovelHeld']) delete old[k]
   assert.notEqual(W.tile(round(old)).k,kind)
-  const move=()=>W.act(s,'move',dx,dy)
+  const move=()=>W.act(s,'move',dx,dy,()=>1)
   const before=structuredClone(s)
   assert.match(move(),/sickle|Equip copper shovel/)
   if(zone&&kind==='thorns'){
@@ -73,3 +73,4 @@ for(const [zone,kind] of [[0,'thorns'],[1,'thorns'],[1,'quicksand']]){
   assert.throws(()=>round({...s,cleared:{'0,0':true}}))
 }
 console.log('Stone sickle, forest pits, old saves and permanent paths passed')
+

@@ -234,6 +234,7 @@ const World = (() => {
     s.spikeWon=true
     if(!s.mantle){
       s.mantle={}
+      s.mantleBalance=2
       s.worn=true
       s.insulated=!!s.lining
     }
@@ -287,6 +288,7 @@ const World = (() => {
     return s.world===2?'Nega World • Return portal at (0, 0)':'World One • Home'
   }
   function returnHome(s){
+    delete s.pitFight
     delete s.legacySite
     s.x=s.y=0
     if(s.world===2) switchWorld(s)
@@ -533,6 +535,18 @@ const World = (() => {
     }
     return [...high,...(gatherTools[kind]||[])].find(id=>(id===s.tool||s[id]===true)&&storedIn(s,id)<0)||''
   }
+  // Tool ranks are material ranks, not icon colors. All higher ranks pass
+  // lower gates, but World Two repeats the original progression at Nega tiers.
+  const materialRank=id=>id.startsWith('platinum')?6:id.startsWith('gold')?5:id.startsWith('silver')?4:id.startsWith('iron')?3:id.startsWith('copper')?2:id?1:0
+  const sickleRank=(s,z)=>s.world===2?[3,4,6,5][z]:[1,2,3,3][z]
+  const shovelRank=s=>s.world===2?4:2
+  const tierName=n=>['','stone','copper','iron','silver','gold','platinum'][n]
+  const brambleLoot=(s,z,blade)=>{
+    if(s.world!==2) return z===3?{fiber:4,thread:2}:{fiber:2,sticks:1}
+    const rank=materialRank(blade)
+    const n=rank-1
+    return {fiber:2*n,[['sticks','copperOre','silverOre','ironOre'][z]]:n}
+  }
   const treeChops=zone=>[2,3,5,4][zone]
   const mineStrikes=kind=>negaOre.includes(kind)?[9,10,12][negaOre.indexOf(kind)]:kind==='ironOre'?8:kind==='copperOre'?6:5
   function strikesLeft(s,t=tile(s)){
@@ -591,7 +605,7 @@ const World = (() => {
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,colonies:[null,null,null,null],oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -679,8 +693,8 @@ const World = (() => {
     if(!legacy&&!s.cleared?.[key]&&(wall||!s.used[key]&&!s.mined[key])){
       const block=barrier(s,x,y)
       if(block){
-        const name=block==='thorns'?(s.world===2?'Razor brambles':['Thorn thicket','Forest thorns','','Winter thorns'][zone]):
-          block==='iceWall'?'Ice Wall':block==='ice'?'Ice sheet':'Quicksand'
+        const name=block==='thorns'?(s.world===2?['Nether thorns','Copper thorns','Silver brambles','Iron frost thorns'][zone]:['Thorn thicket','Forest thorns','','Winter thorns'][zone]):
+          block==='iceWall'?(s.world===2?'Shatter Wall':'Ice Wall'):block==='ice'?'Ice sheet':s.world===2?'Nega sandpit':'Sandpit'
         return {k:block,zone,biome,name,wait:0,nearby:false}
       }
     }
@@ -763,6 +777,12 @@ const World = (() => {
     const weapon=carried(s).filter(id=>id!=='cleats'&&(id===s.tool||implementsList.includes(id)))
       .sort((a,b)=>power(b)-power(a))[0]
     const defense=(s.worn?2:0)+(s.insulated?3:0)+mantleBonus(s,'armor')
+    if(s.pitFight){
+      const nega=s.world===2
+      return {name:nega?'Nega Sand Wurm':'Sand Wurm',pit:true,weapon,defense,
+        attack:(weapon?power(weapon):3)+(weapon&&negaMetals.some(m=>weapon.startsWith(m))?0:mantleBonus(s,'attack')),
+        damage:Math.max(1,(nega?65:18)-defense),max:nega?300:55}
+    }
     if(guardians[k]){
       const spike=k==='unicornGrace'&&s.world!==2
       const fed=s.feastUntil>s.turn
@@ -813,6 +833,13 @@ const World = (() => {
       s.fight-=foe.attack
       if(s.fight<=0){
         delete s.fight
+        if(s.pitFight){
+          delete s.pitFight
+          s.turn++
+          const xp=s.world===2?18:6
+          award(s,xp)
+          return foe.name+' defeated • Pit filled • +'+xp+' XP'
+        }
         // Complete the original harvest exactly once, without another roll.
         const site=tile(s).k,pos=seenKey(s.x,s.y)
         const reward=act(s,'gather',0,0,()=>1,true)
@@ -888,7 +915,7 @@ const World = (() => {
       s.st+=gainST
       return title(meal)+' • +'+gainHP+' HP +'+gainST+' ST • 4s'
   }
-  function prick(s,winter){
+  function prick(s,winter,required=winter?3:2){
     const hit=s.world===2?negaWard(s,winter?30:16):winter?10:4
     s.hp-=hit
     s.turn++
@@ -897,7 +924,7 @@ const World = (() => {
       returnHome(s)
       return 'Thorns! Home • 1 HP'
     }
-    return '−'+hit+' HP • Need '+(winter?'iron':'copper')+' sickle'
+    return '−'+hit+' HP • Need '+tierName(required)+' sickle'
   }
   const gateName=name=>typeof name==='string'&&name.length>0&&name.length<=24&&!/[\x00-\x1f]/.test(name)
   const gateLand=t=>!['water','waterWall','iceWall','ice','thorns','quicksand'].includes(t.k)
@@ -957,28 +984,44 @@ const World = (() => {
         return 'Ice Wall breached • Windlands'
       }
       if(next.k==='thorns'||next.k==='quicksand'){
-        const cut=next.k==='thorns'
+        const cut=next.k==='thorns',pos=seenKey(s.x+dx,s.y+dy)
+        let loot
         if(cut){
-          const blade=gatherTool(s,'thorns')
-          const winter=next.zone===3
-          if(!next.zone&&!blade) return 'Thorns • Craft a stone sickle'
-          if(next.zone&&!['ironSickle',...advancedTools.filter(k=>k.endsWith('Sickle'))].includes(blade)&&(winter||blade!=='copperSickle'))
-            return prick(s,winter)
-          const loot=winter?{fiber:4,thread:2}:{fiber:2,sticks:1}
+          const blade=gatherTool(s,'thorns'),required=sickleRank(s,next.zone)
+          if(materialRank(blade)<required){
+            if(s.world===1&&!next.zone) return 'Thorns • Craft a stone sickle'
+            return prick(s,next.zone===3,required)
+          }
+          loot=brambleLoot(s,next.zone,blade)
           if(usedSlots(s)+Object.keys(loot).filter(k=>!s[k]).length>slots(s)) return packFull
           if(Object.entries(loot).some(([k,n])=>!Number.isSafeInteger(s[k]+n))) return 'Stack full'
           for(const [k,n] of Object.entries(loot)) s[k]+=n
         }else{
-          if(!['copperShovel','ironShovel',...advancedTools.filter(k=>k.endsWith('Shovel'))].includes(s.shovelHeld)||!carried(s).includes(s.shovelHeld))
-            return 'Equip copper shovel in Gear'
-          if(s.stones<3) return 'Quicksand • Need 3 stones'
+          const required=shovelRank(s)
+          const validShovel=!!s.shovelHeld&&s.shovelHeld.endsWith('Shovel')&&carried(s).includes(s.shovelHeld)&&materialRank(s.shovelHeld)>=required
+          const missing=!validShovel?'Equip '+tierName(required)+' shovel in Gear':s.stones<3?'Need 3 stones':''
+          if(missing){
+            if(s.world!==2) return validShovel?'Quicksand • Need 3 stones':'Equip copper shovel in Gear'
+            const hit=negaWard(s,22)
+            s.turn++
+            return hurt(s,hit)?'Sandpit! Home • 1 HP':'Sandpit! −'+hit+' HP • '+missing
+          }
           s.stones-=3
         }
-        s.cleared[seenKey(s.x+dx,s.y+dy)]=true
+        s.cleared[pos]=true
         s.st--
         s.turn++
-        if(!cut) return 'Filled • −3 stones'
-        return next.zone===3?'Cut • +4 fiber +2 thread':'Cut • +2 fiber +1 stick'
+        if(!cut){
+          // Roll exactly once on a successful fill, even if a save is reloaded.
+          // The player remains on the safe approach tile, as with other barriers.
+          if(random()<.08){
+            s.pitFight=pos
+            s.fight=opponent(s).max
+            return opponent(s).name+' • You strike first'
+          }
+          return 'Filled • −3 stones'
+        }
+        return 'Cut • '+Object.entries(loot).map(([id,n])=>'+'+n+' '+title(id)).join(' ')
       }
       const sliding=next.k==='ice'&&!carried(s).includes('cleats')
       delete s.legacySite
@@ -993,7 +1036,7 @@ const World = (() => {
         if(s.survey>=25){award(s,1);s.survey-=25}
         if(!sliding||next.k!=='ice') break
         next=tile(s,s.x+dx,s.y+dy)
-        if(next.k==='thorns') return prick(s,true)
+        if(next.k==='thorns') return prick(s,true,sickleRank(s,next.zone))
         if(['water','iceWall','quicksand'].includes(next.k)) break
       }while(true)
       if(s.perks.focus||mantleBonus(s,'regen')) s.mp=Math.min(mana(s),s.mp+s.perks.focus+mantleBonus(s,'regen'))
@@ -1060,6 +1103,7 @@ const World = (() => {
       if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
       const tool=gatherTool(s,t.k)
+      if(t.k==='wheat'&&s.world===2&&!defeated&&materialRank(tool)<5) return 'Need gold sickle'
       if(t.k==='wheat'&&!tool) return 'Need a sickle • Copper or Iron'
       if(t.k==='tree'&&!tool) return 'Craft an axe • Tools'
       if(t.k==='ironOre'&&t.zone===3&&s.world!==2&&!s.insulated) return 'Too cold • Equip lining'
@@ -1427,7 +1471,11 @@ const World = (() => {
       const t=tile(s,x,y)
       check(s.pendingGuardian===seenKey(x,y)&&s.undefeated?.[s.pendingGuardian]&&guardians[t.k]&&!t.wait)
     }
-    if(Object.hasOwn(s,'fight')){
+    if(Object.hasOwn(s,'pitFight')){
+      const [x,y]=String(s.pitFight).split(',').map(Number)
+      check(s.pitFight===seenKey(x,y)&&Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&Math.abs(x-s.x)+Math.abs(y-s.y)===1&&
+        s.cleared[s.pitFight]===true&&barrier(s,x,y)==='quicksand'&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
+    }else if(Object.hasOwn(s,'fight')){
       const t=tile(s)
       if(oldBalance&&t.k==='galeFeather'&&valid(s.fight,1)){
         const oldMax=oldGuardians?1800:600
@@ -1450,7 +1498,7 @@ const World = (() => {
       const other={...s,x:0,y:0,world:s.world===2?1:2}
       for(const k of mapFields) delete other[k]
       Object.assign(other,s.otherWorld)
-      delete other.fight;delete other.otherWorld
+      delete other.fight;delete other.pitFight;delete other.otherWorld
       parse(JSON.stringify(other),true)
     }
     return s

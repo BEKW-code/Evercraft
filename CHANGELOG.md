@@ -145,3 +145,11 @@ At the Alchemy bench or Craft → Alchemy, each single brew drains 20 sips from 
 ## v0.0.31 • 2026-12-19 • Direct battle potions
 
 Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all carried doses of each type. Empty or full-stat controls are disabled. Combat uses the highest base restoration for the chosen stat from the pack, even for small deficits. No chest access or automatic substitution between stats. Successful use still takes one turn. Map use remains item-specific in Pack. No new tiers, recipes, balance or save changes.
+
+
+## v0.0.35 • 2026-12-22 • Nega progression and KAN restoration
+- Nether Meadow brambles need iron sickles, Rotwood silver, Ash Tundra gold. Higher tiers pass every lower gate; existing cleared paths stay cleared. Rotwood and Ash Tundra brambles yield copper and iron ore respectively alongside fiber; higher sickle tiers improve the yield.
+- Nega pits require an equipped silver-or-better shovel and three stones. Missing either inflicts ward-mitigated damage without consuming stones or clearing the pit. World One keeps copper-or-better shovel and three stones with no contact damage. Successful fills in either world roll an independent 8% Sand Wurm encounter; Nega Wurm is stronger. No repeated roll after a successful fill.
+- Nega wheat needs gold-or-better sickle; prior metal pick gates and gold Shatter Wall remain. All existing ordinary resource/skill growth and ore yields retained.
+- Replace 35 recolored tool icons with individually generated forged art; four additional unique fine/stone-tool sprites. New metal ore/ingot art, two Sand Wurms and four independently illustrated Nega biome panoramas based on the approved original atlases. Common sprite selection for crafting, gear and swings.
+- Preserve saves, add optional validated active-pit encounter marker; initialize the already-supported water limit and Mantle balance marker on newly created state. Update cache and versioned entry pages.

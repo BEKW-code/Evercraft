@@ -2,7 +2,7 @@ const W=require('../src/world.js'),assert=require('node:assert/strict')
 const reload=s=>W.parse(JSON.stringify(s))
 let s=W.start()
 s.seed=4321
-const move=()=>W.act(s,'move',1,0)
+const move=()=>W.act(s,'move',1,0,()=>1)
 function at(x,y=0){
   s.x=x;s.y=y;s.seen[x+','+y]=true
 }
@@ -113,3 +113,4 @@ assert.equal(migrated.highlandHoney,7)
 assert.equal(migrated.cloudberries,11)
 assert.equal(migrated.terrainVersion,2)
 assert.equal(migrated.cleats,false)
+

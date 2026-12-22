@@ -1,6 +1,6 @@
 // Bump for every release to replace the complete game together.
-const name='evercraft-game-v0.0.36'
-const files=['./','index.html','play-036.html','vendor/phaser.min.js','src/world.js?v=0.0.36','src/game.js?v=0.0.36','assets/surf.webp','assets/healthPotion.webp','assets/manaPotion.webp','assets/forgedTools.webp','assets/fineTools.webp','assets/metalsAndWurms.webp','assets/negaLands.webp',
+const name='evercraft-game-v0.0.37'
+const files=['./','index.html','play-037.html','vendor/phaser.min.js','src/world.js?v=0.0.37','src/game.js?v=0.0.37','assets/surf.webp','assets/healthPotion.webp','assets/manaPotion.webp','assets/forgedTools.webp','assets/fineTools.webp','assets/metalsAndWurms.webp','assets/negaLands.webp',
   'assets/meadow.webp','assets/atlas.webp','assets/lands.webp','assets/gear.webp','assets/build.webp','assets/furniture.webp','assets/rooms.webp','assets/mill.webp','assets/highlands.webp','assets/hoes.webp','assets/craft.webp','assets/wild.webp','assets/rare.webp','assets/guardians.webp']
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(name).then(cache=>cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))

@@ -252,7 +252,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.36   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.37   •   Touch or Enter',13)
   }
 }
 class Field extends View {

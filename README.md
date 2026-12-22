@@ -1,5 +1,10 @@
 # EVERCRAFT
 
+## v0.0.37 • 2026-12-22 • Earned tools
+[Play Evercraft](https://bekw-code.github.io/Evercraft/play-037.html)
+
+All crafted stone tools cost 10× their v0.0.36 ingredient prices; fine and metal tools (copper through platinum) cost 2×. Thrift still applies. Wearables, processing, structures, starter gear and existing equipment are unchanged. Stone picks mine ordinary outcrops; copper ore now requires a **Fine pick** from the Artisan bench or a higher pick. Existing saves carry forward.
+
 ## v0.0.29 • 2026-12-18 • Nega World
 [Play Evercraft](https://bekw-code.github.io/Evercraft/)
 

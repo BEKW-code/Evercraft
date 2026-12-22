@@ -112,3 +112,6 @@ Schema 12 / worldVersion 1 retained. Optional top-level pitFight is the canonica
 
 ## v0.0.36 • Additive combat spoils
 Optional shared top-level combatSpoils maps permitted raw resource IDs to positive safe-integer quantities. Entries exist only when earned victory loot cannot fit in the pack; collecting subtracts entries, removes the object when empty and never overfills pack slots. The inactive map does not store a separate copy. Earlier saves omit the object. Existing pitFight and ordinary/guardian active fights remain valid. No save-key change.
+
+## v0.0.37 • Balance only
+No schema or storage key change. Previously owned tools remain owned; new prices apply only to future crafting. Previously-started copper mimic fights can finish the already-started harvest with a crude pick; new copper mining requires Fine pick or higher.

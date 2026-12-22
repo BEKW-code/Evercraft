@@ -23,7 +23,7 @@ assert.equal(s.stones,1)
 assert.equal(W.tile(W.parse(JSON.stringify({...s,x:0,y:0})),s.x,s.y).k,'ground')
 here('deposit')
 assert.match(act('gather'),/pick/)
-Object.assign(s,{sticks:4,stones:8,fiber:2})
+Object.assign(s,W.price(s,'pick'))
 act('pick')
 assert(s.pick)
 assert.equal(s.sticks+s.stones+s.fiber,0)
@@ -187,8 +187,8 @@ assert.deepEqual(W.parse(JSON.stringify(camp)),camp)
 camp.xp=W.threshold(5)
 assert.equal(W.perks(camp),1)
 W.spend(camp,'thrift')
-assert.equal(W.price(camp,'axe').sticks,2)
-assert.equal(W.price(camp,'axe').fiber,2)
+assert.equal(W.price(camp,'axe').sticks,20)
+assert.equal(W.price(camp,'axe').fiber,20)
 assert.equal(W.perks(camp),0)
 for(const patch of [{rooms:null},{stats:{hp:20,mp:0,st:0}},{perks:{focus:2,thrift:0,harvest:0}},{rested:46},{mined:null},{loom:false},{cloth:-1}]){
   assert.throws(()=>W.parse(JSON.stringify({...camp,...patch})))
@@ -235,7 +235,7 @@ for(const [kind,item,tool,n] of [
   assert.equal(auto.turn,turn+(kind==='tree'?2:1))
 }
 for(const [id,[,bill]] of Object.entries(W.recipes)){
-  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(id==='guardianAmulet'||W.potions.includes(id)||id===k+'Flask'&&['iron','copper'].includes(k)?1:W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n,id)
+  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(id==='guardianAmulet'||W.potions.includes(id)||id===k+'Flask'&&['iron','copper'].includes(k)?1:W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n*(['axe','pick','knife','sickle'].includes(id)?10:W.implementsList.includes(id)&&id!=='cleats'?2:1),id)
 }
 console.log('Automatic tools and tier pricing passed')
 assert.deepEqual(W.structures,['shack','bench','chest','workshop'])
@@ -247,3 +247,4 @@ for(const thrift of [0,1,5,10]){
     assert.equal(W.price(test,id)[k],10*previous)
   }
 }
+

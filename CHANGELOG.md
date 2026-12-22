@@ -158,3 +158,8 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Every ordinary resource mimic awards guaranteed bonus loot matching its resource (including the first chop of a tree) on victory, in addition to the normal interrupted harvest. Bonus quantities escalate with region and world.
 - Sand Worm (World One) encounters now roll 3% per completed pit; the stronger Nega Sand Wurm rolls 5% (both previously 8%). Worm loot: 6 stones and 3 copper ore; Wurm loot: 12 stones and 5 silver ore. Existing encounter HP, damage and XP unchanged.
 - Full pack spoils wait safely in shared inventory state and can be collected after making room. Existing saves and active fights migrate unchanged.
+
+## v0.0.37 • 2026-12-22 • Earned tools
+- Stone axe, pick, sickle and knife now cost 10× their v0.0.36 ingredient prices at every Thrift rank. Fine tools and all copper, iron, silver, gold and platinum tools cost 2×.
+- Copper veins now require a carried Fine pick or a higher pick; a stone pick still mines ordinary outcrops. Preserve the interrupted harvest for already-started legacy copper mimic fights.
+- Existing gear, yields, wearables, structures, processing and save schema remain unchanged.

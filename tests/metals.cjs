@@ -39,12 +39,9 @@ function mine(k,start,amount){
 for(const id of ['brocade','thread','kindling','cloth','lumber','cut','parts','masonry','charcoal']) s[id]=0
 make('furnace')
 assert(s.rooms.workshop.includes('furnace'))
-mine('copperOre',48,3)
-mine('copperOre',48,3)
-mine('copperOre',48,3)
-mine('copperOre',48,3)
-for(let i=0;i<10;i++) make('copper')
 make('drill')
+for(let i=0;i<4;i++) mine('copperOre',48,5)
+for(let i=0;i<16;i++) make('copper')
 s.x=143
 assert.match(W.act(s,'move',1,0),/cold/)
 make('lining')
@@ -52,14 +49,13 @@ find('ironOre',144)
 assert.match(W.act(s,'gather'),/copper pick/)
 make('copperPick')
 assert.equal(W.gatherTool(s,'deposit'),'copperPick')
-mine('ironOre',144,2)
-mine('ironOre',144,2)
-for(let i=0;i<4;i++) make('iron')
+for(let i=0;i<4;i++) mine('ironOre',144,2)
+for(let i=0;i<8;i++) make('iron')
 make('ironPick')
 mine('copperOre',48,9)
 for(const metal of ['copper','iron']){
   for(const tool of ['Axe','Knife']){
-    s[metal]=4
+    s[metal]=8
     make(metal+tool)
     const type=tool==='Axe'?'tree':'fiber'
     assert.equal(W.gatherTool(s,type),metal+tool)
@@ -81,3 +77,4 @@ assert.equal(W.gatherTool(s,'ironOre'),'ironPick')
 assert(!W.carried(s).includes('pick'))
 assert.match(W.transfer(s,0,'pick',false),/Took/)
 assert.equal(W.gatherTool(s,'ironOre'),'ironPick')
+

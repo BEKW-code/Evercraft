@@ -14,16 +14,16 @@ Object.assign(s,{cut:10,lumber:6,kindling:4})
 make('furnace')
 assert.match(W.need(s,'jam'),/pot/)
 for(const [metal,tier] of [['copper',2],['iron',3]]){
-  s[metal]=50
+  s[metal]=100
   assert.match(W.need(s,metal+'Pick'),/Parts/)
-  if(tier===2) Object.assign(s,{parts:6,masonry:4})
+  if(tier===2) Object.assign(s,{parts:20,masonry:12})
   else {
-    make('parts2')
-    make('masonry2')
+    Object.assign(s,{parts:20,masonry:12})
+    for(let i=0;i<2;i++) make('parts2')
+    for(let i=0;i<2;i++) make('masonry2')
   }
-  make('parts'+tier)
-  make('parts'+tier)
-  make('masonry'+tier)
+  for(let i=0;i<5;i++) make('parts'+tier)
+  for(let i=0;i<2;i++) make('masonry'+tier)
   for(const suffix of ['Pick','Axe','Knife','Hammer','Shovel','Hoe']){
     const id=metal+suffix
     make(id)
@@ -57,3 +57,4 @@ assert.equal(migrated.pot,false)
 assert.equal(migrated.jam,0)
 assert.throws(()=>W.parse(JSON.stringify({...migrated,pot:true})))
 console.log('Tier crafting, cooking and migration passed')
+

@@ -164,3 +164,6 @@ EC-0051 • Fresh saves omitted already-supported waterLimit and newly awarded M
 
 ## v0.0.36 • 2026-12-22
 EC-0052 • Player observed mimic encounters did not invariably drop the mimicked resource (a first tree chop only advanced the chop counter), and requested scaled victory loot, reduced Sand Wurm frequency, a proper drop, and World One Sand Worm naming. Added independent, guaranteed region/world-scaled bonus, concrete pit rewards, preserved overflow until collection, distinct names and lower odds. Verified via combat-spoils and updated Nega hazard fixtures, including save/reload and full inventory. Actual expeditions pending.
+
+## v0.0.37 • 2026-12-22
+EC-0053 • Fresh player restart found tool prices too cheap and fine tools skippable. Applied 10× stone and 2× fine/metal crafting prices after Thrift; required Fine pick or better on copper veins. Updated the tool-price, storage and metal/cooking fixtures to exercise new costs. Verified new gate and prices, five fresh simulated fine-axe journeys and legacy copper combat save handling. Manual player pacing remains open. Browser binary absent (EC-0044 recurrence); seven previous fixture failures remain (including balance.cjs's stale pre-v0.0.36 mimic reward expectation).

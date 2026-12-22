@@ -13,9 +13,9 @@ s=round(s)
 assert.equal(s.version,12)
 assert.equal(s.chests[0].wood,3)
 const [a,b]=s.chests
-Object.assign(s,{sticks:1,stones:1,fiber:1,wood:1})
-Object.assign(a,{sticks:2,stones:2,fiber:1})
-Object.assign(b,{sticks:2,stones:2,fiber:1})
+Object.assign(s,{sticks:10,stones:10,fiber:10,wood:1})
+Object.assign(a,{sticks:20,stones:20,fiber:10})
+Object.assign(b,{sticks:20,stones:20,fiber:10})
 const hand=s.hand
 s.x=1
 assert.match(W.need(s,'knife'),/Short/)
@@ -24,8 +24,8 @@ assert.equal(W.need(s,'knife'),'')
 assert.equal(s.hand,hand)
 W.act(s,'knife')
 assert(s.knife)
-assert.deepEqual([s.stones,a.stones,b.stones],[0,0,1])
-assert.deepEqual([s.sticks,a.sticks,b.sticks],[0,1,2])
+assert.deepEqual([s.stones,a.stones,b.stones],[0,0,10])
+assert.deepEqual([s.sticks,a.sticks,b.sticks],[0,10,20])
 Object.assign(s,{pick:true,axe:true})
 assert.match(W.equip(s,'axe'),/automatic/)
 for(const k of W.items){
@@ -54,3 +54,4 @@ a.gear.pop()
 assert.match(W.discard(s,'knife'),/Discarded/)
 assert.equal(round(s).knife,false)
 console.log('Storage and on-site crafting passed')
+

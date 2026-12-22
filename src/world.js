@@ -48,7 +48,7 @@ const World = (() => {
     uniform:['BDUs',{cloth:4,thread:3},'+15 stamina','loom'],
     bibs:['Overalls',{cloth:3,thread:2},'+2 pack slots','loom'],
     steel:['Fine axe',{parts:3,cut:3,charcoal:2,cloth:1},'5 wood per tree','artisan'],
-    drill:['Fine pick',{parts:3,masonry:2,charcoal:3},'5 stones per strike','artisan'],
+    drill:['Fine pick',{parts:3,masonry:2,charcoal:3},'Mine copper • 5 per strike','artisan'],
     shears:['Fine knife',{parts:2,cut:2,charcoal:2},'5 fiber per plant','artisan'],
     furnace:['Furnace',{cut:5,lumber:3,kindling:2},'Smelt ore at home','workshop'],
     copper:['Copper ingot',{copperOre:3,charcoal:1},'Smelt forest ore','furnace'],
@@ -178,11 +178,12 @@ const World = (() => {
   const title=id=>recipes[id]?.[0]||negaNames[id]||(negaOre.includes(id)?id.slice(0,-3)[0].toUpperCase()+id.slice(1,-3)+' ore':null)||({mycelialHeart:'Mycelial Heart',winterHeart:'Winter Heart',galeCore:'Gale Core',unicornGrace:"Unicorn’s Grace",galeFeather:'Gale Feather',cloudberries:'Snowberries',glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
     const bill=recipes[id][1]
+    const toolScale=['axe','pick','sickle','knife'].includes(id)?10:implementsList.includes(id)&&id!=='cleats'?2:1
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
       if(potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
       if(id==='millstone'&&k==='iron') return [k,50]
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
-      return [k,(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
+      return [k,toolScale*(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
     }))
   }
   const outfits=['robe','uniform','bibs']
@@ -521,7 +522,7 @@ const World = (() => {
     wheat:['ironSickle','copperSickle'],
     tree:['ironAxe','copperAxe','steel','axe','Hatchet'],
     deposit:['ironPick','copperPick','drill','pick'],
-    copperOre:['ironPick','copperPick','drill','pick'], ironOre:['ironPick','copperPick'],
+    copperOre:['ironPick','copperPick','drill'], ironOre:['ironPick','copperPick'],
     fiber:['ironKnife','copperKnife','shears','knife'], stone:['ironHammer','copperHammer','Hammer'], food:['ironShovel','copperShovel','Shovel']
   }
   function gatherTool(s,kind){
@@ -1136,14 +1137,16 @@ const World = (() => {
       if(!dropFor(t.k)&&!rarePlants.includes(t.k)) return 'Stand on a resource'
       if(t.wait) return 'Returns in '+t.wait+' days'
       if(s.st<2) return 'Too tired • Rest or eat'
-      const tool=gatherTool(s,t.k)
+      // A v0.0.36 copper mimic may already have interrupted a crude-pick strike.
+      const tool=gatherTool(s,t.k)||(defeated&&t.k==='copperOre'&&carried(s).includes('pick')?'pick':'')
       if(t.k==='wheat'&&s.world===2&&!defeated&&materialRank(tool)<5) return 'Need gold sickle'
       if(t.k==='wheat'&&!tool) return 'Need a sickle • Copper or Iron'
       if(t.k==='tree'&&!tool) return 'Craft an axe • Tools'
       if(t.k==='ironOre'&&t.zone===3&&s.world!==2&&!s.insulated) return 'Too cold • Equip lining'
       if(t.k==='ironOre'&&!tool) return 'Need copper pick • Copper'
       if(negaOre.includes(t.k)&&!tool) return 'Need '+['iron','silver','gold'][negaOre.indexOf(t.k)]+' pick'
-      if((t.k==='deposit'||t.k==='copperOre')&&!tool) return 'Craft a pick • Tools'
+      if(t.k==='copperOre'&&!tool) return 'Need fine pick • Artisan bench'
+      if(t.k==='deposit'&&!tool) return 'Craft a pick • Tools'
       const [item,time]=dropFor(t.k)||[t.k,30]
       if(rarePlants.includes(item)){
         const g=guardianFor(s,item),pos=seenKey(s.x,s.y)

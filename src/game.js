@@ -98,7 +98,7 @@ const negaReskin=(scene,id,x,y,size)=>{
   if(meal>=0)return craftSprite(scene,['jam','stew','stew','jelly','jelly'][meal],x,y,size).setTint(0xb2afd9)
   if(reward>=0)return guardianSprite(scene,['mycelialHeart','winterHeart','galeCore','unicornGrace'][reward],x,y,size).setTint(0xc28fee)
 }
-const potionArt=(scene,id,x,y,size)=>World.potions.includes(id)&&craftSprite(scene,'ironFlask',x,y,size).setTint(World.potionEffects[id].stat==='hp'?0xff5757:0x529aff)
+const potionArt=(scene,id,x,y,size)=>World.potions.includes(id)&&scene.add.image(x,y,id).setDisplaySize(size,size)
 const material=(scene,id,x,y,size)=>potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)|| (craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size))
@@ -167,6 +167,7 @@ class View extends Phaser.Scene {
 class Title extends View {
   constructor(){super('Title')}
   preload(){
+    for(const id of ['surf','healthPotion','manaPotion']) this.load.image(id,'assets/'+id+'.webp')
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
@@ -225,7 +226,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.32   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.33   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -448,18 +449,28 @@ class Field extends View {
     const layer=this.add.container(0,0)
     const range=Math.ceil(cx/stride)
     for(let j=-1;j<=1;j++){
-      for(let i=-range;i<=range;i++){
+      const reach=s.world===1&&Math.abs(s.y+j)>=(s.waterLimit||256)?range+2:range
+      for(let i=-reach;i<=reach;i++){
         const x=cx+i*stride+(i===0?(j===0?.36:.31)*stride:0),y=cy+j*depth
         const r=World.tile(s,s.x+i,s.y+j)
         if(r.k==='waterWall'){
-          const wave=this.add.graphics(),w=stride,h=depth
-          wave.fillStyle(0x06689e,.94).fillRect(x-w*.51,y-h*1.55,w*1.02,h*1.9)
-          for(let n=0;n<5;n++){
-            const u=x+w*(n/5-.4),v=y-h*(1.48+.09*Math.sin(n*3+i))
-            wave.fillStyle(0x39cced,.8).fillRect(u-w*.1,v,w*.2,h*1.36)
-            wave.fillStyle(0xdfffff).fillCircle(u,v,w*.112)
+          // Anchor each bank to the terrain so a step pans the whole swell.
+          const limit=s.waterLimit||256
+          const bank=Math.abs(s.y+j)>=limit
+          if(bank){
+            if((s.x+i)%4===0){
+              const wave=this.add.image(cx+i*stride,y+depth*.55,'surf')
+                .setOrigin(.5,1).setDisplaySize(stride*4.12,depth*(j>0?1.55:2.35))
+                .setFlipX(Math.abs(s.x+i)%8===4)
+              layer.add(wave)
+            }
+          }else if(Math.abs(s.x+i)===limit){
+            const dir=Math.sign(s.x+i)
+            const wave=this.add.image(cx+(i-dir*.51)*stride,y+depth*.58,'surf')
+              .setOrigin(dir>0?0:1,1).setFlipX(dir<0)
+              .setDisplaySize(stride*(range+2),depth*2.32)
+            layer.add(wave)
           }
-          layer.add(wave)
           continue
         }
         if(r.k==='ground'||r.wait&&r.k!=='tree'&&!(r.k==='food'&&[0,3].includes(r.zone))) continue
@@ -989,7 +1000,7 @@ class Craft extends Book {
       entries=[...entries].sort((a,b)=>priority(b)-priority(a))
     }
     const cols=p?1:2
-    const batches=entries.some(id=>World.refined.includes(id)&&!World.potions.includes(id))
+    const batches=entries.some(id=>World.refined.includes(id))
     const controls=!house&&batches
     const top=house?98:controls?95:53
     const capacity=house?entries.length:cols*Math.max(1,Math.floor((this.h-top-31)/68))
@@ -1007,7 +1018,7 @@ class Craft extends Book {
     }else this.label(this.w/2-34,30,heading,21,gold,this.width-90)
     if(batches){
       const step=width/4
-      ;[1,5,10,'MAX'].forEach((n,i)=>{
+      ;(entries.some(id=>World.potions.includes(id))?[1,2,3,'MAX']:[1,5,10,'MAX']).forEach((n,i)=>{
         const choose=()=>{this.batch=n;this.note='';this.redraw()}
         this.shortcuts['zxbv'[i]]=choose
         this.button(left+step*(i+.5),74,step,40,n==='MAX'?n:'×'+n,choose,this.batch===n,14)
@@ -1016,7 +1027,7 @@ class Craft extends Book {
     const visible=entries.slice(this.chunk*capacity,(this.chunk+1)*capacity)
     this.grid(visible,cols,Math.ceil(Math.min(capacity,entries.length)/cols),31,(key,x,y,a,b)=>{
       const [name,,effect]=World.recipes[key]
-      const made=World.refined.includes(key)&&!World.potions.includes(key)
+      const made=World.refined.includes(key)
       const count=!made?1:this.batch==='MAX'?World.maxCraft(s,key):this.batch
       const why=World.need(s,key,count||1)
       const ingredients=Object.entries(World.batchPrice(s,key,count||1))
@@ -1036,7 +1047,8 @@ class Craft extends Book {
         const span=Math.min(80,tw/ingredients.length),icon=Math.min(22,line,span*.4)
         ingredients.forEach(([item,qty],i)=>{
           const amount=World.stock(s,item),left=tx+span*(i-ingredients.length/2)
-          material(this,item,left+icon/2,y+line,icon)
+          if(item==='water') this.label(left+icon/2,y+line,'H₂O',11,'#85dcff',icon)
+          else material(this,item,left+icon/2,y+line,icon)
           this.label(left+(span+icon)/2,y+line,amount+'/'+qty,13,amount>=qty?mint:'#ffa18a',span-icon)
         })
       }
@@ -1288,7 +1300,7 @@ class Chart extends Sheet {
       const [px,py]=point(x,y)
       if(!visible(px,py)) continue
       const t=World.tile(s,x,y)
-      const color=t.k==='waterWall'?0x00eaff:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
+      const color=t.k==='waterWall'?0x267f91:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:[0x6da550,0x216752,0xba7945,0xbfdbe3][t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(s.undefeated?.[key]){
         this.label(px,py,s.pendingGuardian===key?'✓':'!',16,'#ffdf62')

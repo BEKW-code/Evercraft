@@ -21,8 +21,8 @@ const World = (() => {
     workshop:['Workshop',{wood:6,lumber:5,cut:3,fiber:4},'Spindle • bench upgrades','bench'],
     craftHouse:['Craft House',{parts3:15,masonry3:15,lumber:10,iron:5,brocade:3},'Expand workshop • 9 spaces','artisan'],
     oven:['Oven',{masonry3:12,parts3:6,iron:4,charcoal:10},'Bake bread and pies','craftHouse'],
-    healthPotion:['Health potion',{berries:250,mushrooms:250,copperFlask:20},'+75 HP • 20 copper sips','alchemy'],
-    manaPotion:['Mana potion',{cloudberries:250,roots:250,copperFlask:20},'+50 MP • 20 copper sips','alchemy'],
+    healthPotion:['Health potion',{berries:250,mushrooms:250,water:20},'+250 HP • 20 water','alchemy'],
+    manaPotion:['Mana potion',{cloudberries:250,roots:250,water:20},'+50 MP • 20 water','alchemy'],
     alchemy:['Alchemy bench',{parts3:9,masonry3:6,iron:5,brocade:4},'Brew health and mana potions','craftHouse'],
     enchant:['Enchantment table',{parts3:15,masonry3:15,iron:8,brocade:6},'Forge the Guardian Amulet','craftHouse'],
     guardianAmulet:['Guardian Amulet',{mycelialHeart:1,winterHeart:1,galeCore:1},'Spike damage: 0 while worn','enchant'],
@@ -128,7 +128,7 @@ const World = (() => {
       advancedTools.push(id)
     }
   }
-  const potionEffects={healthPotion:{stat:'hp',power:75},manaPotion:{stat:'mp',power:50}}
+  const potionEffects={healthPotion:{stat:'hp',power:250},manaPotion:{stat:'mp',power:50}}
   const potions=Object.keys(potionEffects)
   function potionChoice(s,stat){
     let best=null,count=0,power=0
@@ -389,13 +389,12 @@ const World = (() => {
     to[id]+=n
     return (put?'Stored ':'Took ')+n+' '+title(id)
   }
-  const stock=(s,k)=>s[k]+(home(s)?s.chests.reduce((n,b)=>n+b[k],0):0)
+  const stock=(s,k)=>k==='water'?sips(s):s[k]+(home(s)?s.chests.reduce((n,b)=>n+b[k],0):0)
   function batchPrice(s,id,count){
     return Object.fromEntries(Object.entries(price(s,id)).map(([k,n])=>[k,n*count]))
   }
   function maxCraft(s,id){
     if(!refined.includes(id)) return 0
-    if(potions.includes(id)) return need(s,id)?0:1
     const limit=Math.min(Number.MAX_SAFE_INTEGER-s.turn,
       Math.floor((Number.MAX_SAFE_INTEGER-s[id])/(outputs[id]||1)),
       ...Object.entries(price(s,id)).map(([k,n])=>Math.floor(Math.min(Number.MAX_SAFE_INTEGER,stock(s,k))/n)))
@@ -438,10 +437,7 @@ const World = (() => {
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
     if((id==='craftHouse'||id==='ironFlask')&&!s.furnace) return 'Need furnace • Fuel & Forge'
-    if(potions.includes(id)){
-      if(count!==1) return 'One brew per full copper flask'
-      if(s.copperFlask!==20) return 'Carry full copper flask • 20 sips'
-    }
+
     if(id in dishes&&!s.campfire) return 'Build campfire • Cook'
     for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       if(!Number.isSafeInteger(n)) return 'Batch too large'
@@ -464,6 +460,16 @@ const World = (() => {
     const name=title(id)
     for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       let remaining=n
+      if(k==='water'){
+        for(const vessel of containers){
+          if(!s[vessel]) continue
+          const used=Math.min(remaining,s[vessel])
+          s[vessel]-=used
+          remaining-=used
+          if(!remaining) break
+        }
+        continue
+      }
       for(const src of [s,...(home(s)?s.chests:[])]){
         const used=Math.min(src[k],remaining)
         src[k]-=used

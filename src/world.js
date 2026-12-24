@@ -1177,7 +1177,7 @@ const World = (() => {
       const base=negaOre.includes(t.k)?2+Math.max(0,advanced-negaOre.indexOf(t.k)+1):t.k==='ironOre'?(advanced>=0?4+advanced:tool==='ironPick'?3:2):advanced>=0?12+advanced*3:tool.startsWith('iron')?9:tool.startsWith('copper')?6:['steel','drill','shears'].includes(tool)?5:
         ['Hatchet','axe','pick','knife','sickle'].includes(tool)?3:
         ['Shovel','Hammer'].includes(tool)?2:1
-      const gross=t.k==='stone'?base:base+Math.floor(s.skill[item]/12)+s.perks.harvest
+      const gross=base+Math.floor(s.skill[item]/12)+s.perks.harvest
       const stack=item==='food'?(s.world===2?negaCrops[t.zone]:crops[t.zone]):item
       // Round the first odd harvest up, then repay that half on the next odd one.
       const crop=item==='food'||item==='wheat'

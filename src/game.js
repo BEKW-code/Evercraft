@@ -252,7 +252,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.37   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.38   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -768,7 +768,33 @@ const gearImage=(scene,id,x,y,size)=>{
   const fine=['steel','drill','shears','sickle'].indexOf(id)
   if(fine>=0)return scene.add.image(x,y,'fineTools',fine).setDisplaySize(size,size)
   if(craftFrames.includes(id)) return craftSprite(scene,id,x,y,size)
-  if(id==='cleats') return millImage(scene,'parts',x,y,size).setTint(0x97eaff)
+  if(id==='cleats'){
+    if(!scene.textures.exists('iceCleats')){
+      scene.textures.generate('iceCleats',{
+        pixelWidth:2,pixelHeight:2,
+        palette:{A:'#0b182e',B:'#254168',C:'#4277a1',D:'#91eaff',E:'#ffffff',F:'#ffbb50'},
+        data:[
+          '..AAAAAAAA......',
+          '.AEEDDEEEA......',
+          '.ADDEEDDDA......',
+          '..ABCCBBA.......',
+          '..ABBCFFAA......',
+          '..ABBCBBCA......',
+          '..ACCBFFBAA.....',
+          '..ADCBBCBCAAA...',
+          '.ABBCBBCBCDEDAA.',
+          '.ABBBBCBBBBCBBAA',
+          '.AFFFFFFFFFFFFFA',
+          '.AEDDDDEEEEEDDDA',
+          '.AAAAAAAAAAAAAAA',
+          '..AED.AED.AED.ED',
+          '..AD..AD..AD..D.',
+          '..D...D...D.....'
+        ]
+      })
+    }
+    return scene.add.image(x,y,'iceCleats').setDisplaySize(size,size)
+  }
   if(World.honeys.includes(id)||World.rarePlants.includes(id)) return natureSprite(scene,id,x,y,size)
   if(id in World.vessels) return vesselIcon(scene,id,x,y,size)
   if(id==='copperHoe'||id==='ironHoe') return scene.add.image(x,y,'hoes',id).setDisplaySize(size,size)

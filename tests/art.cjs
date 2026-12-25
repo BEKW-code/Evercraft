@@ -32,3 +32,8 @@ for(const g of Object.values(W.guardians)) assert.deepEqual(guardianSprite(scene
 assert.equal(new Set(guardianFrames).size,15)
 assert(fs.existsSync(require('node:path').join(__dirname,'../assets/guardians.webp')))
 
+const artScene={add:{image:(x,y,key,frame)=>({setDisplaySize(){return this},setTint:tint=>({key,frame,tint})})}}
+for(const id of [...W.negaBakes,...W.apiaryUpgrades,...W.apiaryCollections.slice(4)]){
+  for(const render of [material,gearImage])assert(render(artScene,id,0,0,48).key)
+}
+assert(fs.existsSync(require('node:path').join(__dirname,'../assets/queenBee.webp')))

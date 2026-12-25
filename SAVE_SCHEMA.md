@@ -115,3 +115,8 @@ Optional shared top-level combatSpoils maps permitted raw resource IDs to positi
 
 ## v0.0.37 • Balance only
 No schema or storage key change. Previously owned tools remain owned; new prices apply only to future crafting. Previously-started copper mimic fights can finish the already-started harvest with a crude pick; new copper mining requires Fine pick or higher.
+
+## v0.0.40 • Apiary extension, browser slot v14
+Keep validated schema 12 and add apiaryVersion:1. Load evercraft-v14 first, then v13 and earlier; save only in v14 to protect the last pre-update slot. A legacy four-element colony array of null/last day migrates to eight records {queens,stored,progress}. Every non-null legacy queen becomes one colony; a ready jar from a built old apiary becomes one stored jar. Missing Silver/Gold flags initialize false. New food stacks nightBread, lungPastry, gripPie, glassPie and ashCake initialize to zero in all bags; existing food stays.
+
+Each record has nonnegative integral queens, stored (at most 10 × queens) and progress (0–39); full or unhoused colonies have no progress, unhoused colonies no stored jars. No time stamps or real-time accrual. Silver requires World One apiary, Artisan and Spike victory; Gold requires Silver. Nega queens require Spike victory. queenSites is a world-local map of seen live final-chop hive positions to true. queenFight is optional true for the active queen battle, with normal positive fight HP; returning home clears only the active fight, not discovered queen sites. Existing pit/mimic/guardian fights retain their own state. Validated honey victory spoils can be saved if awaiting pack space.

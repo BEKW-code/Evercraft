@@ -1,7 +1,7 @@
 const W=require('../src/world.js'),assert=require('node:assert/strict')
 function pack(hp,st){
   const s=W.start()
-  for(const k of W.meals) if(!W.honeys.includes(k)&&!W.negaMeals.includes(k)&&!W.toxicFoods.includes(k)&&k!=='snowPie') s[k]=1
+  for(const k of W.meals) if(!W.honeys.includes(k)&&!W.negaMeals.includes(k)&&!W.negaBakes.includes(k)&&!W.toxicFoods.includes(k)&&k!=='snowPie') s[k]=1
   s.hp-=hp
   s.st-=st
   return s

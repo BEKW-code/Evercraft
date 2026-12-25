@@ -1,5 +1,16 @@
 # EVERCRAFT
 
+## v0.0.40 • 2026-12-25 • Queen of the Hive
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+World Two preserves, stews and purified honey are now made under **Cook** at the campfire and copper pot, not Alchemy. Alchemy is potions only. The oven has five new Nega baked goods: Nightfruit bread, Lungcap pastry, Grip-root pie, Glassberry pie and Ash-honey cake (80–100 HP before bonuses). Each uses flour, its corresponding cooked food and kindling.
+
+A hive can reveal a Queen boss on its final chop (3% queen roll after the existing mimic check). Win to secure a queen and collect honey; failed or recalled queen encounters stay marked on the map. Repeated victories expand colonies. The wooden apiary houses World One queens; Silver houses Nether Meadow/Rotwood queens and Gold houses Ash Tundra/Howling Barrens queens. All Nega colonies produce the existing Ash honey stack.
+
+Each housed queen produces one jar per 40 successful movement actions and stores up to ten jars. An ice slide counts as one action; blocked moves, resting, crafting, idle time and offline time do not advance the apiary. Production stops at capacity, with no backlog. Collect accumulated jars at home in Craft → Apiary. Existing queens migrate without being lost; prior ready daily jars are kept. Nega queens can be secured before their apiary tier is built but cannot produce until housed.
+
+The new save slot is evercraft-v14, automatically reading v13 and earlier if absent. Keep the canonical URL above rather than an old numbered play page.
+
 ## v0.0.37 • 2026-12-22 • Earned tools
 [Play Evercraft](https://bekw-code.github.io/Evercraft/play-037.html)
 

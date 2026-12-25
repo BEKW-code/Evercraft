@@ -163,3 +163,10 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Stone axe, pick, sickle and knife now cost 10× their v0.0.36 ingredient prices at every Thrift rank. Fine tools and all copper, iron, silver, gold and platinum tools cost 2×.
 - Copper veins now require a carried Fine pick or a higher pick; a stone pick still mines ordinary outcrops. Preserve the interrupted harvest for already-started legacy copper mimic fights.
 - Existing gear, yields, wearables, structures, processing and save schema remain unchanged.
+
+## v0.0.40 • 2026-12-25 — Queen of the Hive
+- Removed duplicate cooking entries from Alchemy and moved Nega food preparation to the campfire + copper pot. Added five corresponding oven recipes, 80–100 HP, with existing batch, food cooldown, storage and Mantle mechanics.
+- Added eight repeatable queen boss encounters on final hive chops (3% after mimic precedence), persistent undefeated markers, queen rewards and same-biome colony growth. New illustrated queen sprite; regional variants use tints; baked goods and upgrades reuse corresponding approved detailed atlas art.
+- Wooden, Silver and Gold apiary tiers; each housed queen produces one jar per 40 successful movement actions and stores ten. Stops at capacity, no idle/offline production or backlog. Nega colonies share Ash honey.
+- Additive apiaryVersion 1 migration; separate browser save key v14 with fallback, old queen/day counts converted without losing queens or available jars. Updated offline cache and canonical launch version.
+- Focused simulation, art routing and menu geometry passed. Six unrelated prior fixture failures remain; local Chromium wrapper still lacks its executable.

@@ -48,10 +48,10 @@ const room=new Interior()
 room.room='workshop'
 s.rooms.workshop=['oven','alchemy','enchant']
 room.redraw=()=>{}
-room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread','snowPie'])
+room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread','snowPie',...W.negaBakes])
 room.use(0)
+room.open=page=>assert.deepEqual([...sections[page][1]],[...W.potions])
 room.use(1)
-assert.match(room.note,/potion/)
 room.open=page=>assert(sections[page][1].includes('guardianAmulet'))
 room.use(2)
 // Enchantment table opens Gear.
@@ -75,3 +75,7 @@ for(const [w,h] of [[270,430],[480,228],[1280,800]]){
 s.rooms.workshop.push('millstone')
 room.open=page=>assert(sections[page][1].includes('grain'))
 room.use(3)
+assert.deepEqual([...sections.find(([name])=>name==='Alchemy')[1]],[...W.potions])
+assert(W.negaMeals.every(id=>sections.find(([name])=>name==='Cook')[1].includes(id)))
+assert(W.negaBakes.every(id=>sections.find(([name])=>name==='Bake')[1].includes(id)))
+assert(W.apiaryCollections.every(id=>sections.find(([name])=>name==='Apiary')[1].includes(id)))

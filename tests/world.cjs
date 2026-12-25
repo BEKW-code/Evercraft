@@ -131,6 +131,7 @@ act('workshop')
 assert.match(act('steel'),/Artisan/)
 assert.match(act('artisan'),/Loom/)
 for(const id of W.upgrades) act(id)
+Object.assign(s,W.price(s,'axe'));if(!s.axe)act('axe')
 act('steel')
 assert(s.workshop&&s.bench&&s.shack&&s.steel)
 assert.equal(W.gatherTool(s,'tree'),'steel')
@@ -235,7 +236,7 @@ for(const [kind,item,tool,n] of [
   assert.equal(auto.turn,turn+(kind==='tree'?2:1))
 }
 for(const [id,[,bill]] of Object.entries(W.recipes)){
-  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(id==='guardianAmulet'||W.potions.includes(id)||id===k+'Flask'&&['iron','copper'].includes(k)?1:W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n*(['axe','pick','knife','sickle'].includes(id)?10:W.implementsList.includes(id)&&id!=='cleats'?2:1),id)
+  for(const [k,n] of Object.entries(bill)) assert.equal(W.price(auto,id)[k],(id==='magicFlask'||id==='guardianAmulet'||W.potions.includes(id)||id===k+'Flask'&&['iron','copper'].includes(k)?1:W.structures.includes(id)||id==='lining'&&['cloth','thread'].includes(k)?20:W.nutrition[id]?4:2)*n*(['axe','pick','knife','sickle'].includes(id)?10:W.implementsList.includes(id)&&id!=='cleats'?2:1),id)
 }
 console.log('Automatic tools and tier pricing passed')
 assert.deepEqual(W.structures,['shack','bench','chest','workshop'])

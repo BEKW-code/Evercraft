@@ -1,3 +1,4 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('./peace.cjs'),assert=require('node:assert/strict')
 const journey=require('./journey.cjs')
 let s=W.start()
@@ -11,6 +12,7 @@ function find(k,start){
 }
 function make(id){
   s.x=s.y=0
+  ensurePrior(s,id)
   for(const [k,n] of Object.entries(W.price(s,id))){
     if(!/^(iron|copper)/.test(k)) s[k]=n
   }
@@ -70,11 +72,10 @@ console.log('Metals passed')
 s.x=s.y=0
 Object.assign(s,W.price(s,'chest'))
 W.act(s,'chest')
-s.pick=true
-assert.match(W.transfer(s,0,'pick',true),/Stored/)
+assert(!s.pick&&!s.drill&&!s.copperPick)
+assert.match(W.transfer(s,0,'ironPick',true),/Stored/)
 reload()
-assert.equal(W.gatherTool(s,'ironOre'),'ironPick')
-assert(!W.carried(s).includes('pick'))
-assert.match(W.transfer(s,0,'pick',false),/Took/)
+assert.equal(W.gatherTool(s,'ironOre'),'')
+assert.match(W.transfer(s,0,'ironPick',false),/Took/)
 assert.equal(W.gatherTool(s,'ironOre'),'ironPick')
 

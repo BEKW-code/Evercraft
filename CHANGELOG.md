@@ -170,3 +170,8 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Wooden, Silver and Gold apiary tiers; each housed queen produces one jar per 40 successful movement actions and stores ten. Stops at capacity, no idle/offline production or backlog. Nega colonies share Ash honey.
 - Additive apiaryVersion 1 migration; separate browser save key v14 with fallback, old queen/day counts converted without losing queens or available jars. Updated offline cache and canonical launch version.
 - Focused simulation, art routing and menu geometry passed. Six unrelated prior fixture failures remain; local Chromium wrapper still lacks its executable.
+
+## v0.0.41 • 2026-12-25 • Tools, not clutter
+- Tool crafting is now a linear replacement upgrade in each family; the consumed prior tool may be in a home chest. Craft shows the next step only and keeps cleats independent. Old tool duplicates, obsolete starter gear and stored clutter migrate to highest earned tiers; lower carried tools are replaced by the best tool.
+- Magic Flask: fixed 250 silver, 150 gold, 100 platinum, 50 Parts III, Artisan/Furnace and post-Spike. Holds 100 sips and filters all carried water vessels on refill; safe pond drinking in Nega while carried. Copper and iron flasks remain. Unique illustrated sprite and offline cache.
+- New save key v15 with v14-and-earlier fallback. Focused upgrade, magic water, migration, menu and asset coverage added. Existing ingredient prices and other progression unchanged.

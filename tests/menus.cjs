@@ -79,3 +79,27 @@ assert.deepEqual([...sections.find(([name])=>name==='Alchemy')[1]],[...W.potions
 assert(W.negaMeals.every(id=>sections.find(([name])=>name==='Cook')[1].includes(id)))
 assert(W.negaBakes.every(id=>sections.find(([name])=>name==='Bake')[1].includes(id)))
 assert(W.apiaryCollections.every(id=>sections.find(([name])=>name==='Apiary')[1].includes(id)))
+// Render the actual next-upgrade and magic vessel cards at compact sizes.
+for(const [w,h] of [[270,430],[480,228],[1280,800]]){
+  const v=W.start()
+  v.spikeWon=true
+  v.mantle={}
+  // Draw from the same mutable fixture used by the VM scenes.
+  Object.assign(s,v)
+  for(const chain of Object.values(W.toolChains))s[chain.at(-1)]=true
+  s.cleats=true
+  const c=new Craft(),labels=[]
+  Object.assign(c,{w,h,p:h>w,add:{image:()=>image,graphics:()=>image,zone:()=>image},
+    button(){},panel(){},label(x,y,str){labels.push(str)},backdrop(){},time:{delayedCall(){}},redraw(){this.draw()}})
+  c.create()
+  assert(labels.includes('All available tools forged'))
+  c.shortcuts.g()
+  // Navigate every page; check that the new recipe can be found.
+  for(let i=0;i<10&&c.shortcuts.ArrowRight;i++){
+    c.shortcuts.ArrowRight()
+    if(!c.chunk)break
+  }
+  assert(labels.some(t=>t.startsWith('Magic Flask')))
+  assert(labels.includes('0/250')&&labels.includes('0/150')&&labels.includes('0/100')&&labels.includes('0/50'))
+}
+console.log('Next-upgrade empty state and Magic Flask card at compact/wide viewports passed')

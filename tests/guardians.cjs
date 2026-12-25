@@ -1,14 +1,16 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'),a=require('node:assert/strict')
 const round=s=>W.parse(JSON.stringify(s))
 const s=W.start()
 const make=id=>{
+  ensurePrior(s,id)
   Object.assign(s,W.price(s,id))
   a.equal(W.need(s,id),'',id)
   W.act(s,id)
   a.deepEqual(round(s),s)
 }
 // Build stations through their normal prerequisites, with supplied materials.
-for(const id of ['shack','bench','workshop','spindle','carpenter','loom','artisan','furnace','copperPick','copperAxe','lining','ironPick','ironAxe','craftHouse','enchant','chest']) make(id)
+for(const id of ['shack','bench','workshop','spindle','carpenter','loom','artisan','furnace','copperPick','copperAxe','lining','craftHouse','enchant','chest']) make(id)
 for(const k of W.items) if(!(k in W.vessels)) s[k]=0
 function locate(v,id){
   const [lo,hi]=({glowCap:[48,94],frostBloom:[96,191],galeFeather:[192,320],unicornGrace:[0,47]})[id]
@@ -29,8 +31,8 @@ for(const [id,lv,tool] of [['glowCap',2,'copperAxe'],['frostBloom',4,'ironAxe'],
   s.xp=W.threshold(lv);s.stats.hp=lv*3;s.stats.st=s.stats.mp=0
   W.act(s,'rest')
   if(tool==='copperAxe'){
-    for(const k of ['ironPick','ironAxe']) W.transfer(s,0,k,true)
-  }else for(const k of ['ironPick','ironAxe']) if(!W.carried(s).includes(k)) W.transfer(s,0,k,false)
+    a(s.copperPick&&s.copperAxe)
+  }else if(!s.ironPick){make('ironPick');make('ironAxe')}
   s.snowPie=5 // carried prepared meals, not food injected during combat
   const pos=locate(s,id),g=W.guardians[id]
   a.equal(W.opponent(s).max,g.max)

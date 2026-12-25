@@ -1,9 +1,10 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'),a=require('node:assert/strict')
 const round=s=>W.parse(JSON.stringify(s))
 let s=W.start()
 s.seed=4321
 const atHome=()=>{if(s.world===2){a.match(W.act(s,'recall'),/Home/)}else{s.x=s.y=0}W.act(s,'rest')}
-const give=id=>{Object.assign(s,W.price(s,id));a.equal(W.need(s,id),'',id);W.act(s,id);s=round(s)}
+const give=id=>{ensurePrior(s,id);Object.assign(s,W.price(s,id));a.equal(W.need(s,id),'',id);W.act(s,id);s=round(s)}
 const make=id=>{a.equal(W.need(s,id),'',id);W.act(s,id);s=round(s)}
 const coords=[[-46,46],[48,93],[192,250],[96,190]]
 function locate(kind,zone){

@@ -1,3 +1,4 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'),assert=require('node:assert/strict')
 const reload=s=>W.parse(JSON.stringify(s))
 let s=W.start()
@@ -8,6 +9,7 @@ function at(x,y=0){
 }
 function make(id){
   at(0)
+  ensurePrior(s,id)
   Object.assign(s,W.price(s,id))
   assert.equal(W.need(s,id),'')
   W.craft(s,id)

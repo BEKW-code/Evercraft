@@ -1,3 +1,4 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'),assert=require('node:assert/strict')
 const reload=s=>W.parse(JSON.stringify(s))
 const ranges=[[0,46],[48,93],[192,239],[96,190]]
@@ -15,6 +16,7 @@ function locate(s,kind,zone){
 const s=W.start()
 s.seed=4321;s.tool='Hatchet'
 for(const id of ['shack','bench','workshop','spindle','carpenter','loom','artisan','furnace','copperPick','lining','ironPick']){
+  ensurePrior(s,id)
   Object.assign(s,W.price(s,id));assert.equal(W.need(s,id),'',id);W.act(s,id)
 }
 for(const k of W.items)if(!(k in W.vessels))s[k]=0

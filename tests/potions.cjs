@@ -1,8 +1,10 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'),a=require('node:assert/strict')
 const round=s=>W.parse(JSON.stringify(s))
 const s=W.start()
 s.seed=4321
 for(const id of ['shack','bench','workshop','spindle','carpenter','loom','artisan','furnace','copperPick','lining','ironPick','craftHouse','chest','copperFlask','alchemy']){
+  ensurePrior(s,id)
   Object.assign(s,W.price(s,id))
   a.equal(W.need(s,id),'',id)
   W.act(s,id)

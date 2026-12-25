@@ -1,3 +1,4 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'), assert=require('node:assert/strict')
 const journey=require('./journey.cjs')
 let s=W.start()
@@ -12,6 +13,7 @@ function make(id){
 for(const k of W.items) if(!(k in W.vessels)) s[k]=0
 Object.assign(s,{cut:10,lumber:6,kindling:4})
 make('furnace')
+ensurePrior(s,'copperPick');ensurePrior(s,'copperKnife')
 assert.match(W.need(s,'jam'),/pot/)
 for(const [metal,tier] of [['copper',2],['iron',3]]){
   s[metal]=100

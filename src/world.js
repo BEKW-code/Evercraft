@@ -6,6 +6,7 @@ const World = (() => {
   // Each entry carries its actual bill of materials. No recipe can exchange
   // surplus raw stock for an intermediate or skip the station check.
   const recipes={
+    magicFlask:['Magic Flask',{silver:250,gold:150,platinum:100,parts3:50},'100 sips • Purifies all carried vessels','artisan'],
     copperFlask:['Copper flask',{copper:250,parts2:10},'Holds 20 sips','furnace'],
     ironFlask:['Iron flask',{iron:500,parts3:25},'Holds 50 sips','artisan'],
     canteen:['Wooden canteen',{wood:2,fiber:2},'Holds 6 sips','bench'],
@@ -176,7 +177,7 @@ const World = (() => {
   const crops=['berries','mushrooms','roots','cloudberries']
   const meals=['rations',...crops,...Object.keys(nutrition),...toxicFoods]
   // Empty vessels still occupy a slot. Null means the vessel is elsewhere.
-  const vessels={flask:3,canteen:6,copperFlask:20,ironFlask:50}
+  const vessels={flask:3,canteen:6,copperFlask:20,ironFlask:50,magicFlask:100}
   const containers=Object.keys(vessels)
   const guardians={
     glowCap:{name:'Mycelial Monarch',max:120,damage:20,drop:'mycelialHeart',art:'monarch'},
@@ -212,7 +213,7 @@ const World = (() => {
     const bill=recipes[id][1]
     const toolScale=['axe','pick','sickle','knife'].includes(id)?10:implementsList.includes(id)&&id!=='cleats'?2:1
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
-      if(potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
+      if(id==='magicFlask'||potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
       if(id==='millstone'&&k==='iron') return [k,50]
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
       return [k,toolScale*(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
@@ -222,6 +223,53 @@ const World = (() => {
   const structures=['shack','bench','chest','workshop']
   const cooking=['campfire','pot']
   const implementsList=['cleats','axe','pick','knife','sickle','steel','drill','shears',...metalTools,...advancedTools]
+  // Each family is a single upgradable tool. Starting gear is random and
+  // cannot be a mandatory ingredient; the first crafted tier replaces it.
+  const toolChains={
+    Axe:['axe','steel'],Pick:['pick','drill'],Knife:['knife','shears'],
+    Sickle:['sickle'],Hammer:[],Shovel:[],Hoe:[]
+  }
+  for(const [type,chain] of Object.entries(toolChains))
+    chain.push(...['copper','iron',...negaMetals].map(m=>m+type))
+  const toolChain=id=>Object.values(toolChains).find(c=>c.includes(id))
+  const previousTool=id=>{const c=toolChain(id);return c?.[c.indexOf(id)-1]}
+  const highestTool=(s,chain)=>chain.findLast(id=>s[id]===true)
+  const starterChain={Hatchet:'Axe',Hammer:'Hammer',Shovel:'Shovel'}
+  const obsoleteStarter=s=>s.retiredStarter===true||!!highestTool(s,toolChains[starterChain[s.tool]]||[])
+  const toolRecipes=s=>Object.values(toolChains).flatMap(c=>{
+    const next=c[c.indexOf(highestTool(s,c))+1]
+    return next&&(!advancedTools.includes(next)||s.spikeWon)?[next]:[]
+  }).concat(s.cleats?[]:['cleats'])
+  const hasPick=(s,min)=>toolChains.Pick.slice(toolChains.Pick.indexOf(min)).some(id=>s[id])
+  const removeTool=(s,id)=>{
+    s[id]=false
+    for(const box of s.chests) box.gear=box.gear.filter(k=>k!==id)
+  }
+  function consolidateTools(s,migrateStarter=false){
+    for(const c of Object.values(toolChains)){
+      const best=highestTool(s,c)
+      if(!best)continue
+      const obsolete=c.slice(0,c.indexOf(best)).filter(id=>s[id])
+      // If the player was carrying a lower tier, retain a usable tool.
+      if(obsolete.some(id=>storedIn(s,id)<0)){
+        const box=storedIn(s,best)
+        if(box>=0)s.chests[box].gear=s.chests[box].gear.filter(id=>id!==best)
+      }
+      if(obsolete.includes(s.shovelHeld))s.shovelHeld=best
+      for(const id of obsolete)removeTool(s,id)
+    }
+    if(obsoleteStarter(s)){
+      const best=highestTool(s,toolChains[starterChain[s.tool]])
+      const stored=storedIn(s,s.tool)
+      if(migrateStarter&&best&&stored<0&&storedIn(s,best)>=0){
+        const box=s.chests[storedIn(s,best)]
+        box.gear=box.gear.filter(id=>id!==best)
+      }
+      if(s.shovelHeld===s.tool)s.shovelHeld=best||''
+      s.retiredStarter=true
+      for(const box of s.chests)box.gear=box.gear.filter(id=>id!==s.tool)
+    }
+  }
   const home=s=>s.world!==2&&!s.x&&!s.y
   const seenKey=(x,y)=>x+','+y
   const recallCost=80
@@ -363,14 +411,14 @@ const World = (() => {
     return s
   }
   const chestSize=10
-  const ownedGear=s=>[...s.wardrobe,s.tool,...implementsList.filter(id=>s[id]),...(s.lining?['lining']:[]),...(s.guardianAmulet?['guardianAmulet']:[])]
+  const ownedGear=s=>[...s.wardrobe,...(obsoleteStarter(s)?[]:[s.tool]),...implementsList.filter(id=>s[id]),...(s.lining?['lining']:[]),...(s.guardianAmulet?['guardianAmulet']:[])]
   const storedIn=(s,id)=>s.chests.findIndex(box=>box.gear.includes(id))
   const carried=s=>ownedGear(s).filter(id=>storedIn(s,id)<0&&(!s.spikeWon||!s.wardrobe.includes(id)&&id!=='lining'&&id!=='guardianAmulet'))
   const equipped=(s,id)=>id===s.shovelHeld||!s.spikeWon&&(id===s.outfit&&s.worn||id==='lining'&&s.insulated)||!s.spikeWon&&id==='guardianAmulet'&&s.amuletWorn
   const occupied=box=>usedSlots(box)+box.gear.length
   function discard(s,id){
     if(!implementsList.includes(id)||!carried(s).includes(id)||equipped(s,id)) return 'Keep equipped or starting gear'
-    if(id==='copperPick'&&(s.cleats||s.iron||s.ironOre||s.chests.some(b=>b.iron||b.ironOre)||metalTools.some(k=>k.startsWith('iron')&&s[k]))) return 'Needed for iron progress'
+    if(toolChains.Pick.includes(id)&&hasPick(s,'copperPick')&&(s.cleats||s.iron||s.ironOre||s.chests.some(b=>b.iron||b.ironOre)||[...metalTools,...advancedTools].some(k=>(k.startsWith('iron')||advancedTools.includes(k))&&s[k]))) return 'Needed for iron progress'
     s[id]=false
     return 'Discarded '+title(id)
   }
@@ -389,7 +437,7 @@ const World = (() => {
     }else if(id==='lining'&&s.lining){
       if(tile(s).zone===3&&s.insulated) return 'Too cold to remove'
       s.insulated=!s.insulated
-    }else if(id===s.tool||(implementsList.includes(id)&&s[id])){
+    }else if(carried(s).includes(id)&&(id===s.tool||implementsList.includes(id))){
       if(id.endsWith('Shovel')){
         s.shovelHeld=s.shovelHeld===id?'':id
         return s.shovelHeld?'Shovel equipped':'Shovel put away'
@@ -430,9 +478,12 @@ const World = (() => {
     to[id]+=n
     return (put?'Stored ':'Took ')+n+' '+title(id)
   }
-  const stock=(s,k)=>k==='water'?sips(s):s[k]+(home(s)?s.chests.reduce((n,b)=>n+b[k],0):0)
+  const stock=(s,k)=>k==='water'?sips(s):implementsList.includes(k)?Number(s[k]===true&&(home(s)||storedIn(s,k)<0)):s[k]+(home(s)?s.chests.reduce((n,b)=>n+b[k],0):0)
   function batchPrice(s,id,count){
-    return Object.fromEntries(Object.entries(price(s,id)).map(([k,n])=>[k,n*count]))
+    const bill=Object.fromEntries(Object.entries(price(s,id)).map(([k,n])=>[k,n*count]))
+    const prior=previousTool(id)
+    if(prior)bill[prior]=1
+    return bill
   }
   function maxCraft(s,id){
     if(!refined.includes(id)) return 0
@@ -446,12 +497,17 @@ const World = (() => {
     if(!Number.isSafeInteger(s.turn+count)) return 'Turn limit'
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
     if(s.spikeWon&&outfits.includes(id)) return 'Mantle replaces clothing'
-    if([...negaMetals,...negaMeals,...negaBakes,...apiaryUpgrades,...advancedTools].includes(id)&&!s.spikeWon) return 'Unlock Nega World first'
+    if([...negaMetals,...negaMeals,...negaBakes,...apiaryUpgrades,...advancedTools,'magicFlask'].includes(id)&&!s.spikeWon) return 'Unlock Nega World first'
     if(apiaryUpgrades.includes(id)&&!s.artisan) return 'Need Artisan bench'
     if(advancedTools.includes(id)){
       const tier=negaMetals.findIndex(m=>id.startsWith(m))
       const prior=tier===0?'ironPick':negaMetals[tier-1]+'Pick'
-      if(!s[prior]) return 'Need '+title(prior)
+      if(!hasPick(s,prior)) return 'Need '+title(prior)
+    }
+    const chain=toolChain(id)
+    if(chain){
+      const best=highestTool(s,chain)
+      if(best&&chain.indexOf(best)>chain.indexOf(id))return 'Obsolete • '+title(best)
     }
     if(!home(s)&&!['axe','pick','knife','sickle'].includes(id)) return 'Return to (0, 0)'
     if(apiaryCollections.includes(id)){
@@ -479,8 +535,10 @@ const World = (() => {
     if(id==='workshop'&&!s.shack) return 'Build a shack first'
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
-    if((id==='craftHouse'||id==='ironFlask')&&!s.furnace) return 'Need furnace • Fuel & Forge'
+    if((id==='craftHouse'||id==='ironFlask'||id==='magicFlask')&&!s.furnace) return 'Need furnace • Fuel & Forge'
 
+    const prior=previousTool(id)
+    if(prior&&stock(s,prior)!==1)return 'Need '+title(prior)+' to upgrade'
     if(id in dishes&&!s.campfire) return 'Build campfire • Cook'
     for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       if(!Number.isSafeInteger(n)) return 'Batch too large'
@@ -503,6 +561,11 @@ const World = (() => {
     const name=title(id)
     for(const [k,n] of Object.entries(batchPrice(s,id,count))){
       let remaining=n
+      if(implementsList.includes(k)){
+        if(s.shovelHeld===k)s.shovelHeld=id
+        removeTool(s,k)
+        continue
+      }
       if(k==='water'){
         for(const vessel of containers){
           if(!s[vessel]) continue
@@ -544,6 +607,7 @@ const World = (() => {
     }else if(outfits.includes(id)) s.wardrobe.push(name)
     else if(id==='chest') s.chests.push({...emptyBag(),gear:[]})
     else s[id]=true
+    if(toolChain(id))consolidateTools(s)
     if(id==='lining') s.insulated=true
     if(id==='guardianAmulet') s.amuletWorn=true
     if(id==='craftHouse') s.rooms.workshop.push('','','')
@@ -568,9 +632,11 @@ const World = (() => {
       const idx=negaOre.indexOf(kind)
       const permitted=high.filter(id=>negaMetals.findIndex(m=>id.startsWith(m))>=idx-1)
       if(idx===0) permitted.push('ironPick')
-      return permitted.find(id=>carried(s).includes(id))||''
+      const available=carried(s)
+      return permitted.find(id=>available.includes(id))||''
     }
-    return [...high,...(gatherTools[kind]||[])].find(id=>(id===s.tool||s[id]===true)&&storedIn(s,id)<0)||''
+    const available=carried(s)
+    return [...high,...(gatherTools[kind]||[])].find(id=>available.includes(id))||''
   }
   // Tool ranks are material ranks, not icon colors. All higher ranks pass
   // lower gates, but World Two repeats the original progression at Nega tiers.
@@ -642,7 +708,7 @@ const World = (() => {
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,toolVersion:1,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -1163,6 +1229,15 @@ const World = (() => {
     if(key==='eat') return eat(s,dx)
     if(key==='fill'){
       if(!near(s)) return 'Fill at a pond'
+      // The Magic Flask filters and distributes fresh water to every
+      // carried vessel on refill, without charcoal or a shared capacity.
+      if(has(s,'magicFlask')){
+        if(dx!==undefined&&(!containers.includes(dx)||!has(s,dx)))return 'Need a container'
+        const carriedVessels=containers.filter(k=>has(s,k))
+        if(carriedVessels.every(k=>s[k]===vessels[k]))return 'Already full'
+        for(const k of carriedVessels)s[k]=vessels[k]
+        return 'Magic Flask • All carried vessels filled • '+sips(s)+' sips'
+      }
       const id=dx??containers.find(k=>has(s,k)&&s[k]<vessels[k])
       if(!containers.includes(id)||!has(s,id)) return containers.some(k=>has(s,k))?'Already full':'Need a container'
       if(s.world===2){
@@ -1181,12 +1256,12 @@ const World = (() => {
         if(!containers.includes(vessel)||!s[vessel]) return 'Empty • Find a pond'
         s[vessel]--
       }
-      if(shore&&s.world===2){
+      if(shore&&s.world===2&&!has(s,'magicFlask')){
         s.st=Math.min(cap(s),s.st+10)
         return hurt(s,negaWard(s,15))?'Tainted water • Home 1 HP':'Tainted water • Damaged • Filter with charcoal'
       }
       s.st=Math.min(cap(s),s.st+20)
-      return shore?'Fresh pond water':'Drank from '+title(vessel)
+      return shore?(s.world===2?'Magic Flask • Purified pond water':'Fresh pond water'):'Drank from '+title(vessel)
     }
     if(key==='gather'){
       if(!defeated&&canClaimSpoils(s))return collectSpoils(s)
@@ -1415,8 +1490,9 @@ const World = (() => {
     check(!v.pot||v.furnace)
     check(!v.furnace||v.workshop)
     for(const id of metalTools) check(!v[id]||(v.furnace&&v[recipes[id][3]]))
-    check(!(v.iron||v.ironOre||metalTools.filter(k=>k.startsWith("iron")).some(id=>v[id]))||v.copperPick)
+    check(!(v.iron||v.ironOre||metalTools.filter(k=>k.startsWith("iron")).some(id=>v[id]))||hasPick(v,'copperPick'))
     const bags=[v,...v.chests]
+    for(const bag of bags)if(!Object.hasOwn(bag,'magicFlask'))bag.magicFlask=null
     if(!Object.hasOwn(v,'worldVersion')){
       v.worldVersion=1;v.world=1
     }
@@ -1462,8 +1538,8 @@ const World = (() => {
     }
     for(const id of containers) check(bags.filter(b=>has(b,id)).length<=1)
     check(bags.some(b=>has(b,'flask')))
-    for(const id of ['copperFlask','ironFlask']){
-      if(bags.some(b=>has(b,id))) check(v.furnace&&v[recipes[id][3]])
+    for(const id of ['copperFlask','ironFlask','magicFlask']){
+      if(bags.some(b=>has(b,id))) check(v.furnace&&v[recipes[id][3]]&&(id!=='magicFlask'||v.spikeWon))
     }
     const s=v
     if(s.waterLimit===undefined){
@@ -1516,6 +1592,15 @@ const World = (() => {
     check(!s.workshop||(s.shack&&s.bench))
     check(Array.isArray(s.wardrobe)&&s.wardrobe.includes(s.outfit)&&s.wardrobe.every(id=>clothes.includes(id))&&new Set(s.wardrobe).size===s.wardrobe.length)
     check(s.chests.every(b=>Array.isArray(b.gear)&&occupied(b)<=chestSize))
+    check(!Object.hasOwn(s,'toolVersion')||s.toolVersion===1)
+    // Prior saves may have multiple ranks; validate old gear references
+    // before consolidating the highest earned tier in each family.
+    const beforeGear=[...s.wardrobe,s.tool,...implementsList.filter(id=>s[id]),...(s.lining?['lining']:[]),...(s.guardianAmulet?['guardianAmulet']:[])]
+    check(s.chests.every(b=>b.gear.every(id=>beforeGear.includes(id))))
+    check(new Set(s.chests.flatMap(b=>b.gear)).size===s.chests.flatMap(b=>b.gear).length)
+    check(!Object.hasOwn(s,'retiredStarter')||s.retiredStarter===true)
+    consolidateTools(s,!Object.hasOwn(s,'toolVersion'))
+    s.toolVersion=1
     const stored=s.chests.flatMap(b=>b.gear)
     check(new Set(stored).size===stored.length&&stored.every(id=>ownedGear(s).includes(id)&&!equipped(s,id)))
     check(usedSlots(s)<=slots(s))
@@ -1549,7 +1634,7 @@ const World = (() => {
       else if(['thorns','quicksand','iceWall'].includes(tile(s).k)) s.cleared[seenKey(s.x,s.y)]=true
     }
     if(s.legacySite!==undefined) check(s.legacySite===seenKey(s.x,s.y)&&s.terrainVersion===2)
-    check(typeof s.cleats==='boolean'&&(!s.cleats||s.artisan&&s.furnace&&s.copperPick))
+    check(typeof s.cleats==='boolean'&&(!s.cleats||s.artisan&&s.furnace&&hasPick(s,'copperPick')))
     check(s.terrainVersion===2&&typeof s.shovelHeld==='string')
     check(!s.shovelHeld||s.shovelHeld.endsWith('Shovel')&&carried(s).includes(s.shovelHeld))
     check(s.cleared&&typeof s.cleared==='object'&&!Array.isArray(s.cleared))
@@ -1648,7 +1733,7 @@ const World = (() => {
     }
     return s
   }
-  return {apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {toolRecipes,toolChains,previousTool,apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World
 

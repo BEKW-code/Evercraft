@@ -1,8 +1,9 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'), a=require('node:assert/strict')
 const round=s=>W.parse(JSON.stringify(s))
 function fixture(world){
   let s=W.start();s.seed=4321
-  function give(id){Object.assign(s,W.price(s,id));a.equal(W.need(s,id),'',id);W.craft(s,id)}
+  function give(id){ensurePrior(s,id);Object.assign(s,W.price(s,id));a.equal(W.need(s,id),'',id);W.craft(s,id)}
   for(const id of ['shack','bench','workshop','spindle','carpenter','loom','artisan','furnace','copperPick','copperSickle','copperShovel','lining','ironPick','ironAxe','ironSickle','ironShovel','ironKnife','ironHammer'])give(id)
   for(const id of W.items)if(!(id in W.vessels))s[id]=0
   if(world===2){
@@ -49,7 +50,7 @@ for(const world of [1,2]){
 let s=fixture(1);s.stones=5
 const pos='95,0';s.x=94;s.y=0;s.seen['94,0']=s.seen[pos]=true;s.cleared['94,0']=true
 for(const id of W.items)if(!(id in W.vessels)&&id!=='copperOre'&&id!=='stones'&&W.usedSlots(s)<W.slots(s))s[id]=1
-a.equal(W.usedSlots(s),W.slots(s));W.equip(s,'copperShovel')
+a.equal(W.usedSlots(s),W.slots(s));W.equip(s,'ironShovel')
 a.match(W.act(s,'move',1,0,()=>0),/Sand Worm/)
 s=round(s)
 let note

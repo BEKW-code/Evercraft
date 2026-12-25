@@ -1,8 +1,9 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'), a=require('node:assert/strict')
 const round=s=>W.parse(JSON.stringify(s))
 function prepared(world){
   let s=W.start();s.seed=4321
-  function give(id){Object.assign(s,W.price(s,id));a.equal(W.need(s,id),'',id);W.craft(s,id)}
+  function give(id){ensurePrior(s,id);Object.assign(s,W.price(s,id));a.equal(W.need(s,id),'',id);W.craft(s,id)}
   for(const id of ['shack','bench','workshop','spindle','carpenter','loom','artisan','furnace','copperPick','copperSickle','copperShovel','lining','ironPick','ironAxe','ironSickle','ironShovel'])give(id)
   for(const id of W.items) if(!(id in W.vessels))s[id]=0
   if(world===2){
@@ -31,7 +32,7 @@ for(const [zone,radius,need,lower,ore] of [[0,47,'ironSickle','copperSickle','st
   const s=prepared(2),{pos}=approach(s,'thorns',zone,radius)
   // Test the exact lower-tier failure and a correctly equipped tier.
   for(const id of W.advancedTools.filter(x=>x.endsWith('Sickle')))s[id]=false
-  s.ironSickle=lower==='ironSickle'
+  s.ironSickle=lower==='ironSickle';s.copperSickle=lower==='copperSickle'
   const hp=s.hp
   a.match(move(s),/HP.*Need/);a(s.hp<hp);a(!s.cleared[pos])
   s[need]=true
@@ -57,12 +58,14 @@ for(const world of [1,2]){
   let s=prepared(world),{pos}=approach(s,'quicksand',1,95),hp=s.hp
   s.stones=3
   if(world===2){
+    s.platinumShovel=false;s.ironShovel=true
     W.equip(s,'ironShovel')
     a.match(move(s),/HP.*silver shovel/);a(s.hp<hp);a.equal(s.stones,3);a(!s.cleared[pos])
+    s.ironShovel=false;s.silverShovel=true;s.shovelHeld=''
     W.equip(s,'silverShovel')
     s.stones=2;hp=s.hp
     a.match(move(s),/HP.*3 stones/);a(s.hp<hp);a.equal(s.stones,2);a(!s.cleared[pos])
-  }else W.equip(s,'copperShovel')
+  }else W.equip(s,'ironShovel')
   s.stones=3;s.hp=W.health(s)
   const breach=round(s)
   const chance=world===2?.05:.03

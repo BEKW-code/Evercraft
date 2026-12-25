@@ -1,7 +1,9 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('../src/world.js'),assert=require('node:assert/strict')
 const round=s=>W.parse(JSON.stringify(s))
 const clear=s=>{for(const k of W.items)if(!(k in W.vessels))s[k]=0}
 function make(s,id){
+  ensurePrior(s,id)
   Object.assign(s,W.price(s,id))
   assert.equal(W.need(s,id),'',id)
   W.craft(s,id)

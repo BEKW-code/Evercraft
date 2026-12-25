@@ -1,9 +1,11 @@
+const ensurePrior=require('./tool-fixture.cjs')
 const W=require('./peace.cjs'),assert=require('node:assert/strict')
 const s=W.start()
 require('./journey.cjs')(s)
 s.x=s.y=0
 for(const k of W.items) if(!(k in W.vessels)) s[k]=0
 function craft(id){
+  ensurePrior(s,id)
   Object.assign(s,W.price(s,id))
   assert.equal(W.need(s,id),'')
   W.act(s,id)
@@ -45,7 +47,7 @@ home()
 craft('ironSickle')
 assert.equal(W.gatherTool(s,'wheat'),'ironSickle')
 assert.match(W.transfer(s,0,'ironSickle',true),/Stored/)
-assert.equal(W.gatherTool(s,'wheat'),'copperSickle')
+assert.equal(W.gatherTool(s,'wheat'),'')
 assert.match(W.transfer(s,0,'ironSickle',false),/Took/)
 patch()
 assert.match(W.act(s,'gather'),/^\+5 Wheat/)

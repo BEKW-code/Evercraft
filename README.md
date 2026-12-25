@@ -1,5 +1,14 @@
 # EVERCRAFT
 
+## v0.0.41 • 2026-12-25 • Tools, not clutter
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+Craft → Tools shows the next upgrade in each family only. Forge a higher tier by spending the matching previous tool (from pack or home chest) plus the existing material bill. Stone axe/pick/knife upgrade through Fine, then Copper → Iron → Silver → Gold → Platinum; sickle starts at Stone, and hammer/shovel/hoe at Copper. Random starter gear is retired when its crafted replacement is earned. Ice cleats remain independent. Existing saves retain the highest earned tool per family and remove obsolete tools from both pack and chests; a carried lower tool is replaced with the highest tier, including any equipped shovel.
+
+The Magic Flask requires Artisan and Furnace after Spike: exactly 250 silver, 150 gold, 100 platinum and 50 Parts III. Holds 100 sips. With it carried, filling any vessel at any pond fills every carried flask/canteen with clean water; drinking directly from Nega ponds is safe and no charcoal is spent. Stored vessels remain unchanged. Existing copper and iron flasks retain their own capacities. The new flask has a unique illustrated icon.
+
+Save key evercraft-v15 falls back to v14 and earlier, leaving old autosaves intact.
+
 ## v0.0.40 • 2026-12-25 • Queen of the Hive
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

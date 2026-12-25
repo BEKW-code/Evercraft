@@ -52,7 +52,7 @@ W.transfer(bag,0,'canteen',false,true)
 assert.equal(bag.canteen,5)
 for(const k of W.items){
   if(W.usedSlots(bag)===16) break
-  if(!['flask','copperFlask','ironFlask','kindling','roots'].includes(k)&&!W.has(bag,k)) bag[k]=1
+  if(!['flask','copperFlask','ironFlask','magicFlask','kindling','roots'].includes(k)&&!W.has(bag,k)) bag[k]=1
 }
 assert.equal(W.usedSlots(bag),16)
 assert.match(W.transfer(bag,0,'flask',false,true),/full/)

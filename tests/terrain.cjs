@@ -54,8 +54,7 @@ for(const [zone,kind] of [[0,'thorns'],[1,'thorns'],[1,'quicksand']]){
     s.stones=3
     assert.match(move(),/copper shovel/)
     make('copperShovel')
-    assert.match(move(),/copper shovel/)
-    W.equip(s,'copperShovel')
+    assert.equal(s.shovelHeld,'copperShovel') // equipped shovel upgrades in place
     s.stones=2
     assert.match(move(),/3 stones/)
     assert.equal(s.stones,2)

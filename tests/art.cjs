@@ -37,3 +37,6 @@ for(const id of [...W.negaBakes,...W.apiaryUpgrades,...W.apiaryCollections.slice
   for(const render of [material,gearImage])assert(render(artScene,id,0,0,48).key)
 }
 assert(fs.existsSync(require('node:path').join(__dirname,'../assets/queenBee.webp')))
+
+for(const render of [material,gearImage])assert.deepEqual(render(scene,'magicFlask'),['magicFlask',undefined])
+assert(fs.existsSync(require('node:path').join(__dirname,'../assets/magicFlask.webp')))

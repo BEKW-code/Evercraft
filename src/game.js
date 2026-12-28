@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v15'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v14')??localStorage.getItem('evercraft-v13')??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v16'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v15')??localStorage.getItem('evercraft-v14')??localStorage.getItem('evercraft-v13')??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -260,7 +260,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.41   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.42   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -285,6 +285,7 @@ class Field extends View {
     else if(k==='j'&&state.workshop&&World.home(state)) this.scene.start('Interior',{room:'workshop'})
     else if(k==='m') this.scene.start('Chart')
     else if(k==='n'&&state.spikeWon) this.scene.start('Mantle')
+    else if(k==='3'&&World.healStatus(state).unlocked) this.action('heal')
     else if(k==='p'&&state.spikeWon) this.action('portal')
     else if(arrows[k]) this.walk(arrows[k])
     else if(k==='i'||k==='c'||k==='Escape') this.scene.start(({i:'Bag',c:'Craft',Escape:'Menu'})[k],{})
@@ -606,7 +607,9 @@ class Field extends View {
     }
     this.button(left,base,pad,pad,'Map',()=>this.scene.start('Chart'),false,14)
     const right=w-left,sw=pad*1.44
-    this.button(right,base-pad,sw*2,pad,colony&&verb==='Chop'?(colony.sting?'Chop −'+colony.sting+' HP':'Chop + honey'):verb,()=>this.action(this.context),true,18)
+    const heal=World.healStatus(s)
+    this.button(heal.unlocked?right-sw/2:right,base-pad,heal.unlocked?sw:sw*2,pad,colony&&verb==='Chop'?(colony.sting?'Chop −'+colony.sting+' HP':'Chop + honey'):verb,()=>this.action(this.context),true,heal.unlocked?14:18)
+    if(heal.unlocked)this.button(right+sw/2,base-pad,sw,pad,heal.label,heal.enabled?()=>this.action('heal'):null,false,14,heal.enabled?0x23684d:0x27313b)
     for(const [i,label,fn] of [
       [0,'Eat '+World.portions(s),()=>this.action('eat')],[1,World.near(s)?(s.world===2?(World.has(s,'magicFlask')?'Purified':'Tainted'):'Pond'):'Sip '+World.sips(s),()=>this.action('drink')],
       [2,'Bag '+loadText(s),()=>this.scene.start('Bag',{})],[3,'Craft',()=>this.scene.start('Craft',{})]]){
@@ -632,12 +635,13 @@ class Battle extends View {
     if(!this.reduced) this.tweens.add({targets:this.monster,scaleX:{from:.25,to:1},scaleY:{from:.1,to:1},duration:380,ease:'Back.Out'})
   }
   keypress(k){
-    const command={e:'attack',Enter:'attack',' ':'attack',f:'eat',r:'recall',1:'healthPotion',2:'manaPotion'}[k]
+    const command={e:'attack',Enter:'attack',' ':'attack',f:'eat',r:'recall',1:'healthPotion',2:'manaPotion',3:'heal'}[k]
     if(command) this.playTurn(command)
   }
   playTurn(command){
     if(this.busy||!state.fight) return
     if(World.potions.includes(command)&&!World.potionChoice(state,World.potionEffects[command].stat).enabled) return
+    if(command==='heal'&&!World.healStatus(state).enabled)return
     const turn=state.turn
     this.note=World.act(state,command)
     save()
@@ -734,7 +738,7 @@ class Battle extends View {
       else this.hero=this.sprite(x,y,0,u*1.13)
     }
     this.panel(c,h-47,span-8,91)
-    const stats=gearName(f.weapon)+' • '+f.attack+' ATK  /  '+f.defense+' DEF  •  Enemy hits for '+f.damage
+    const stats=gearName(f.weapon)+' • '+f.attack+' ATK / '+f.defense+' DEF • Hit '+f.damage+' • '+state.mp+' MP'
     this.label(c,h-80,stats,14,gold,span-18)
     this.label(c,h-59,warning||this.note,15,white,span-18)
     const compact=span<460
@@ -745,6 +749,11 @@ class Battle extends View {
       const label=stat.toUpperCase()
       actions.push([(compact?'':shortcut+' ')+label+' ×'+count,key,enabled?color:0x27313b,!enabled])
       descriptions.push(shortcut+' '+label+' potions '+count+(enabled?', restores '+power:', unavailable'))
+    }
+    const heal=World.healStatus(state)
+    if(heal.unlocked){
+      actions.push([(compact?'':'3 ')+heal.label,'heal',heal.enabled?0x23684d:0x27313b,!heal.enabled])
+      descriptions.push('3 Heal, 30 MP, 50 HP twice, '+(heal.turns===3?'second pulse pending':heal.turns?'cooldown '+heal.turns+' turns':heal.enabled?'ready':'insufficient mana'))
     }
     actions.push([compact?'Recall':'R Recall 80','recall'])
     const width=(span-18)/actions.length

@@ -1,5 +1,10 @@
 # EVERCRAFT
 
+## v0.0.42 • 2026-12-27 • Heal
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+Crafting the Magic Flask unlocks **Heal** permanently, including existing owners. Tap Heal or press 3 in the field or battle. Cast for 30 MP: restore up to 50 HP immediately and up to 50 on your next turn, then wait two more turns before casting again. Combat casts take the usual enemy counterattack; the second pulse occurs before the next counterattack. No water or potion is consumed. Mana regeneration, recall, waygates and potion behavior are unchanged. Save slot evercraft-v16 falls back to v15 and earlier.
+
 ## v0.0.41 • 2026-12-25 • Tools, not clutter
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

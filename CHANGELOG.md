@@ -175,3 +175,9 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Tool crafting is now a linear replacement upgrade in each family; the consumed prior tool may be in a home chest. Craft shows the next step only and keeps cleats independent. Old tool duplicates, obsolete starter gear and stored clutter migrate to highest earned tiers; lower carried tools are replaced by the best tool.
 - Magic Flask: fixed 250 silver, 150 gold, 100 platinum, 50 Parts III, Artisan/Furnace and post-Spike. Holds 100 sips and filters all carried water vessels on refill; safe pond drinking in Nega while carried. Copper and iron flasks remain. Unique illustrated sprite and offline cache.
 - New save key v15 with v14-and-earlier fallback. Focused upgrade, magic water, migration, menu and asset coverage added. Existing ingredient prices and other progression unchanged.
+
+## v0.0.42 • 2026-12-27 • Heal
+- Magic Flask unlocks 30 MP healing spell, 50 HP on cast and 50 HP on the subsequent turn, then two-turn cooldown. Field/battle button and key 3; show remaining cooldown and MP. Existing owners qualify.
+- Enemy retaliation, potion behavior, water costs, mana regeneration and recall/waygate costs unchanged. No additional water cost for Heal.
+- Validated additive save state; browser slot v16 preserves v15 and earlier. Versioned scripts and cache.
+- Focused heal and regression tests passed on engine/scene-handler fixtures; six pre-existing failing assertions reproduced on baseline. Art routing passed, asset existence check unavailable in source-only checkout. Actual browser/physical-device visual testing pending (Chromium wrapper has no binary).

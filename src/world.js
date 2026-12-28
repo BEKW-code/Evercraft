@@ -6,7 +6,7 @@ const World = (() => {
   // Each entry carries its actual bill of materials. No recipe can exchange
   // surplus raw stock for an intermediate or skip the station check.
   const recipes={
-    magicFlask:['Magic Flask',{silver:250,gold:150,platinum:100,parts3:50},'100 sips • Purifies all carried vessels','artisan'],
+    magicFlask:['Magic Flask',{silver:250,gold:150,platinum:100,parts3:50},'100 sips • Purifies water • Unlocks Heal','artisan'],
     copperFlask:['Copper flask',{copper:250,parts2:10},'Holds 20 sips','furnace'],
     ironFlask:['Iron flask',{iron:500,parts3:25},'Holds 50 sips','artisan'],
     canteen:['Wooden canteen',{wood:2,fiber:2},'Holds 6 sips','bench'],
@@ -381,7 +381,7 @@ const World = (() => {
     s.hp-=n
     if(s.hp>0)return false
     delete s.fight
-    s.hp=1;returnHome(s)
+    s.hp=1;s.healTurns=0;returnHome(s)
     return true
   }
   const negaWard=(s,n)=>Math.max(1,n-mantleBonus(s,'ward')-Math.floor(mantleBonus(s,'armor')/4))
@@ -595,7 +595,7 @@ const World = (() => {
       s[id]+=amount
       return '+'+amount+' '+name+' • '+stock(s,id)+' available'
     }
-    if(containers.includes(id)){s[id]=0;return name+' made • Fill at a pond'}
+    if(containers.includes(id)){s[id]=0;return name+' made • Fill at a pond'+(id==='magicFlask'?' • Heal unlocked (3)':'')}
     const cells=s.rooms.shack
     const repeat=(id==='chest'&&s.chests.length)||decor.includes(id)
     if(id==='cottage'){
@@ -708,7 +708,7 @@ const World = (() => {
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,toolVersion:1,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:1,healTurns:0,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -952,6 +952,48 @@ const World = (() => {
     s.turn++
     return '+'+gain+' '+stat.toUpperCase()
   }
+  // A learned spell stays available even if the unique flask is stored.
+  const healCost=30,healPower=50
+  const healUnlocked=s=>[s,...s.chests].some(b=>Number.isInteger(b.magicFlask))
+  function healStatus(s){
+    const turns=s.healTurns||0,unlocked=healUnlocked(s)
+    return {unlocked,turns,enabled:unlocked&&!turns&&s.mp>=healCost,
+      label:turns===3?'Heal +50':turns?'Heal CD '+turns:'Heal 30'}
+  }
+  function healPulse(s){
+    const gain=Math.min(healPower,health(s)-s.hp)
+    s.hp+=gain
+    return gain
+  }
+  function castHeal(s){
+    if(!healUnlocked(s))return 'Craft the Magic Flask first'
+    if(s.healTurns===3)return 'Heal • Second pulse pending'
+    if(s.healTurns)return 'Heal • Cooldown '+s.healTurns+' turns'
+    if(s.mp<healCost)return 'Need 30 MP'
+    s.mp-=healCost
+    s.healTurns=3
+    s.turn++
+    return 'Heal +'+healPulse(s)+' HP • −30 MP'
+  }
+  function advanceHeal(s,turns=1){
+    if(!s.healTurns||turns<=0)return ''
+    const pulse=s.healTurns===3?healPulse(s):null
+    s.healTurns=Math.max(0,s.healTurns-turns)
+    return pulse===null?'':'Heal +'+pulse+' HP'
+  }
+  // Centralize timing for field actions and separately exposed crafting/waygates.
+  // Battle advances the second pulse before the counterattack.
+  function timed(s,fn,combat=false){
+    const before=s.turn,phase=s.healTurns||0
+    const result=fn()
+    if(!phase||s.healTurns!==phase)return result
+    const elapsed=Math.max(s.turn-before,combat&&!s.fight?1:0)
+    const pulse=advanceHeal(s,elapsed)
+    return pulse&&result?result+' • '+pulse:result
+  }
+  function act(s,key,...args){
+    return timed(s,()=>actCore(s,key,...args),!!s.fight&&key==='attack')
+  }
   function duel(s,key){
     const foe=opponent(s)
     let note
@@ -959,9 +1001,13 @@ const World = (() => {
       if(s.mp<recallCost) return 'Need 80 mana'
       delete s.fight
       delete s.queenFight
-      return act(s,'recall')
+      return actCore(s,'recall')
     }
-    if(potions.includes(key)){
+    if(key==='heal'){
+      const before=s.turn
+      note=castHeal(s)
+      if(s.turn===before)return note
+    }else if(potions.includes(key)){
       key=potionChoice(s,potionEffects[key].stat).best||key
       const before=s[key]
       note=usePotion(s,key)
@@ -990,14 +1036,14 @@ const World = (() => {
           if(c.queens<Math.floor(Number.MAX_SAFE_INTEGER/honeyCapacity))c.queens++
           delete s.queenSites[pos]
           if(!Object.keys(s.queenSites).length)delete s.queenSites
-          const reward=act(s,'gather',0,0,()=>1,true)
+          const reward=actCore(s,'gather',0,0,()=>1,true)
           award(s,i>=4?18:8)
           return foe.name+' defeated • Queen secured ('+c.queens+') • '+reward+' • '+grantSpoils(s,{[colonyHoney(i)]:1})
         }
         // Complete the original harvest exactly once, without another roll.
         const target=tile(s),site=target.k,pos=seenKey(s.x,s.y)
         const bonus=foe.boss?null:mimicLoot(s,target)
-        const reward=act(s,'gather',0,0,()=>1,true)
+        const reward=actCore(s,'gather',0,0,()=>1,true)
         const result=foe.name+' defeated • '+reward+(bonus?' • '+grantSpoils(s,bonus):'')
         if(foe.boss&&site==='unicornGrace'&&s.world!==2){claimMantle(s)}
         if(foe.boss&&!reward.startsWith('+')){
@@ -1017,12 +1063,17 @@ const World = (() => {
       }
       note='Hit for '+foe.attack
     }else return 'Fight, eat or recall'
-    if(!potions.includes(key)) s.turn++
+    if(key!=='heal'&&!potions.includes(key)) s.turn++
+    if(key!=='heal'){
+      const pulse=advanceHeal(s)
+      if(pulse)note+=' • '+pulse
+    }
     s.hp-=foe.damage
     if(s.hp>0) return note+' • Took '+foe.damage
     delete s.fight
     delete s.legacySite
     s.hp=1
+    s.healTurns=0
     returnHome(s)
     return 'Home • 1 HP • Gear safe • Sleep to heal'
   }
@@ -1076,6 +1127,7 @@ const World = (() => {
     s.turn++
     if(s.hp<=0){
       s.hp=1
+      s.healTurns=0
       returnHome(s)
       return 'Thorns! Home • 1 HP'
     }
@@ -1109,8 +1161,9 @@ const World = (() => {
     reveal(s)
     return 'Arrived • '+to.name
   }
-  function act(s,key,dx,dy,random=Math.random,defeated=false){
+  function actCore(s,key,dx,dy,random=Math.random,defeated=false){
     if(s.fight) return duel(s,key)
+    if(key==='heal')return castHeal(s)
     if(potions.includes(key)) return usePotion(s,key)
     if(key==='portal') return switchWorld(s)
     if(key==='mantle') return enchantMantle(s,dx)
@@ -1383,6 +1436,7 @@ const World = (() => {
         const loot='+1 '+title(honey)
         if(s.hp<=0){
           s.hp=1
+          s.healTurns=0
           delete s.legacySite
           returnHome(s)
           return 'Stung! Home 1 HP • '+loot
@@ -1541,6 +1595,8 @@ const World = (() => {
     for(const id of ['copperFlask','ironFlask','magicFlask']){
       if(bags.some(b=>has(b,id))) check(v.furnace&&v[recipes[id][3]]&&(id!=='magicFlask'||v.spikeWon))
     }
+    if(!Object.hasOwn(v,'healVersion')){v.healVersion=1;v.healTurns=0}
+    check(v.healVersion===1&&valid(v.healTurns)&&v.healTurns<=3&&(!v.healTurns||healUnlocked(v)))
     const s=v
     if(s.waterLimit===undefined){
       // Preserve distant legacy sites, including active encounters and mining.
@@ -1715,7 +1771,7 @@ const World = (() => {
       check((dropFor(t.k)||guardians[t.k]&&s.undefeated?.[seenKey(s.x,s.y)])&&!t.wait&&s.hp>0&&valid(s.fight,1)&&s.fight<=opponent(s).max)
       const probe=JSON.parse(JSON.stringify(s))
       delete probe.fight
-      const reward=act(probe,'gather',0,0,()=>1,true)
+      const reward=actCore(probe,'gather',0,0,()=>1,true)
       // An old ore fight may predate the second stack. In that case the
       // deposit stays untouched on victory until both drops fit.
       check(reward.startsWith('+')||reward.startsWith('Chop •')||reward.startsWith('Nega exposure')||guardians[t.k]&&[packFull,'Stack full','Too tired • Rest or eat'].includes(reward)||s.legacySite&&t.k.endsWith('Ore')&&
@@ -1733,7 +1789,7 @@ const World = (() => {
     }
     return s
   }
-  return {toolRecipes,toolChains,previousTool,apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle,negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld,dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft,maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate,act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {healStatus,healCost,healPower,toolRecipes,toolChains,previousTool,apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle:(s,...args)=>timed(s,()=>enchantMantle(s,...args)),negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld:(s)=>timed(s,()=>switchWorld(s)),dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft:(s,...args)=>timed(s,()=>craft(s,...args)),maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate:(s,...args)=>timed(s,()=>waygate(s,...args)),act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World
 

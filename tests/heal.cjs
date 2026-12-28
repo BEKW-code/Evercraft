@@ -17,32 +17,38 @@ a.deepEqual(round(old),s)
 a.match(W.transfer(s,0,'magicFlask',true),/Stored/)
 a(W.healStatus(s).unlocked)
 a.equal(s.magicFlask,null)
-a.throws(()=>round({...s,healTurns:4}))
+a.throws(()=>round({...s,healTurns:5}))
+s.mantle.wood=300
+a(W.health(s)>=600)
+a.equal(round({...s,healVersion:1,healTurns:3}).healTurns,4)
+a.equal(round({...s,healVersion:1,healTurns:2}).healTurns,3)
 s.hp=10;s.mp=29
 const blocked=s.turn
 a.match(W.act(s,'heal'),/30 MP/)
 a.equal(s.turn,blocked)
 s.mp=100
 s.hp=10
-a.match(W.act(s,'heal'),/Heal \+50 HP/)
-a.equal(s.hp,60);a.equal(s.mp,70);a.equal(s.healTurns,3)
+a.match(W.act(s,'heal'),/Heal \+250 HP/)
+a.equal(s.hp,260);a.equal(s.mp,70);a.equal(s.healTurns,4)
 a.deepEqual(round(s),s)
 const before=s.turn
 a.match(W.act(s,'heal'),/pending/)
 a.equal(s.turn,before)
-a.equal(s.healTurns,3)
+a.equal(s.healTurns,4)
 a.match(W.act(s,'move',0,0),/One step/)
-a.equal(s.healTurns,3)
+a.equal(s.healTurns,4)
 const move=(dx,dy)=>W.act(s,'move',dx,dy,()=>1)
 move(1,0)
-a.equal(s.hp,W.health(s));a.equal(s.healTurns,2)
-a.match(W.act(s,'heal'),/Cooldown 2/)
+a.equal(s.hp,510);a.equal(s.healTurns,3)
+a.match(W.act(s,'heal'),/Cooldown 3/)
 move(-1,0)
-a.equal(s.healTurns,1)
+a.equal(s.healTurns,2)
 move(1,0)
+a.equal(s.healTurns,1)
+move(-1,0)
 a.equal(s.healTurns,0);a(W.healStatus(s).enabled)
 a.deepEqual(round(s),s)
-// Generated ordinary encounter; 50 HP on the cast, then 50 before the next retaliation.
+// Generated ordinary encounter; 250 HP on the cast, then 250 before the next retaliation.
 s=round(s);s.hp=15;s.mp=100
 outer:for(let x=1;x<40;x++)for(let y=0;y<40;y++){
   const t=W.tile(s,x,y)
@@ -52,19 +58,19 @@ a.equal(W.tile(s).k,'stick')
 a.match(W.act(s,'gather',0,0,()=>0),/Mimic/)
 const hit=W.opponent(s).damage
 const enemy=s.fight,turn=s.turn
-a.match(W.act(s,'heal'),/Heal \+50 HP/)
-a.equal(s.hp,65-hit);a.equal(s.mp,70);a.equal(s.fight,enemy);a.equal(s.turn,turn+1);a.equal(s.healTurns,3)
+a.match(W.act(s,'heal'),/Heal \+250 HP/)
+a.equal(s.hp,265-hit);a.equal(s.mp,70);a.equal(s.fight,enemy);a.equal(s.turn,turn+1);a.equal(s.healTurns,4)
 a.deepEqual(round(s),s)
 a.match(W.act(s,'heal'),/pending/)
 a.equal(s.turn,turn+1)
 const hp=s.hp
 a.match(W.act(s,'attack'),/Heal \+/)
-a.equal(s.hp,Math.min(W.health(s),hp+50)-hit)
-a.equal(s.healTurns,2)
+a.equal(s.hp,Math.min(W.health(s),hp+250)-hit)
+a.equal(s.healTurns,3)
 a.equal(s.turn,turn+2)
-a.match(W.act(s,'heal'),/Cooldown 2/)
+a.match(W.act(s,'heal'),/Cooldown 3/)
 a.equal(s.turn,turn+2)
-for(let i=1;i>=0;i--){
+for(let i=2;i>=0;i--){
   W.act(s,'attack')
   a.equal(s.healTurns,i)
 }
@@ -89,15 +95,15 @@ for(const [w,h] of [[270,430],[480,228],[1280,800]]){
     }})
   b.draw()
   const tap=label=>buttons[Object.keys(buttons).find(k=>k.endsWith(label))]
-  tap('Heal 30')()
-  a.equal(s.healTurns,3);a.equal(s.mp,70);a.equal(tap('Heal +50'),null)
+  tap('Heal 30 MP')()
+  a.equal(s.healTurns,4);a.equal(s.mp,70);a.equal(tap('Heal +250'),null)
   b.keypress('3')
-  a.equal(s.healTurns,3);a.equal(s.mp,70)
+  a.equal(s.healTurns,4);a.equal(s.mp,70)
   b.keypress('e')
-  a.equal(s.healTurns,2);a.equal(tap('Heal CD 2'),null)
-  a.match(live.textContent,/cooldown 2 turns/)
+  a.equal(s.healTurns,3);a.equal(tap('Heal CD 3'),null)
+  a.match(live.textContent,/cooldown 3 turns/)
   s.healTurns=0;s.hp=10
   b.keypress('3')
-  a.equal(s.healTurns,3);a.equal(s.mp,40)
+  a.equal(s.healTurns,4);a.equal(s.mp,40)
 }
-console.log('Heal: unlock, storage, migration, 30 MP, two 50 HP pulses, two cooldown turns, combat timing, and touch/keyboard controls passed')
+console.log('Heal: unlock, storage, migration, 30 MP, two 250 HP pulses, three cooldown turns, combat timing, and touch/keyboard controls passed')

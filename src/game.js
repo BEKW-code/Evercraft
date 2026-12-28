@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v16'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v15')??localStorage.getItem('evercraft-v14')??localStorage.getItem('evercraft-v13')??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v17'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v16')??localStorage.getItem('evercraft-v15')??localStorage.getItem('evercraft-v14')??localStorage.getItem('evercraft-v13')??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -260,7 +260,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.42   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.43   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -753,7 +753,7 @@ class Battle extends View {
     const heal=World.healStatus(state)
     if(heal.unlocked){
       actions.push([(compact?'':'3 ')+heal.label,'heal',heal.enabled?0x23684d:0x27313b,!heal.enabled])
-      descriptions.push('3 Heal, 30 MP, 50 HP twice, '+(heal.turns===3?'second pulse pending':heal.turns?'cooldown '+heal.turns+' turns':heal.enabled?'ready':'insufficient mana'))
+      descriptions.push('3 Heal, 30 MP, 250 HP twice, '+(heal.turns===4?'second pulse pending':heal.turns?'cooldown '+heal.turns+' turns':heal.enabled?'ready':'insufficient mana'))
     }
     actions.push([compact?'Recall':'R Recall 80','recall'])
     const width=(span-18)/actions.length

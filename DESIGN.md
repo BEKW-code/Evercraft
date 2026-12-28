@@ -172,3 +172,6 @@ A crafted tool is a stepping stone, not a spare inventory product. Each family i
 
 ## v0.0.42 • Magic Flask: Heal
 The expensive Magic Flask unlocks Heal as a new reason to invest in mana. Possession anywhere in the unique flask's pack/chest lifecycle qualifies, including legacy saves. 30 MP per cast, 50 HP on the casting turn and 50 HP on the following consumed turn, capped at max HP. Two additional consumed turns of cooldown follow the second pulse. No stacking, no time-based cooldown, and no spending MP on rejected casts. In battle Heal is an action and takes the ordinary counterattack; a pending second pulse precedes the next ordinary counterattack. Winning a fight counts as an action even if its harvest fails. Defeat clears the effect. Outside battle, the existing turn counter determines progression; resting and other multi-turn actions consume their existing turn count. Potions, water cost, food, mana regeneration and teleport costs retain current values. Field and battle provide a Heal button and key 3; display pending pulse/cooldown.
+
+## v0.0.43 • Heal balance revision
+Supersedes the v0.0.42 healing values: 250 HP per pulse (up to 500 HP total), still 30 MP; three consumed turns of cooldown after the second pulse. Casting/retaliation, flask unlock, field access and all other mechanics are unchanged. Button explicitly labels cost as 30 MP.

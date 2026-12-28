@@ -126,3 +126,6 @@ Schema 12 remains; browser key evercraft-v15 falls back through v14 and earlier.
 
 ## v0.0.42 • Heal extension, browser slot v16
 Schema 12 remains. Save under evercraft-v16 with v15 and earlier fallback. Add healVersion=1 and healTurns (integer 0–3): 0 ready; 3 second pulse pending; 2 or 1 remaining cooldown turns. Missing healVersion initializes both to 1 and 0 respectively. A positive healTurns requires the unique Magic Flask in the pack or a chest. Existing flask owners automatically unlock; no MP, HP, water or inventory migration beyond the new fields. The effect follows the hero between worlds and persists through reload; defeat clears it.
+
+## v0.0.43 • Heal revision, browser slot v17
+healVersion=2. healTurns is integer 0–4 (4 second pulse pending, 3/2/1 cooldown, 0 ready). For version 1 increment a positive phase by one, preserving its role and extending remaining cooldown by one; leave ready at zero. Missing version migrates to ready. Preserve v16 and older browser slots; parse still validates unique flask ownership for positive phases.

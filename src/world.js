@@ -708,7 +708,7 @@ const World = (() => {
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:1,healTurns:0,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -953,12 +953,12 @@ const World = (() => {
     return '+'+gain+' '+stat.toUpperCase()
   }
   // A learned spell stays available even if the unique flask is stored.
-  const healCost=30,healPower=50
+  const healCost=30,healPower=250,healCooldown=3,healPending=healCooldown+1
   const healUnlocked=s=>[s,...s.chests].some(b=>Number.isInteger(b.magicFlask))
   function healStatus(s){
     const turns=s.healTurns||0,unlocked=healUnlocked(s)
     return {unlocked,turns,enabled:unlocked&&!turns&&s.mp>=healCost,
-      label:turns===3?'Heal +50':turns?'Heal CD '+turns:'Heal 30'}
+      label:turns===healPending?'Heal +250':turns?'Heal CD '+turns:'Heal 30 MP'}
   }
   function healPulse(s){
     const gain=Math.min(healPower,health(s)-s.hp)
@@ -967,17 +967,17 @@ const World = (() => {
   }
   function castHeal(s){
     if(!healUnlocked(s))return 'Craft the Magic Flask first'
-    if(s.healTurns===3)return 'Heal • Second pulse pending'
+    if(s.healTurns===healPending)return 'Heal • Second pulse pending'
     if(s.healTurns)return 'Heal • Cooldown '+s.healTurns+' turns'
     if(s.mp<healCost)return 'Need 30 MP'
     s.mp-=healCost
-    s.healTurns=3
+    s.healTurns=healPending
     s.turn++
     return 'Heal +'+healPulse(s)+' HP • −30 MP'
   }
   function advanceHeal(s,turns=1){
     if(!s.healTurns||turns<=0)return ''
-    const pulse=s.healTurns===3?healPulse(s):null
+    const pulse=s.healTurns===healPending?healPulse(s):null
     s.healTurns=Math.max(0,s.healTurns-turns)
     return pulse===null?'':'Heal +'+pulse+' HP'
   }
@@ -1595,8 +1595,13 @@ const World = (() => {
     for(const id of ['copperFlask','ironFlask','magicFlask']){
       if(bags.some(b=>has(b,id))) check(v.furnace&&v[recipes[id][3]]&&(id!=='magicFlask'||v.spikeWon))
     }
-    if(!Object.hasOwn(v,'healVersion')){v.healVersion=1;v.healTurns=0}
-    check(v.healVersion===1&&valid(v.healTurns)&&v.healTurns<=3&&(!v.healTurns||healUnlocked(v)))
+    if(!Object.hasOwn(v,'healVersion')){v.healVersion=2;v.healTurns=0}
+    if(v.healVersion===1){
+      check(valid(v.healTurns)&&v.healTurns<=3)
+      if(v.healTurns)v.healTurns++
+      v.healVersion=2
+    }
+    check(v.healVersion===2&&valid(v.healTurns)&&v.healTurns<=healPending&&(!v.healTurns||healUnlocked(v)))
     const s=v
     if(s.waterLimit===undefined){
       // Preserve distant legacy sites, including active encounters and mining.

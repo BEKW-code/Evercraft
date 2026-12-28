@@ -1,5 +1,10 @@
 # EVERCRAFT
 
+## v0.0.43 • 2026-12-27 • Greater Heal
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+Revised Heal: 30 MP for 250 HP on cast plus 250 HP the next turn (500 HP maximum total), followed by three cooldown turns. Button now explicitly says Heal 30 MP. Existing owners and saves remain supported; new save slot v17 preserves v16 and earlier. All potion and mana regeneration mechanics unchanged.
+
 ## v0.0.42 • 2026-12-27 • Heal
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

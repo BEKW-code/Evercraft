@@ -181,3 +181,7 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Enemy retaliation, potion behavior, water costs, mana regeneration and recall/waygate costs unchanged. No additional water cost for Heal.
 - Validated additive save state; browser slot v16 preserves v15 and earlier. Versioned scripts and cache.
 - Focused heal and regression tests passed on engine/scene-handler fixtures; six pre-existing failing assertions reproduced on baseline. Art routing passed, asset existence check unavailable in source-only checkout. Actual browser/physical-device visual testing pending (Chromium wrapper has no binary).
+
+## v0.0.43 • 2026-12-27
+- Corrected Heal to 30 MP for two 250 HP pulses and three cooldown turns; clarified MP label. Versioned migration preserves prior active phases, v17 save key and offline cache. No other balance adjustments.
+- Verified exact 500 HP total where sufficient HP is missing, battle retaliation, cooldown, rejected casts, active-save migration and touch/keyboard scene handlers.

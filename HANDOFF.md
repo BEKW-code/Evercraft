@@ -120,3 +120,6 @@ Use the canonical Pages root and check title v0.0.41. Browser key evercraft-v15,
 
 ## v0.0.42 • 2026-12-27
 Canonical play URL: https://bekw-code.github.io/Evercraft/ ; title v0.0.42. Save key evercraft-v16, v15 preserved. Magic Flask owners unlock Heal (key 3/tap) with 30 MP for 50 HP twice, then two cooldown turns. See DESIGN/SAVE_SCHEMA. Run node tests/heal.cjs; field and combat state, stored flask, migration, rejected casts, cooldown, save round-trip, narrow and desktop Battle scene handlers verified. All 26 retrieved prior test files rerun before/after: same six pre-existing balance/mantle-ui/mimics/nega/potions/traversal assertion failures, plus local art asset existence check (source-only checkout; routing passed both). Other 19 files passed, as did the new heal suite. Chromium wrapper lacks executable; physical device and actual browser interaction remain pending. Watch playtest sustain at Nega tier, not just fixtures.
+
+## v0.0.43 • 2026-12-27
+Player clarified 250 HP twice, not 50 HP twice: 30 MP for up to 500 HP total, with three cooldown turns after the second pulse. New key v17, healVersion=2. Verify tests/heal.cjs and title v0.0.43. Previously identified unrelated baseline failures and lack of a local Chromium binary remain. Player device test pending.

@@ -198,6 +198,8 @@ function vesselIcon(scene,id,x,y,size){
 }
 // Row-major order of the KAN workshop atlas. All views share these frames.
 const wildFrames=[...World.honeys,'thorns','quicksand']
+const fishingFrames=['iceHole','goldCleats','ironRod','magicRod','frostfin','negaFrostfin','frostmaw','negaFrostmaw','grilledFish','negaGrilledFish','fishsticks','negaFishsticks']
+const fishingArt=(scene,id,x,y,size)=>fishingFrames.includes(id)?scene.add.image(x,y,'iceFishing',fishingFrames.indexOf(id)).setDisplaySize(size,size):null
 const guardianFrames=['monarch','widow','talon','spike','grain','bread','berryBread','snowPie','millstone','unicornGrace','galeFeather','guardianAmulet',...World.guardianParts]
 const guardianSprite=(scene,id,x,y,size)=>scene.add.image(x,y,'guardians',id).setDisplaySize(size,size)
 const natureSprite=(scene,id,x,y,size)=>houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):scene.add.image(x,y,World.rarePlants.includes(id)?'rare':'wild',id).setDisplaySize(size,size)
@@ -235,7 +237,7 @@ const negaReskin=(scene,id,x,y,size)=>{
   if(reward>=0)return guardianSprite(scene,['mycelialHeart','winterHeart','galeCore','unicornGrace'][reward],x,y,size).setTint(0xc28fee)
 }
 const potionArt=(scene,id,x,y,size)=>World.potions.includes(id)&&scene.add.image(x,y,id).setDisplaySize(size,size)
-const material=(scene,id,x,y,size)=>potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)|| (craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
+const material=(scene,id,x,y,size)=>fishingArt(scene,id,x,y,size)||potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)|| (craftFrames.includes(id)?craftSprite(scene,id,x,y,size):World.honeys.includes(id)||World.rarePlants.includes(id)?natureSprite(scene,id,x,y,size):houseFrames.includes(id)?guardianSprite(scene,id,x,y,size):specialArt.includes(id)?metalImage(scene,id,x,y,size):
   /^(parts|masonry)[23]$/.test(id)?millImage(scene,id.slice(0,-1),x,y,size).setTint(id.endsWith('2')?0xff9955:0x9ce4ff):
   id in World.vessels?vesselIcon(scene,id,x,y,size):/^(copper|iron)/.test(id)?metalImage(scene,id,x,y,size):World.refined.includes(id)?millImage(scene,id,x,y,size):scene.sprite(x,y,icons[id],size))
 const benchId=s=>s.artisan?'artisan':s.carpenter?'carpenter':'bench'
@@ -313,6 +315,7 @@ class Title extends View {
     this.load.spritesheet('forgedTools','assets/forgedTools.webp',{frameWidth:192,frameHeight:192})
     this.load.spritesheet('fineTools','assets/fineTools.webp',{frameWidth:192,frameHeight:192})
     this.load.image('iceCleats','assets/iceCleats.webp')
+    this.load.spritesheet('iceFishing','assets/iceFishing.webp',{frameWidth:192,frameHeight:192})
     this.load.image('queenBee','assets/queenBee.webp')
     this.load.image('magicFlask','assets/magicFlask.webp')
     this.load.image('deliveryBox','assets/deliveryBox.webp')
@@ -380,7 +383,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),!saveReady?'Reading save…':state?'Continue   ▸':'Awaken   ▸',saveReady?()=>this.play():null,true,21)
-    this.label(w/2,h*.95,warning||'v0.0.46   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.47   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -481,6 +484,12 @@ class Field extends View {
     }})
   }
   obstacle(layer,kind,x,y,w,h,zone){
+    if(kind==='iceHole'){
+      const hole=this.add.image(x,y-h*.18,'iceFishing',0).setDisplaySize(w+1,h*1.08)
+      if(state.world===2)hole.setTint(0xd5b3ff)
+      layer.add(hole)
+      return
+    }
     if(kind==='ice'){
       const sheet=this.add.image(x,y-h*.18,'atlas','ripples').setDisplaySize(w+1,h+1)
       sheet.setTint(0xfaffff,0x91eaff,0x77cdfb,0xeaffff)
@@ -569,8 +578,12 @@ class Field extends View {
     this.hold=null
     this.route=[]
     if(!i&&!j) return this.action(this.context)
-    const pond=World.tile(state,state.x+i,state.y+j).k==='water'
+    const target=World.tile(state,state.x+i,state.y+j).k
+    const pond=target==='water',hole=target==='iceHole'
+    // Clicking a hole is a fishing request, not a request to fall into it.
+    if(hole&&Math.abs(i)+Math.abs(j)===1)return this.action('fish',i,j)
     while(i||j){
+      if(hole&&Math.abs(i)+Math.abs(j)===1)break
       if(pond&&Math.abs(i)+Math.abs(j)===1){
         if(!this.route.length) this.action('drink')
         break
@@ -630,7 +643,7 @@ class Field extends View {
           continue
         }
         if(r.k==='ground'||r.wait&&r.k!=='tree'&&!(r.k==='food'&&[0,3].includes(r.zone))) continue
-        if(['thorns','quicksand','iceWall','ice'].includes(r.k)){
+        if(['thorns','quicksand','iceWall','ice','iceHole'].includes(r.k)){
           this.obstacle(layer,r.k,cx+i*stride,y,stride,depth,r.zone)
           continue
         }
@@ -698,10 +711,11 @@ class Field extends View {
       this.label(cx,py+size*.43,s.world===2?'RETURN PORTAL':'NEGA PORTAL',13,gold,120)
       this.add.zone(cx,py,size*1.2,size).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.action('portal'))
     }
-    this.context=World.canClaimSpoils(s)?'gather':!s.x&&!s.y?(s.world===2?'portal':'rest'):s.st<2?'rest':t.k==='ground'&&World.near(s)?'fill':'gather'
-    const verb=World.canClaimSpoils(s)?'Collect loot':this.context==='portal'?'Return':this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
+    const fishSpot=World.fishingSpot(s)
+    this.context=World.canClaimSpoils(s)?'gather':!s.x&&!s.y?(s.world===2?'portal':'rest'):s.st<2?'rest':fishSpot&&['ice','ground'].includes(t.k)?'fish':t.k==='ground'&&World.near(s)?'fill':'gather'
+    const verb=World.canClaimSpoils(s)?'Collect loot':this.context==='portal'?'Return':this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':this.context==='fish'?'Fish −'+World.fishingCost(s)+' ST':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
     const colony=t.hive&&World.hiveFor(s,t.zone)
-    const hint=colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?'Ice sheet • Cleats give traction':t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const hint=fishSpot&&['ice','ground'].includes(t.k)?(World.fishingRod(s)?'Ice fishing • '+World.fishingCost(s)+' ST • Hole −'+World.iceDamage(s)+' HP':'Ice fishing • Need iron fishing rod'):colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?(World.traction(s)?'Ice sheet • Traction':'Ice sheet • Need '+(s.world===2?'silver-gold cleats':'ice cleats')):t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||(s.combatSpoils?'Loot waiting • Make room, then Collect loot':'')||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)
@@ -795,6 +809,13 @@ class Battle extends View {
   }
   creature(t,x,y,u){
     const k=t.k
+    if(state.fishFight){
+      this.profile=[.12,-8,.37,800]
+      const mob=this.add.container(x,y)
+      mob.add(fishingArt(this,state.world===2?'negaFrostmaw':'frostmaw',0,0,u*1.10))
+      if(!this.reduced)this.tweens.add({targets:mob,y:y-u*.04,duration:800,yoyo:true,repeat:-1,ease:'Sine.InOut'})
+      return mob
+    }
     if(state.pitFight){
       this.profile=[.1,-8,.35,750]
       const mob=this.add.container(x,y)
@@ -915,7 +936,7 @@ class Sheet extends View {
 const iconIds=['robe','uniform','bibs','Hatchet','Hammer','Shovel','knife','lining','recall']
 const gearName=id=>id==='mantle'?'Mantle':World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
-  const reskin=potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)
+  const reskin=fishingArt(scene,id,x,y,size)||potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)
   if(reskin)return reskin
   if(id==='heatLining') return scene.add.image(x,y,'heatLining').setDisplaySize(size,size)
   if(id==='mantle') return scene.add.image(x,y,'gear','0').setDisplaySize(size,size).setTint(0xd6baff)
@@ -1143,11 +1164,11 @@ const sections=[
   ['Tools',World.implementsList],
   ['Build',[...World.structures,...World.upgrades,'craftHouse',...World.houseStations,'deliveryBox']],
   ['Mill & Parts',['lumber','cut','grain','parts','masonry','parts2','masonry2','parts3','masonry3']],
-  ['Bake',['bread','berryBread','snowPie',...World.negaBakes]],
+  ['Bake',['bread','berryBread','snowPie',...World.fishBakes,...World.negaBakes]],
   ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron',...World.negaMetals]],
   ['Weave',['thread','cloth','brocade']],
   ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','magicFlask','lining','guardianAmulet','heatLining']],
-  ['Cook',['campfire','pot','jam','jelly','stew',...World.negaMeals]],
+  ['Cook',['campfire','pot','jam','jelly','stew',...World.fishDishes,...World.negaMeals]],
   ['Apiary',['apiary',...World.apiaryUpgrades,...World.apiaryCollections]],
   ['Alchemy',[...World.potions]]
 ]
@@ -1174,7 +1195,7 @@ class Craft extends Book {
     }
     let entries=house?[[...World.beds,'cottage'],World.decor][this.page]:sections[this.page][1]
     if(!house&&s.spikeWon&&this.page===6)entries=entries.filter(id=>!World.outfits.includes(id)&&!(id==='lining'&&s.lining)&&!(id==='guardianAmulet'&&s.guardianAmulet))
-    if(!house&&!s.spikeWon)entries=entries.filter(id=>![...World.advancedTools,...World.negaMetals,...World.negaMeals,...World.negaBakes,...World.apiaryUpgrades,...World.apiaryCollections.slice(4),'magicFlask','heatLining'].includes(id))
+    if(!house&&!s.spikeWon)entries=entries.filter(id=>![...World.advancedTools,...World.negaMetals,...World.negaMeals,...World.negaBakes,...World.apiaryUpgrades,...World.apiaryCollections.slice(4),'magicFlask','heatLining','goldCleats','magicRod',World.fishDishes[1],World.fishBakes[1]].includes(id))
     if(!house&&this.page===0)entries=World.toolRecipes(s)
     if(!entries.length){
       this.label(this.w/2+inset/2,30,heading,21,gold,this.width-inset-90)
@@ -1578,8 +1599,9 @@ class Chart extends Sheet {
       const [px,py]=point(x,y)
       if(!visible(px,py)) continue
       const t=World.tile(s,x,y)
-      const color=t.k==='fireWall'?0xe75b19:t.k==='waterWall'?0x267f91:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:(s.world===2?[0x836988,0x8d4c48,0x849897,0x7892a9]:[0x6da550,0x216752,0xba7945,0xbfdbe3])[t.zone]
+      const color=t.k==='fireWall'?0xe75b19:t.k==='waterWall'?0x267f91:t.k==='iceWall'?0xffffff:t.k==='iceHole'?0x143b78:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:(s.world===2?[0x836988,0x8d4c48,0x849897,0x7892a9]:[0x6da550,0x216752,0xba7945,0xbfdbe3])[t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
+      if(t.k==='iceHole'&&step>=6)g.lineStyle(1,0xb5f5ff).strokeCircle(px,py,step*.32)
       if(s.undefeated?.[key]||s.queenSites?.[key]){
         this.label(px,py,s.pendingGuardian===key?'✓':'!',16,'#ffdf62')
         continue

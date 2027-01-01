@@ -1,5 +1,12 @@
 # EVERCRAFT
 
+## v0.0.47 • 2027-01-01 • Beneath the Ice
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+Existing ice sheets in both cold regions now contain a seeded, visible fishing hole. Sliding into or deliberately stepping into a hole stops you on the last safe tile and costs exactly **50 HP in Tundra / 90 HP in Ash Tundra**, regardless of armor; lethal falls use the existing return-home penalty. The original cleats give traction only in World One. At the Artisan with Furnace and Nega access, upgrade them to silver-gold cleats (100 silver, 75 gold, 25 Parts III; consumes old cleats). Upgraded cleats work in both worlds; intentionally stepping into a hole remains hazardous. No new save or discarding your old cleats is required.
+
+Fish only beside an ice hole: tap the adjacent hole or use Fish/E. Each cast is one action (15 ST in World One, 20 ST in World Two), no bait or waiting. Forge the iron rod at the Artisan (50 iron, 120 thread, 30 wood; Furnace required). Iron rod: 79% fish, 20% one local non-ore salvage item (twigs, wood, fiber or local berries), 1% optional Frostmaw fight. Magic rod: 250 silver, 150 gold, 100 platinum, 50 Parts III and your iron rod; 99% fish, 1% optional fight. Defeat Frostmaw (360 HP) or Nega Frostmaw (1,000 HP) for 15 local fish and XP, not a progression key. Fish raw/prepared/baked mirror the existing berry, jelly and pie nutrition in each cold biome; raw Nega fish is toxic until cooked. Fish does not replace the gathering economy, and casting costs more stamina than a raw catch restores. Old saves retain all resources, equipment and discovery; new items initialize empty.
+
 ## v0.0.46 • 2027-01-01 • The Apiarist's Exchange
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

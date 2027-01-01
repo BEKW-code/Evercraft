@@ -71,7 +71,7 @@ const legacy=structuredClone(s)
 legacy.spikeWon=true
 let v=round(legacy)
 for(const metal of W.negaMetals){
-  for(const type of Object.keys(W.toolChains)){
+  for(const type of Object.keys(W.toolChains).filter(t=>!['Cleats','Rod'].includes(t))){
     const id=metal+type
     a(W.toolRecipes(v).includes(id))
     make(v,id)
@@ -81,9 +81,9 @@ for(const metal of W.negaMetals){
   a.equal(W.gatherTool(v,'ironOre'),metal+'Pick')
   a.equal(W.gatherTool(v,'tree'),metal+'Axe')
 }
-a.deepEqual(W.toolRecipes(v),['cleats'])
+a.deepEqual(W.toolRecipes(v),['cleats','ironRod'])
 make(v,'cleats')
-a.deepEqual(W.toolRecipes(v),[])
+a.deepEqual(W.toolRecipes(v),['goldCleats','ironRod'])
 for(const id of ['canteen','copperFlask','ironFlask'])make(v,id)
 const bill={silver:250,gold:150,platinum:100,parts3:50}
 a.deepEqual(W.price(v,'magicFlask'),bill)

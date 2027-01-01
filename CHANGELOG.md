@@ -203,3 +203,8 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Iron delivery box at Artisan + Furnace, exact 100 iron, 50 Parts III, 50 Masonry III and 40 lumber before Thrift. Confirm orders at home using pack/chest stock, sleep at home, collect next morning; preserve both queues across reload, including overflow. KAN original parcel-chest icon shared at home and in Craft. X / home menu / box / owned Build card opens Exchange.
 - Independent Nega honey stacks and matching colony/drop routing; keep old Ash stock, queens and per-colony ready jars. Existing purified honey recipe accepts the largest stocked Nega honey type with explicit ingredient preview; no extra food recipe families. Stronger hive stings 45/75/110/150 by geographic ring; unchanged queen difficulty/rarity, movement production and apiary capacity.
 - Schema 12 with tradeVersion 1; unchanged IndexedDB and LocalStorage fallback. Added exchange and updated bee, art, inventory, world and durable-save fixtures.
+
+## v0.0.47 • 2027-01-01 • Beneath the Ice
+- Added one seeded ice hole per existing sheet in both tundras, exact 50/90 HP falls, last-safe-tile movement and original vs silver-gold cleat traction.
+- Added iron and magical fishing rods; instant stamina-cost casts, non-ore salvage, Frostmaw/Nega Frostmaw rare fights and 15-fish rewards; tier-equivalent fish meals and original illustrated sprite atlas.
+- Additive save migration, retained IndexedDB, new encounter persistence and reserved victory loot. Updated touch/keyboard actions, map, recipe/gear menus and offline cache.

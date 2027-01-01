@@ -48,7 +48,7 @@ const room=new Interior()
 room.room='workshop'
 s.rooms.workshop=['oven','alchemy','enchant']
 room.redraw=()=>{}
-room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread','snowPie',...W.negaBakes])
+room.open=page=>assert.deepEqual([...sections[page][1]],['bread','berryBread','snowPie',...W.fishBakes,...W.negaBakes])
 room.use(0)
 room.open=page=>assert.deepEqual([...sections[page][1]],[...W.potions])
 room.use(1)
@@ -76,7 +76,7 @@ s.rooms.workshop.push('millstone')
 room.open=page=>assert(sections[page][1].includes('grain'))
 room.use(3)
 assert.deepEqual([...sections.find(([name])=>name==='Alchemy')[1]],[...W.potions])
-assert(W.negaMeals.every(id=>sections.find(([name])=>name==='Cook')[1].includes(id)))
+assert([...W.fishDishes,...W.negaMeals].every(id=>sections.find(([name])=>name==='Cook')[1].includes(id)))
 assert(W.negaBakes.every(id=>sections.find(([name])=>name==='Bake')[1].includes(id)))
 assert(W.apiaryCollections.every(id=>sections.find(([name])=>name==='Apiary')[1].includes(id)))
 // Render the actual next-upgrade and magic vessel cards at compact sizes.
@@ -87,7 +87,6 @@ for(const [w,h] of [[270,430],[480,228],[1280,800]]){
   // Draw from the same mutable fixture used by the VM scenes.
   Object.assign(s,v)
   for(const chain of Object.values(W.toolChains))s[chain.at(-1)]=true
-  s.cleats=true
   const c=new Craft(),labels=[]
   Object.assign(c,{w,h,p:h>w,add:{image:()=>image,graphics:()=>image,zone:()=>image},
     button(){},panel(){},label(x,y,str){labels.push(str)},backdrop(){},time:{delayedCall(){}},redraw(){this.draw()}})

@@ -48,3 +48,8 @@ for(const render of [material,gearImage]){
   assert.deepEqual(W.apiaryCollections.slice(4).map(id=>render(artScene,id,0,0,48).tint),tints)
 }
 assert(fs.existsSync(require('node:path').join(__dirname,'../assets/deliveryBox.webp')))
+for(const [i,id] of ['iceHole','goldCleats','ironRod','magicRod','frostfin','negaFrostfin','frostmaw','negaFrostmaw','grilledFish','negaGrilledFish','fishsticks','negaFishsticks'].entries()){
+  assert.deepEqual(material(scene,id),['iceFishing',i])
+  assert.deepEqual(gearImage(scene,id),['iceFishing',i])
+}
+assert(fs.existsSync(require('node:path').join(__dirname,'../assets/iceFishing.webp')))

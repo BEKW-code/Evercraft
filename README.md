@@ -1,5 +1,23 @@
 # EVERCRAFT
 
+## v0.0.46 • 2027-01-01 • The Apiarist's Exchange
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+Build the permanent **Iron delivery box** in Craft → Build at World One home. Artisan and Furnace required; 100 iron ingots, 50 Parts III, 50 Masonry III and 40 lumber before Thrift (no extra hidden multiplier). Tap the box at home, use X, or choose Exchange in the home menu. Select a honey, batch (1/5/10/MAX), raw good and confirm. Payment is taken from pack then home chests. Sleep at home to dispatch the overnight order; the morning delivery can be collected stack by stack. Pending and uncollected deliveries persist across save/reload and are not lost to a full pack. Movement, field camping and offline time cannot deliver goods.
+
+| Honey (biome) | Twigs | Wood / stone / fiber | Regional goods (one bundle per jar) |
+|---|---:|---:|---|
+| Clover (Meadow) | 12 | 8 | 8 berries |
+| Thorn (Forest) | 18 | 12 | 8 mushrooms or 3 copper ore |
+| Frost (Tundra) | 24 | 16 | 8 snowberries or 4 iron ore |
+| Storm (Windlands) | 30 | 20 | 10 wheat, 8 roots or 4 iron ore |
+| Ash (Nether Meadow) | 36 | 24 | 12 bileberries, 3 copper ore or 4 iron ore |
+| Rotwood | 48 | 32 | 12 lungcaps or 5 silver ore |
+| Glassfrost (Ash Tundra) | 60 | 40 | 12 glassberries or 6 gold ore |
+| Hellfire (Howling Barrens) | 72 | 48 | 12 grip roots, 15 wheat or 7 platinum ore |
+
+One jar buys one bundle, not all listed goods. No refined goods, gear, guardians, queens or honey for sale; no resale/conversion. Iron ore retains the existing copper-pick-or-better ownership requirement. Four World Two colonies now yield their own honey (including wild hive and queen loot); old pooled Ash honey remains Ash honey, while stored colony jars retain their provenance. All four raw Nega honeys are toxic and can be cooked into the existing purified honey dish; the ingredient displayed in Cook uses the largest available regional honey stock (ties favor Ash). New honeys have the same food-healing Mantle pathway as Ash. Normal World Two hive stings are now 45/75/110/150 HP in geographic order, before the usual additional exposure; World One stings, queen stats and 3% chance, 40-step production, capacity and apiary gates are unchanged. Existing IndexedDB save backend and legacy fallback retained.
+
 ## v0.0.45 • 2027-01-01 • Save recovery hotfix
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

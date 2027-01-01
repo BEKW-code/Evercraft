@@ -222,13 +222,14 @@ const houseFrames=['grain','bread','berryBread','snowPie','millstone','unicornGr
 const negaReskin=(scene,id,x,y,size)=>{
   const ore=World.negaOre.indexOf(id),metal=World.negaMetals.indexOf(id),raw=World.negaCrops.indexOf(id),meal=World.negaMeals.indexOf(id),reward=World.negaRewards.indexOf(id)
   const bake=World.negaBakes.indexOf(id),collection=World.apiaryCollections.indexOf(id),tier=World.apiaryUpgrades.indexOf(id)
+  if(id==='deliveryBox')return scene.add.image(x,y,'deliveryBox').setDisplaySize(size,size)
   if(id==='magicFlask')return scene.add.image(x,y,'magicFlask').setDisplaySize(size,size)
   if(bake>=0)return guardianSprite(scene,['berryBread','bread','snowPie','snowPie','bread'][bake],x,y,size).setTint([0xc3afd9,0xc1d0a6,0xb3a9cf,0xaacbf9,0xe0b2ba][bake])
-  if(collection>=4)return scene.add.image(x,y,'wild','forestHoney').setDisplaySize(size,size).setTint([0xd49abc,0xadb19b,0xab92dc,0x9dc7e9][collection-4])
+  const honeyIndex=collection>=4?collection-4:World.negaHoneys.indexOf(id)
+  if(honeyIndex>=0)return scene.add.image(x,y,'wild','forestHoney').setDisplaySize(size,size).setTint([0xeaaa76,0x91a76b,0xf47748,0x88b9e5][honeyIndex])
   if(tier>=0)return craftSprite(scene,'apiary',x,y,size).setTint([0xc0d5e9,0xffd27e][tier])
   if(ore>=0)return metalImage(scene,id,x,y,size)
   if(metal>=0)return scene.add.image(x,y,'metalsAndWurms',metal+4).setDisplaySize(size,size)
-  if(id==='ashHoney')return scene.add.image(x,y,'wild','forestHoney').setDisplaySize(size,size).setTint(0xb580ba)
   if(raw>=0)return scene.sprite(x,y,[7,10,11,12][raw],size).setTint(0xbf84dd)
   if(meal>=0)return craftSprite(scene,['jam','stew','stew','jelly','jelly'][meal],x,y,size).setTint(0xb2afd9)
   if(reward>=0)return guardianSprite(scene,['mycelialHeart','winterHeart','galeCore','unicornGrace'][reward],x,y,size).setTint(0xc28fee)
@@ -314,6 +315,7 @@ class Title extends View {
     this.load.image('iceCleats','assets/iceCleats.webp')
     this.load.image('queenBee','assets/queenBee.webp')
     this.load.image('magicFlask','assets/magicFlask.webp')
+    this.load.image('deliveryBox','assets/deliveryBox.webp')
     this.load.image('negaLands','assets/negaLands.webp')
     for(const id of ['surf','fireWall','heatLining','healthPotion','manaPotion']) this.load.image(id,'assets/'+id+'.webp')
     if(this.textures.exists('lands')) return
@@ -378,7 +380,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),!saveReady?'Reading save…':state?'Continue   ▸':'Awaken   ▸',saveReady?()=>this.play():null,true,21)
-    this.label(w/2,h*.95,warning||'v0.0.45   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.46   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -401,6 +403,7 @@ class Field extends View {
     if(k==='l') this.scene.start('Growth')
     else if(k==='h'&&state.shack&&World.home(state)) this.scene.start('Interior',{room:'shack'})
     else if(k==='j'&&state.workshop&&World.home(state)) this.scene.start('Interior',{room:'workshop'})
+    else if(k==='x'&&state.deliveryBox&&World.home(state)) this.scene.start('Exchange')
     else if(k==='m') this.scene.start('Chart')
     else if(k==='n'&&state.spikeWon) this.scene.start('Mantle')
     else if(k==='3'&&World.healStatus(state).unlocked) this.action('heal')
@@ -682,6 +685,12 @@ class Field extends View {
         this.add.zone(x,y,unit*1.12,unit).setInteractive({useHandCursor:true})
           .on('pointerdown',()=>this.scene.start('Interior',{room}))
       }
+    }
+    if(World.home(s)&&s.deliveryBox){
+      const unit=Math.min(w*.35,field*.32),size=unit*.52,py=field*.55
+      gearImage(this,'deliveryBox',cx,py,size)
+      this.label(cx,py+size*.45,Object.keys(s.delivery.ready).length?'Delivery ready!':'▸ Exchange',13,gold,Math.min(126,w*.42))
+      this.add.zone(cx,py,size,size).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.scene.start('Exchange'))
     }
     if(s.spikeWon&&!s.x&&!s.y){
       const size=Math.min(68,field*.18),py=field*.34
@@ -1132,7 +1141,7 @@ class Bag extends Book {
 }
 const sections=[
   ['Tools',World.implementsList],
-  ['Build',[...World.structures,...World.upgrades,'craftHouse',...World.houseStations]],
+  ['Build',[...World.structures,...World.upgrades,'craftHouse',...World.houseStations,'deliveryBox']],
   ['Mill & Parts',['lumber','cut','grain','parts','masonry','parts2','masonry2','parts3','masonry3']],
   ['Bake',['bread','berryBread','snowPie',...World.negaBakes]],
   ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron',...World.negaMetals]],
@@ -1177,7 +1186,7 @@ class Craft extends Book {
     const batches=entries.some(id=>World.refined.includes(id))
     const controls=!house&&batches
     const top=house?98:controls?95:53
-    const upgradeCards=!house&&(this.page===0||this.page===6)
+    const upgradeCards=!house&&(this.page===0||this.page===1||this.page===6)
     const capacity=house?entries.length:cols*Math.max(1,Math.floor((this.h-top-31)/(upgradeCards?92:68)))
     const pages=Math.ceil(entries.length/capacity)
     this.chunk=Math.min(this.chunk,pages-1)
@@ -1210,7 +1219,7 @@ class Craft extends Book {
       const size=Math.min(a*.24,b-7,67,b<50?25:67)
       gearImage(this,key,x-a/2+size/2+3,y,size)
       const tx=x+size/2,tw=a-size-8,line=Math.min(23,b*.31)
-      const suffix=made?' ×'+count*(World.outputs[key]||1)+'  ['+World.stock(s,key)+']':why==='Owned'?' ✓':why?'':'  ▸'
+      const suffix=made?' ×'+count*(World.outputs[key]||1)+'  ['+World.stock(s,key)+']':why==='Owned'?(key==='deliveryBox'?' ▸':' ✓'):why?'':'  ▸'
       const split=upgradeCards&&ingredients.length>2&&why!=='Owned'
       this.label(tx,split?y-b/2+14:y-line,name+suffix,15,gold,tw)
       this.label(tx,split?y-b/2+32:y,why&&why!=='Owned'?why:effect,13,white,tw)
@@ -1219,7 +1228,7 @@ class Craft extends Book {
         const active=World.apiaryTier(s)>=World.colonyTier(i)
         this.label(tx,y+line,c.queens+' Q • '+c.stored+'/'+World.colonyCap(c)+' jars'+(active&&c.queens&&c.stored<World.colonyCap(c)?' • '+c.progress+'/'+World.honeySteps:'') ,13,mint,tw)
       }else if(s.stored[key]) this.label(tx,y+line,'Place stored ×'+s.stored[key],13,mint,tw)
-      else if(why==='Owned') this.label(tx,y+line,'Owned',13,mint,tw)
+      else if(why==='Owned') this.label(tx,y+line,key==='deliveryBox'?'Open exchange':'Owned',13,mint,tw)
       else {
         const across=split?2:ingredients.length
         const span=Math.min(90,tw/across),icon=Math.min(22,line,span*.33)
@@ -1232,6 +1241,7 @@ class Craft extends Book {
         })
       }
       return ()=>{
+        if(key==='deliveryBox'&&s.deliveryBox&&World.home(s))return this.scene.start('Exchange')
         if(why&&why!=='Owned'){
           const shortage=ingredients.filter(([k,n])=>World.stock(s,k)<n).map(([k,n])=>(n-World.stock(s,k))+' '+World.title(k))
           const gate=World.recipes[key][3]
@@ -1246,6 +1256,95 @@ class Craft extends Book {
     },inset,top)
     this.foot(!World.home(s)?'Build and refine at (0, 0)':house?'Have / need • Pack + chests':
       ['Next upgrades • Previous tool consumed','Bench → Workshop → Craft House','Have / need • Pack + chests','Millstone → Flour • Cook → Preserves','Have / need • Pack + chests','Build → Spindle, then Loom',(s.spikeWon?'Heat lining • Enter Howling Barrens':'Lining • Enter the tundra'),'Campfire + pot + kindling','Queens • Walk to fill • Collect at home','Potions • Fill water vessels'][this.page])
+  }
+}
+class Exchange extends Book {
+  constructor(){super('Exchange')}
+  create(){
+    this.honeyIndex=0;this.selected=null;this.collecting=false
+    // Prefer a honey already held, but allow browsing every regional catalog.
+    const held=World.tradeHoneys.findIndex(id=>World.stock(state,id)>0)
+    if(held>=0)this.honeyIndex=held
+    super.create()
+  }
+  draw(){
+    const s=state,{w,h,p}=this
+    this.frame('Apiarist’s Exchange')
+    if(!World.home(s)||!s.deliveryBox){this.foot('Build the Iron delivery box at home');return}
+    const left=this.left+8,inner=this.width-16,side=p?inner:Math.min(212,Math.round(inner*.36))
+    const listLeft=p?left:left+side+5,listWidth=p?inner:inner-side-5
+    const mode=(value)=>()=>{this.collecting=value;this.chunk=0;this.selected=null;this.note='';this.redraw()}
+    this.button(left+side*.25,69,side/2-2,29,'Order',mode(false),!this.collecting,13)
+    this.button(left+side*.75,69,side/2-2,29,'Deliveries',mode(true),this.collecting,13)
+    this.shortcuts.o=mode(false);this.shortcuts.d=mode(true)
+    const honey=World.tradeHoneys[this.honeyIndex],stock=World.stock(s,honey)
+    const pending=Object.keys(s.delivery.pending),ready=Object.keys(s.delivery.ready)
+    if(!this.collecting){
+      const changeHoney=delta=>()=>{this.honeyIndex=(this.honeyIndex+World.tradeHoneys.length+delta)%World.tradeHoneys.length;this.chunk=0;this.selected=null;this.note='';this.redraw()}
+      this.button(left+16,105,30,34,'‹',changeHoney(-1),false,20)
+      this.button(left+side-16,105,30,34,'›',changeHoney(1),false,20)
+      this.shortcuts['[']=changeHoney(-1);this.shortcuts[']']=changeHoney(1)
+      this.label(left+side/2,98,World.title(honey),14,gold,side-66)
+      this.label(left+side/2,113,stock+' jars • '+World.tradeBiomes[this.honeyIndex],12,mint,side-66)
+      for(const [i,n] of [1,5,10,'MAX'].entries()){
+        const choose=()=>{this.batch=n;this.note='';this.redraw()}
+        this.button(left+side/4*(i+.5),142,side/4-2,28,n==='MAX'?n:'×'+n,choose,this.batch===n,12)
+        this.shortcuts['zxbv'[i]]=choose
+      }
+    }else{
+      this.label(left+side/2,105,pending.length+' pending • '+ready.length+' ready',14,gold,side-5)
+      this.label(left+side/2,128,'Sleep at home for orders',13,mint,side-5)
+    }
+    const ids=this.collecting?[...new Set([...ready,...pending])]:Object.keys(World.tradeRates[honey])
+    const top=p?(this.collecting?150:164):53
+    const bottom=p?(this.collecting?76:108):65
+    const cols=!p&&listWidth>=400?2:1
+    const rows=Math.max(1,Math.floor((h-top-bottom)/45)),per=rows*cols
+    const pages=Math.max(1,Math.ceil(ids.length/per))
+    this.chunk=Math.min(this.chunk,pages-1)
+    const step=(h-top-bottom)/rows,dx=listWidth/cols
+    const visible=ids.slice(this.chunk*per,(this.chunk+1)*per)
+    if(!ids.length)this.label(listLeft+listWidth/2,top+(h-top-bottom)/2,'No orders or deliveries',15,mint,listWidth-8)
+    visible.forEach((id,i)=>{
+      const x=listLeft+dx*(i%cols+.5),y=top+step*(Math.floor(i/cols)+.5)
+      const a=dx-4,b=step-4
+      const selected=this.selected===id&&!this.collecting
+      const enabled=this.collecting?!!s.delivery.ready[id]:World.tradeMax(s,honey,id)>0
+      this.panel(x,y,a,b,selected?0x285d48:0x183d4a,selected?0xffc85b:0x668592)
+      const icon=Math.min(34,b-6)
+      material(this,id,x-a/2+icon/2+4,y,icon)
+      const tx=x+icon/2+2,tw=a-icon-10
+      this.label(tx,y-8,itemName(id),14,gold,tw)
+      const count=this.batch==='MAX'?World.tradeMax(s,honey,id):this.batch
+      const detail=this.collecting?'Ready '+(s.delivery.ready[id]||0)+' • Ordered '+(s.delivery.pending[id]||0):
+        World.tradeRates[honey][id]+'/jar • '+(World.tradeRates[honey][id]*count)+' for '+count
+      this.label(tx,y+9,detail,12,enabled?mint:'#b7b9b5',tw)
+      const choose=()=>{
+        if(this.collecting){this.changed(World.tradeCollect(s,id));return}
+        this.selected=id;this.note='';this.redraw()
+      }
+      this.shortcuts[i+1]=choose
+      this.add.zone(x,y,a,b).setInteractive({useHandCursor:true}).on('pointerdown',choose)
+    })
+    if(pages>1){
+      const go=delta=>()=>{this.chunk=(this.chunk+pages+delta)%pages;this.redraw()}
+      const py=p?h-(this.collecting?53:86):h-43
+      this.button(listLeft+25,py,46,27,'‹',go(-1),false,16)
+      this.button(listLeft+listWidth-25,py,46,27,'›',go(1),false,16)
+      this.label(listLeft+listWidth/2,py,(this.chunk+1)+' / '+pages,13,gold,listWidth-98)
+      this.shortcuts.ArrowLeft=go(-1);this.shortcuts.ArrowRight=go(1)
+    }
+    if(!this.collecting){
+      const id=this.selected,max=id?World.tradeMax(s,honey,id):0
+      const count=this.batch==='MAX'?max:this.batch
+      const cost=id?World.tradeRate(honey,id)*count:0
+      const enabled=!!id&&count>0&&count<=max
+      const commit=()=>{if(enabled)this.changed(World.tradeOrder(s,honey,id,count))}
+      this.button(left+side/2,p?h-52:h-46,side-3,p?35:33,
+        id?('Order '+cost+' for '+count+' jars'):'Select goods',enabled?commit:null,enabled,13)
+      this.shortcuts.Enter=commit
+    }
+    this.foot(warning||(this.collecting?'Tap ready goods to collect':'Choose goods, confirm order, then sleep'))
   }
 }
 class Mantle extends Book {
@@ -1589,6 +1688,7 @@ class Menu extends Sheet {
       options.unshift(['Mantle',()=>this.scene.start('Mantle')],['Portal',()=>{const msg=World.act(state,'portal');save();this.close(msg)}])
       this.shortcuts.n=()=>{if(!this.waiting)options[0][1]()};this.shortcuts.p=()=>{if(!this.waiting)options[1][1]()}
     }
+    if(World.home(state)&&state.deliveryBox)options.push(['Exchange',()=>this.scene.start('Exchange')])
     const cols=p?2:4,rows=Math.ceil(options.length/cols),sw=(this.width-20)/cols,sh=Math.min(76,(h-112)/rows)
     options.forEach(([label,fn],i)=>{
       const allowed=()=>!this.waiting||label==='Export'
@@ -1602,7 +1702,7 @@ class Menu extends Sheet {
 }
 const game=new Phaser.Game({
   type:Phaser.CANVAS,loader:{imageLoadType:'HTMLImageElement'},parent:root,...dimensions(),backgroundColor:'#101c28',
-  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Battle,Bag,Craft,Menu,Chart,Interior,Growth,Mantle],
+  scale:{mode:Phaser.Scale.NONE},scene:[Title,Field,Battle,Bag,Craft,Menu,Chart,Interior,Growth,Mantle,Exchange],
   input:{activePointers:2},banner:false
 })
 new ResizeObserver(()=>{

@@ -197,3 +197,9 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Await storage initialization before Continue; prefer committed database records, migrate the newest legacy save when the database is empty, preserve last committed data on failure, and never auto-overwrite a corrupt/unreadable database with stale legacy data.
 - Menu Save waits for a transaction commit; failed writes retain the in-memory state for export and show a diagnostic; best-effort unload warning protects pending/failed saves. No world/gameplay changes.
 - Focused storage lifecycle test reproduces quota failure and mines/smelts gold, cooks food, commits, reloads, and verifies preservation of prior slots, aborted writes and invalid/corrupt saves.
+
+## v0.0.46 — 2027-01-01 — The Apiarist's Exchange
+- User-approved eight regional honey currencies and fixed raw-material bundle rates (see README); greater values for common inputs as difficulty rises. No crafted goods, currency conversion or rare guardian rewards.
+- Iron delivery box at Artisan + Furnace, exact 100 iron, 50 Parts III, 50 Masonry III and 40 lumber before Thrift. Confirm orders at home using pack/chest stock, sleep at home, collect next morning; preserve both queues across reload, including overflow. KAN original parcel-chest icon shared at home and in Craft. X / home menu / box / owned Build card opens Exchange.
+- Independent Nega honey stacks and matching colony/drop routing; keep old Ash stock, queens and per-colony ready jars. Existing purified honey recipe accepts the largest stocked Nega honey type with explicit ingredient preview; no extra food recipe families. Stronger hive stings 45/75/110/150 by geographic ring; unchanged queen difficulty/rarity, movement production and apiary capacity.
+- Schema 12 with tradeVersion 1; unchanged IndexedDB and LocalStorage fallback. Added exchange and updated bee, art, inventory, world and durable-save fixtures.

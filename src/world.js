@@ -17,6 +17,7 @@ const World = (() => {
     cleats:['Ice cleats',{iron:2,parts3:1,cloth:1},'Walk on ice while carried','artisan'],
     heatLining:['Heat-resistant lining',{silver:150,gold:100,parts3:50},'Enter Howling Barrens','artisan'],
     lining:['Fur lining',{cloth:3,thread:2,copper:3,parts2:2},'Enter the tundra','loom'],
+    deliveryBox:['Iron delivery box',{iron:100,parts3:50,masonry3:50,lumber:40},'Trade honey • Sleep for delivery','artisan'],
     shack:['Shack',{sticks:6,stones:4,fiber:4},'+20 max stamina'],
     bench:['Crude bench',{wood:4,sticks:3,stones:2,fiber:3},'Saw lumber • cut stone'],
     chest:['Chest',{wood:3,sticks:2,fiber:2},'Store 10 stacks or gear'],
@@ -75,14 +76,15 @@ const World = (() => {
   }
   const dishes={jam:[15,20],jelly:[20,25],stew:[20,27.5]}
   const negaCrops=['bileberries','lungcaps','gripRoots','glassberries']
-  const toxicFoods=[...negaCrops,'ashHoney']
+  const negaHoneys=['ashHoney','rotwoodHoney','hellfireHoney','glassfrostHoney']
+  const toxicFoods=[...negaCrops,...negaHoneys]
   const negaMeals=['nightJam','lungStew','gripStew','glassJelly','purifiedHoney']
   const negaFoodNames=['Bileberries','Lungcaps','Grip roots','Glassberries']
   const negaMetals=['silver','gold','platinum']
   const negaOre=negaMetals.map(m=>m+'Ore')
   const negaRewards=['rotHeart','glassHeart','howlCore','negaGrace']
   const negaNames={bileberries:'Bileberries',lungcaps:'Lungcaps',gripRoots:'Grip roots',glassberries:'Glassberries',
-    ashHoney:'Ash honey',rotHeart:'Rot Heart',glassHeart:'Glass Heart',howlCore:'Howl Core',negaGrace:'Nega Grace'}
+    ashHoney:'Ash honey',rotwoodHoney:'Rotwood honey',glassfrostHoney:'Glassfrost honey',hellfireHoney:'Hellfire honey',rotHeart:'Rot Heart',glassHeart:'Glass Heart',howlCore:'Howl Core',negaGrace:'Nega Grace'}
   negaMeals.forEach((id,i)=>{
     recipes[id]=[['Nightfruit jam','Lungcap stew','Grip-root stew','Glassberry jelly','Purified ash honey'][i],{[toxicFoods[i]]:2,kindling:1,charcoal:1},'Cooked and neutralized','pot']
     dishes[id]=[[55,45],[60,50],[65,55],[70,60],[75,65]][i]
@@ -101,19 +103,19 @@ const World = (() => {
   ]
   // Save IDs stay fixed when biome labels change.
   const honeys=['meadowHoney','forestHoney','highlandHoney','tundraHoney']
-  const hiveFor=(s,z)=>s.world===2?{...bees[z],name:'Ash bees',sting:[10,20,42,32][z],color:0xd790ca}:bees[z]
+  const hiveFor=(s,z)=>s.world===2?{...bees[z],name:['Ash bees','Rotwood bees','Hellfire bees','Glassfrost bees'][z],sting:[45,75,150,110][z],color:[0xd79d73,0x8eaa62,0xe7804d,0x85b4de][z]}:bees[z]
   const nutrition={...dishes,...baked}
   const queenChance=.03, honeySteps=40, honeyCapacity=10
   const negaQueenNames=['Ash Queen','Rotwood Queen','Howling Queen','Glassfrost Queen']
   const queenNames=['Clover Queen','Thorn Queen','Storm Queen','Frost Queen',...negaQueenNames]
-  // Collection IDs are actions, not inventory stacks. Nega colonies all produce Ash honey.
+  // Collection actions retain stable IDs; each Nega colony now has a distinct honey.
   const apiaryCollections=[...honeys,'ashMeadowCollect','ashForestCollect','ashWindCollect','ashTundraCollect']
   const apiaryUpgrades=['apiarySilver','apiaryGold']
   const newColonies=()=>queenNames.map(()=>({queens:0,stored:0,progress:0}))
   const colonyTier=i=>i<4?1:i<6?2:3
   // Zone 2 is Windlands (late), zone 3 Tundra (late); both need gold.
   const apiaryTier=s=>s.apiaryGold?3:s.apiarySilver?2:s.apiary?1:0
-  const colonyHoney=i=>i<4?honeys[i]:'ashHoney'
+  const colonyHoney=i=>i<4?honeys[i]:negaHoneys[i-4]
   const colonyCap=c=>c.queens*honeyCapacity
   const colonyFor=(s,id)=>s.colonies[apiaryCollections.indexOf(id)]
   function apiaryStep(s){
@@ -130,9 +132,9 @@ const World = (() => {
   recipes.apiary=['Apiary',{lumber:10,parts:4,cloth:2},'House World One queens','carpenter']
   recipes.apiarySilver=['Silver apiary',{silver:20,parts3:10,lumber:10},'House Ash and Rotwood queens','apiary']
   recipes.apiaryGold=['Gold apiary',{gold:20,parts3:15,lumber:15},'House Howling and Glassfrost queens','apiarySilver']
-  apiaryCollections.slice(4).forEach((id,i)=>recipes[id]=[[ 'Ash Queen honey','Rotwood Queen honey','Howling Queen honey','Glassfrost Queen honey'][i],{},'Collect Ash honey','apiary'])
+  apiaryCollections.slice(4).forEach((id,i)=>recipes[id]=[[ 'Ash Queen honey','Rotwood Queen honey','Howling Queen honey','Glassfrost Queen honey'][i],{},'Collect '+negaNames[negaHoneys[i]],'apiary'])
   honeys.forEach((id,i)=>{
-    recipes[id]=[bees[i].land+' honey',{},'','apiary']
+    recipes[id]=[['Clover honey','Thorn honey','Storm honey','Frost honey'][i],{},'','apiary']
     nutrition[id]=bees[i].food
   })
   for(const id of Object.keys(nutrition)) if(honeys.includes(id)) nutrition[id]=nutrition[id].map(n=>n/2)
@@ -211,14 +213,71 @@ const World = (() => {
   const outputs={...Object.fromEntries([...negaMeals,...negaBakes].map(id=>[id,2])),grain:4,bread:2,berryBread:2,snowPie:2,parts2:6,masonry2:6,parts3:6,masonry3:6,jam:2,jelly:2,stew:2,lumber:2,kindling:2,thread:2,charcoal:2}
   const title=id=>recipes[id]?.[0]||negaNames[id]||(negaOre.includes(id)?id.slice(0,-3)[0].toUpperCase()+id.slice(1,-3)+' ore':null)||({mycelialHeart:'Mycelial Heart',winterHeart:'Winter Heart',galeCore:'Gale Core',unicornGrace:"Unicorn’s Grace",galeFeather:'Gale Feather',cloudberries:'Snowberries',glowCap:'Glow Cap',frostBloom:'Frost Bloom',copperOre:'Copper ore',ironOre:'Iron ore',wheat:'Wheat'})[id]||id
   function price(s,id){
-    const bill=recipes[id][1]
+    let bill=recipes[id][1]
+    if(id==='purifiedHoney'){
+      // One existing meal, any regional Nega honey. Prefer the largest stock;
+      // show the actual selected ingredient in the recipe and batch controls.
+      const honey=negaHoneys.reduce((best,k)=>stock(s,k)>stock(s,best)?k:best,negaHoneys[0])
+      bill={[honey]:2,kindling:1,charcoal:1}
+    }
     const toolScale=['axe','pick','sickle','knife'].includes(id)?10:implementsList.includes(id)&&id!=='cleats'?2:1
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
+      if(id==='deliveryBox')return [k,Math.max(1,n-s.perks.thrift)]
       if(id==='magicFlask'||id==='heatLining'||potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
       if(id==='millstone'&&k==='iron') return [k,50]
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
       return [k,toolScale*(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
     }))
+  }
+  // Rates are per jar, not a conversion into a fungible currency. Geographic
+  // order is Meadow, Forest, Tundra, Windlands in each world.
+  const tradeBiomes=['Meadow','Forest','Tundra','Windlands','Nether Meadow','Rotwood','Ash Tundra','Howling Barrens']
+  const tradeHoneys=[honeys[0],honeys[1],honeys[3],honeys[2],negaHoneys[0],negaHoneys[1],negaHoneys[3],negaHoneys[2]]
+  const tradeRates=Object.freeze(Object.fromEntries(tradeHoneys.map((h,i)=>{
+    const scale=[2,3,4,5,6,8,10,12][i]
+    const regional=[{berries:8},{mushrooms:8,copperOre:3},{cloudberries:8,ironOre:4},
+      {wheat:10,roots:8,ironOre:4},{bileberries:12,copperOre:3,ironOre:4},{lungcaps:12,silverOre:5},
+      {glassberries:12,goldOre:6},{gripRoots:12,wheat:15,platinumOre:7}][i]
+    return [h,Object.freeze({sticks:6*scale,wood:4*scale,stones:4*scale,fiber:4*scale,...regional})]
+  })))
+  const tradeGoods=new Set(Object.values(tradeRates).flatMap(r=>Object.keys(r)))
+  const newDelivery=()=>({pending:{},ready:{}})
+  const tradeAtHome=s=>s.deliveryBox&&home(s)&&!s.fight
+  const tradeRate=(h,id)=>Object.hasOwn(tradeRates,h)&&Object.hasOwn(tradeRates[h],id)?tradeRates[h][id]:0
+  function tradeMax(s,h,id){
+    const rate=tradeRate(h,id)
+    if(!tradeAtHome(s)||!rate||id==='ironOre'&&!hasPick(s,'copperPick'))return 0
+    const room=Number.MAX_SAFE_INTEGER-(s.delivery.ready[id]||0)-(s.delivery.pending[id]||0)
+    return Math.max(0,Math.min(Math.floor(room/rate),stock(s,h)))
+  }
+  function tradeOrder(s,h,id,count){
+    if(!tradeAtHome(s))return 'Use the Iron delivery box at home'
+    const rate=tradeRate(h,id)
+    if(!rate)return 'Not available for this honey'
+    if(!Number.isSafeInteger(count)||count<1||count>tradeMax(s,h,id))return 'Not enough honey or delivery space'
+    let left=count
+    for(const bag of [s,...s.chests]){
+      const spend=Math.min(left,bag[h]);bag[h]-=spend;left-=spend
+      if(!left)break
+    }
+    const n=count*rate
+    s.delivery.pending[id]=(s.delivery.pending[id]||0)+n
+    return 'Ordered '+n+' '+title(id)+' • Sleep to receive'
+  }
+  function deliver(s){
+    for(const [id,n] of Object.entries(s.delivery.pending))s.delivery.ready[id]=(s.delivery.ready[id]||0)+n
+    s.delivery.pending={}
+  }
+  function tradeCollect(s,id){
+    if(!tradeAtHome(s))return 'Use the Iron delivery box at home'
+    if(!tradeGoods.has(id)||!s.delivery.ready[id])return 'No delivery ready'
+    if(id==='ironOre'&&!hasPick(s,'copperPick'))return 'Need copper pick or better for iron ore'
+    if(full(s,id))return packFull
+    const n=Math.min(s.delivery.ready[id],Number.MAX_SAFE_INTEGER-s[id])
+    if(!n)return 'Stack full'
+    s[id]+=n;s.delivery.ready[id]-=n
+    if(!s.delivery.ready[id])delete s.delivery.ready[id]
+    return 'Collected '+n+' '+title(id)
   }
   const outfits=['robe','uniform','bibs']
   const structures=['shack','bench','chest','workshop']
@@ -538,7 +597,7 @@ const World = (() => {
     if(id==='workshop'&&!s.shack) return 'Build a shack first'
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
-    if((id==='craftHouse'||id==='ironFlask'||id==='magicFlask'||id==='heatLining')&&!s.furnace) return 'Need furnace • Fuel & Forge'
+    if((id==='craftHouse'||id==='ironFlask'||id==='magicFlask'||id==='heatLining'||id==='deliveryBox')&&!s.furnace) return 'Need furnace • Fuel & Forge'
 
     const prior=previousTool(id)
     if(prior&&stock(s,prior)!==1)return 'Need '+title(prior)+' to upgrade'
@@ -712,7 +771,7 @@ const World = (() => {
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,flameLimit:256,heatLining:false,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,flameLimit:256,heatLining:false,tradeVersion:1,deliveryBox:false,delivery:newDelivery(),guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -1100,7 +1159,7 @@ const World = (() => {
   }
   // Carry half points between servings while keeping movement and saves integral.
   function serving(s,id){
-    return toxicFoods.includes(id)?[-(12+toxicFoods.indexOf(id)*4),-10]:(nutrition[id]||[5,12.5]).map((n,i)=>n+(i?0:mantleBonus(s,'heal'))+((i?s.halfST:s.halfHP)?0.5:0))
+    return toxicFoods.includes(id)?[-(12+Math.min(4,toxicFoods.indexOf(id))*4),-10]:(nutrition[id]||[5,12.5]).map((n,i)=>n+(i?0:mantleBonus(s,'heal'))+((i?s.halfST:s.halfHP)?0.5:0))
   }
   function eat(s,dx){
       if(s.st>=cap(s)&&s.hp>=health(s)) return 'HP and stamina full'
@@ -1273,6 +1332,7 @@ const World = (() => {
         return 'Field camp • +12 stamina'
       }
       s.day++
+      if(s.deliveryBox)deliver(s)
       const site=meadowSite(s)
       if(s.used[site]>0&&s.used[site]<=s.day){
         delete s.used[site]
@@ -1287,7 +1347,7 @@ const World = (() => {
       s.st=cap(s)
       s.mp=mana(s)
       s.hp=health(s)
-      return 'Day '+s.day+' • Fully rested'
+      return 'Day '+s.day+' • Fully rested'+(s.deliveryBox&&Object.keys(s.delivery.ready).length?' • Delivery ready':'')
     }
     if(key==='eat') return eat(s,dx)
     if(key==='fill'){
@@ -1384,7 +1444,7 @@ const World = (() => {
         if(usedSlots(s)+Number(!s[stack])+Number(!s.stones)>slots(s)) return 'Make room for ore and stones'
         if(!Number.isSafeInteger(s.stones+1)) return 'Stack full'
       }
-      const honey=s.world===2?'ashHoney':honeys[t.zone]
+      const honey=colonyHoney((s.world===2?4:0)+t.zone)
       if(t.hive&&!defeated){
         const extra=Number(!s.wood)+Number(!s[honey])
         if(usedSlots(s)+extra>slots(s)) return 'Make space for wood and honey'
@@ -1557,6 +1617,22 @@ const World = (() => {
     check(!(v.iron||v.ironOre||metalTools.filter(k=>k.startsWith("iron")).some(id=>v[id]))||hasPick(v,'copperPick'))
     const bags=[v,...v.chests]
     for(const bag of bags)if(!Object.hasOwn(bag,'magicFlask'))bag.magicFlask=null
+    if(!Object.hasOwn(v,'tradeVersion')){
+      // The old pooled Ash honey remains Nether Meadow honey, unchanged.
+      // Existing independent colony stores retain their regional origin.
+      check(!Object.hasOwn(v,'deliveryBox')&&!Object.hasOwn(v,'delivery'))
+      v.tradeVersion=1;v.deliveryBox=false;v.delivery=newDelivery()
+      for(const bag of bags)for(const h of negaHoneys.slice(1))if(!Object.hasOwn(bag,h))bag[h]=0
+    }
+    check(v.tradeVersion===1&&typeof v.deliveryBox==='boolean'&&(!v.deliveryBox||v.artisan&&v.furnace))
+    const d=v.delivery
+    check(d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(d).length===2&&Object.hasOwn(d,'pending')&&Object.hasOwn(d,'ready'))
+    for(const queue of [d.pending,d.ready]){
+      check(queue&&typeof queue==='object'&&!Array.isArray(queue)&&Object.entries(queue).every(([id,n])=>tradeGoods.has(id)&&valid(n,1)))
+      check(v.deliveryBox||!Object.keys(queue).length)
+    }
+    for(const id of tradeGoods)check(Number.isSafeInteger((d.pending[id]||0)+(d.ready[id]||0)))
+    for(const bag of bags)for(const h of negaHoneys.slice(1))check(valid(bag[h]))
     if(!Object.hasOwn(v,'worldVersion')){
       v.worldVersion=1;v.world=1
     }
@@ -1787,7 +1863,7 @@ const World = (() => {
     }
     if(Object.hasOwn(s,'combatSpoils')){
       const loot=s.combatSpoils
-      const allowed=new Set([...Object.values(drops).map(r=>r[0]).filter(id=>id!=='food'),...crops,...negaCrops,...negaOre,...honeys,'ashHoney'])
+      const allowed=new Set([...Object.values(drops).map(r=>r[0]).filter(id=>id!=='food'),...crops,...negaCrops,...negaOre,...honeys,...negaHoneys])
       check(loot&&typeof loot==='object'&&!Array.isArray(loot)&&Object.keys(loot).length>0&&
         Object.entries(loot).every(([id,n])=>allowed.has(id)&&valid(n,1)))
     }
@@ -1826,7 +1902,7 @@ const World = (() => {
     }
     return s
   }
-  return {healStatus,healCost,healPower,toolRecipes,toolChains,previousTool,apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle:(s,...args)=>timed(s,()=>enchantMantle(s,...args)),negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld:(s)=>timed(s,()=>switchWorld(s)),dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft:(s,...args)=>timed(s,()=>craft(s,...args)),maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate:(s,...args)=>timed(s,()=>waygate(s,...args)),act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {tradeBiomes,tradeHoneys,tradeRates,tradeRate,tradeMax,tradeOrder,tradeCollect,negaHoneys,colonyHoney,healStatus,healCost,healPower,toolRecipes,toolChains,previousTool,apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle:(s,...args)=>timed(s,()=>enchantMantle(s,...args)),negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld:(s)=>timed(s,()=>switchWorld(s)),dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft:(s,...args)=>timed(s,()=>craft(s,...args)),maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate:(s,...args)=>timed(s,()=>waygate(s,...args)),act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World
 

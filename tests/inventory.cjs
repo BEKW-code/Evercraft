@@ -80,6 +80,7 @@ const legacy=fresh()
 Object.assign(legacy,W.price(legacy,'chest'))
 W.act(legacy,'chest')
 legacy.version=4
+delete legacy.tradeVersion;delete legacy.deliveryBox;delete legacy.delivery
 legacy.hand=legacy.tool
 for(const b of [legacy,...legacy.chests]){
   for(const id of [...W.meals,'flask','canteen']) delete b[id]

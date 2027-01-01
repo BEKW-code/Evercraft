@@ -40,3 +40,11 @@ assert(fs.existsSync(require('node:path').join(__dirname,'../assets/queenBee.web
 
 for(const render of [material,gearImage])assert.deepEqual(render(scene,'magicFlask'),['magicFlask',undefined])
 assert(fs.existsSync(require('node:path').join(__dirname,'../assets/magicFlask.webp')))
+
+for(const render of [material,gearImage]){
+  assert.deepEqual(render(scene,'deliveryBox'),['deliveryBox',undefined])
+  const tints=W.negaHoneys.map(id=>render(artScene,id,0,0,48).tint)
+  assert.equal(new Set(tints).size,4)
+  assert.deepEqual(W.apiaryCollections.slice(4).map(id=>render(artScene,id,0,0,48).tint),tints)
+}
+assert(fs.existsSync(require('node:path').join(__dirname,'../assets/deliveryBox.webp')))

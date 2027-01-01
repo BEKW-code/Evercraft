@@ -118,7 +118,7 @@ assert.match(W.craft(s,'meadowHoney'),/\+20/);assert.equal(s.meadowHoney,20);ass
 assert.match(W.need(s,'meadowHoney'),/Explore/)
 W.transfer(s,0,'meadowHoney',true,true);assert.equal(round(s).chests[0].meadowHoney,20)
 assert.throws(()=>round({...s,colonies:s.colonies.map((c,i)=>i===0?{...c,stored:999}:c)}))
-// All Nega species, independent map persistence, two upgrade gates, shared Ash honey.
+// All Nega species, independent map persistence, two upgrade gates, separate Nega honey.
 s=round(base);s.spikeWon=true;s=round(s)
 make(s,'heatLining')
 s.xp=W.threshold(40);s.stats.hp=90;s.hp=W.health(s)
@@ -136,16 +136,16 @@ for(let z=0;z<4;z++){
   }
   fight(s);assert.equal(s.colonies[4+z].queens,1);assert(!s.queenFight);assert.equal(s.world,2)
 }
-assert.equal(s.ashHoney,4);s.mp=W.mana(s);W.act(s,'recall');s=round(s)
+assert.deepEqual(W.negaHoneys.map(h=>s[h]),[1,1,1,1]);s.mp=W.mana(s);W.act(s,'recall');s=round(s)
 assert.match(W.need(s,'ashMeadowCollect'),/Silver apiary/)
 walk(40);assert.equal(s.colonies[4].stored,0)
 make(s,'apiarySilver');assert.match(W.need(s,'ashTundraCollect'),/Gold apiary/)
 walk(40);assert.equal(s.colonies[4].stored,1);assert.equal(s.colonies[5].stored,1);assert.equal(s.colonies[6].stored,0)
 make(s,'apiaryGold');walk(40)
 assert.equal(s.colonies[4].stored,2);assert.equal(s.colonies[7].stored,1)
-const before=s.ashHoney
+const before=s.ashHoney,beforeGlass=s.glassfrostHoney
 W.craft(s,'ashMeadowCollect');W.craft(s,'ashTundraCollect')
-assert.equal(s.ashHoney,before+3);assert.deepEqual(round(s),s)
+assert.equal(s.ashHoney,before+2);assert.equal(s.glassfrostHoney,beforeGlass+1);assert.deepEqual(round(s),s)
 // Cook and Bake recipes use existing production chains; no alchemy gate.
 for(let i=0;i<W.negaMeals.length;i++){
   let b=round(base);b.spikeWon=true;b=round(b)

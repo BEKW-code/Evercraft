@@ -131,6 +131,22 @@ function valid(s){return W.parse(JSON.stringify(s))}
   a(await p1&&await p2)
   a.equal(game.inspect().warning,'')
   a.equal((await game.loadSaved()).gold,expected.gold+7)
+  // Orders, overnight deliveries and collection persist via the same durable record.
+  hero=game.inspect().state
+  make(hero,'deliveryBox');hero.meadowHoney=2
+  a.match(W.tradeOrder(hero,'meadowHoney','sticks',2),/Ordered 24/)
+  const oldSticks=hero.sticks
+  a(await game.save())
+  game=boot(storage,db);await game.ready();hero=game.inspect().state
+  a.deepEqual(hero.delivery,{pending:{sticks:24},ready:{}})
+  a.equal(hero.sticks,oldSticks);a.equal(hero.meadowHoney,0)
+  W.act(hero,'rest');a(await game.save())
+  game=boot(storage,db);await game.ready();hero=game.inspect().state
+  a.deepEqual(hero.delivery,{pending:{},ready:{sticks:24}})
+  a.match(W.tradeCollect(hero,'sticks'),/Collected 24/);a(await game.save())
+  game=boot(storage,db);await game.ready();hero=game.inspect().state
+  a.equal(hero.sticks,oldSticks+24);a.deepEqual(hero.delivery,{pending:{},ready:{}})
+  a.equal(storage.log.length,0)
   // Existing v18 data wins over v17 on initial migration. Failed startup of an
   // already-used DB cannot silently switch to localStorage and overwrite it.
   const oldLatest=valid(s);oldLatest.gold=99

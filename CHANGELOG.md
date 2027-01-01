@@ -213,3 +213,8 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Added a short rod cast and line/splash animation, exact loot sprite and quantity pop, input lock, reduced-motion feedback, and pre-animation save.
 - Iron rod rebalanced to 49% fish, 50% salvage, 1% boss. Shared fishing practice raises salvage by one per 12 completed ordinary catches; fish remain one, magic rod and other systems unchanged.
 - Fishing practice visible beside fishing holes and in rod gear detail. Additive fishVersion 2 migration preserves v47 saves.
+
+## v0.0.49 • 2027-01-01 • The Beekeeper’s Suit
+- Added a permanent post-Spike Mantle upgrade in Craft → Gear: the Beekeeper’s Suit. Original honey-gold brocade and metal icon, six-ingredient card, installation status, and offline cache.
+- One-time bill: 2,500 thread, 500 brocade, 250 silver, 150 gold, 100 platinum, 50 Parts III before Thrift. Ordinary stings become zero in both worlds; queen combat, mimics, yield, production and general Nega exposure unchanged.
+- Additive old-save migration and strict ownership validation; tested crafting, storage, eight hives and UI routing.

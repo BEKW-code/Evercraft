@@ -18,6 +18,7 @@ const World = (() => {
     goldCleats:['Silver-gold cleats',{silver:100,gold:75,parts3:25},'Traction in both tundras','artisan'],
     ironRod:['Iron fishing rod',{iron:50,thread:120,wood:30},'Ice fish • Occasional salvage','artisan'],
     magicRod:['Magic fishing rod',{silver:250,gold:150,platinum:100,parts3:50},'Ice fish • Guaranteed fish or boss','artisan'],
+    beekeeperSuit:['Beekeeper’s Suit',{thread:2500,brocade:500,silver:250,gold:150,platinum:100,parts3:50},'Permanent Mantle • No ordinary bee stings','artisan'],
     heatLining:['Heat-resistant lining',{silver:150,gold:100,parts3:50},'Enter Howling Barrens','artisan'],
     lining:['Fur lining',{cloth:3,thread:2,copper:3,parts2:2},'Enter the tundra','loom'],
     deliveryBox:['Iron delivery box',{iron:100,parts3:50,masonry3:50,lumber:40},'Trade honey • Sleep for delivery','artisan'],
@@ -117,7 +118,11 @@ const World = (() => {
   ]
   // Save IDs stay fixed when biome labels change.
   const honeys=['meadowHoney','forestHoney','highlandHoney','tundraHoney']
-  const hiveFor=(s,z)=>s.world===2?{...bees[z],name:['Ash bees','Rotwood bees','Hellfire bees','Glassfrost bees'][z],sting:[45,75,150,110][z],color:[0xd79d73,0x8eaa62,0xe7804d,0x85b4de][z]}:bees[z]
+  const hiveFor=(s,z)=>{
+    const hive=s.world===2?{...bees[z],name:['Ash bees','Rotwood bees','Hellfire bees','Glassfrost bees'][z],sting:[45,75,150,110][z],color:[0xd79d73,0x8eaa62,0xe7804d,0x85b4de][z]}:bees[z]
+    // This protects only the ordinary harvest, never the separate queen opponent.
+    return s.beekeeperSuit?{...hive,sting:0,protected:true}:hive
+  }
   const nutrition={...dishes,...baked}
   const queenChance=.03, honeySteps=40, honeyCapacity=10
   const negaQueenNames=['Ash Queen','Rotwood Queen','Howling Queen','Glassfrost Queen']
@@ -236,7 +241,7 @@ const World = (() => {
     }
     const toolScale=['axe','pick','sickle','knife'].includes(id)?10:implementsList.includes(id)&&id!=='cleats'?2:1
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
-      if(id==='deliveryBox')return [k,Math.max(1,n-s.perks.thrift)]
+      if(id==='deliveryBox'||id==='beekeeperSuit')return [k,Math.max(1,n-s.perks.thrift)]
       if(['magicFlask','heatLining','ironRod','magicRod','goldCleats'].includes(id)||potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
       if(id==='millstone'&&k==='iron') return [k,50]
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
@@ -576,7 +581,7 @@ const World = (() => {
     if(!Number.isSafeInteger(s.turn+count)) return 'Turn limit'
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
     if(s.spikeWon&&outfits.includes(id)) return 'Mantle replaces clothing'
-    if([...negaMetals,...negaMeals,...negaBakes,...apiaryUpgrades,...advancedTools,'magicFlask','heatLining','goldCleats','magicRod',fishDishes[1],fishBakes[1]].includes(id)&&!s.spikeWon) return 'Unlock Nega World first'
+    if([...negaMetals,...negaMeals,...negaBakes,...apiaryUpgrades,...advancedTools,'magicFlask','heatLining','beekeeperSuit','goldCleats','magicRod',fishDishes[1],fishBakes[1]].includes(id)&&!s.spikeWon) return 'Unlock Nega World first'
     if(apiaryUpgrades.includes(id)&&!s.artisan) return 'Need Artisan bench'
     if(advancedTools.includes(id)){
       const tier=negaMetals.findIndex(m=>id.startsWith(m))
@@ -614,7 +619,7 @@ const World = (() => {
     if(id==='workshop'&&!s.shack) return 'Build a shack first'
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
-    if((id==='craftHouse'||id==='ironFlask'||id==='magicFlask'||id==='heatLining'||id==='deliveryBox'||['goldCleats','ironRod','magicRod'].includes(id))&&!s.furnace) return 'Need furnace • Fuel & Forge'
+    if((id==='craftHouse'||id==='ironFlask'||id==='magicFlask'||id==='heatLining'||id==='beekeeperSuit'||id==='deliveryBox'||['goldCleats','ironRod','magicRod'].includes(id))&&!s.furnace) return 'Need furnace • Fuel & Forge'
 
     if(['cleats','goldCleats','ironRod','magicRod'].includes(id)&&!hasPick(s,'copperPick'))return 'Need copper pick or better'
     const prior=previousTool(id)
@@ -789,7 +794,7 @@ const World = (() => {
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
   const practice = () => ({fishing:0,wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,flameLimit:256,heatLining:false,tradeVersion:1,deliveryBox:false,delivery:newDelivery(),guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,fishVersion:2,cleats:false,goldCleats:false,ironRod:false,magicRod:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,flameLimit:256,heatLining:false,beekeeperSuit:false,tradeVersion:1,deliveryBox:false,delivery:newDelivery(),guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,fishVersion:2,cleats:false,goldCleats:false,ironRod:false,magicRod:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -1598,7 +1603,7 @@ const World = (() => {
           return 'Stung! Home 1 HP • '+loot
         }
         if(s.world===2&&hurt(s,negaWard(s,4))) return 'Nega exposure • Home 1 HP • Loot kept'
-        return '+'+count+' wood +3 sticks • '+loot+(b.sting?' • −'+b.sting+' HP':'')
+        return '+'+count+' wood +3 sticks • '+loot+(b.protected?' • Suit protected':b.sting?' • −'+b.sting+' HP':'')
       }
       if(s.world===2&&hurt(s,negaWard(s,4))) return 'Nega exposure • Home 1 HP • Loot kept'
       if(!count) return '+0 • No ripe food • Try another patch'
@@ -1814,6 +1819,8 @@ const World = (() => {
       if(s.world===2&&Math.max(Math.abs(s.x),Math.abs(s.y))>=192)s.heatExpedition=true
     }
     check(typeof s.heatLining==='boolean'&&(!s.heatLining||s.spikeWon&&s.artisan&&s.furnace))
+    if(!Object.hasOwn(s,'beekeeperSuit'))s.beekeeperSuit=false
+    check(typeof s.beekeeperSuit==='boolean'&&(!s.beekeeperSuit||s.spikeWon&&s.mantle&&s.artisan&&s.furnace))
     check(!Object.hasOwn(s,'heatExpedition')||s.heatExpedition===true&&s.world===2&&!s.heatLining&&tile(s).zone===2)
 
     if(s.gates!==undefined){

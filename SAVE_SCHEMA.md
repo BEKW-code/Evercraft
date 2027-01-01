@@ -144,3 +144,6 @@ New fishVersion=1; goldCleats, ironRod, magicRod booleans (false on migration); 
 
 ### v0.0.48 additive fishing mastery extension
 Retain schema 12 and IndexedDB record. fishVersion:2 adds shared skill.fishing, a nonnegative safe integer, initialized to zero on all pre-v48 saves (including valid fishVersion 1). All previous practice counters, gear, fish, positions, pending rewards and encounters remain unchanged. It increases by one on an ordinary completed fishing catch, not on blocked actions, boss encounters or spoil collection. No new terrain, storage keys, timestamps, animation state or outcome queue in saves; cast results are saved before the scene animation. World switching shares the practice counter.
+
+### v0.0.49 additive Mantle protection extension
+Schema 12 adds shared boolean beekeeperSuit, default false on pre-v49 saves. True requires Spike victory, Mantle, Artisan and Furnace, and persists across world switches, recall and reload. Craft consumes exact current recipe materials from the pack then home chests, once, without adding an inventory stack or equipment slot. Save format, storage keys and all existing state remain unchanged. No changes to queenFight or otherWorld map fields.

@@ -1,5 +1,10 @@
 # EVERCRAFT
 
+## v0.0.49 • 2027-01-01 • The Beekeeper’s Suit
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+After Spike, craft the **Beekeeper’s Suit** at the World One home Artisan (Furnace required) in Craft → Gear. It is a permanent Mantle upgrade, not a separate carried item. Bill before Thrift: 2,500 thread, 500 brocade, 250 silver, 150 gold, 100 platinum and 50 Parts III. As with the delivery box, each Thrift rank subtracts one from each listed ingredient (minimum one); no hidden crafting multiplier. Pack and home chest stock can be combined. Once installed it protects against ordinary bee stings in every biome of both worlds. Hives still yield the same honey and wood; mimic and queen encounter chances, queen stats, retaliation, colony production and general Nega exposure remain unchanged. See the installed status in the Mantle screen. No free upgrade on an old save.
+
 ## v0.0.48 • 2027-01-01 • Fishing Mastery
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

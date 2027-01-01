@@ -320,7 +320,7 @@ class Title extends View {
     this.load.image('magicFlask','assets/magicFlask.webp')
     this.load.image('deliveryBox','assets/deliveryBox.webp')
     this.load.image('negaLands','assets/negaLands.webp')
-    for(const id of ['surf','fireWall','heatLining','healthPotion','manaPotion']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['surf','fireWall','heatLining','beekeeperSuit','healthPotion','manaPotion']) this.load.image(id,'assets/'+id+'.webp')
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
@@ -383,7 +383,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),!saveReady?'Reading save…':state?'Continue   ▸':'Awaken   ▸',saveReady?()=>this.play():null,true,21)
-    this.label(w/2,h*.95,warning||'v0.0.48   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.49   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -803,7 +803,7 @@ class Field extends View {
     this.context=World.canClaimSpoils(s)?'gather':!s.x&&!s.y?(s.world===2?'portal':'rest'):s.st<2?'rest':fishSpot&&['ice','ground'].includes(t.k)?'fish':t.k==='ground'&&World.near(s)?'fill':'gather'
     const verb=World.canClaimSpoils(s)?'Collect loot':this.context==='portal'?'Return':this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':this.context==='fish'?'Fish −'+World.fishingCost(s)+' ST':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
     const colony=t.hive&&World.hiveFor(s,t.zone)
-    const hint=fishSpot&&['ice','ground'].includes(t.k)?(World.fishingRod(s)?'Fishing '+s.skill.fishing+' casts • Salvage ×'+World.fishingYield(s)+' • Hole −'+World.iceDamage(s)+' HP':'Ice fishing • Need iron fishing rod'):colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?(World.traction(s)?'Ice sheet • Traction':'Ice sheet • Need '+(s.world===2?'silver-gold cleats':'ice cleats')):t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const hint=fishSpot&&['ice','ground'].includes(t.k)?(World.fishingRod(s)?'Fishing '+s.skill.fishing+' casts • Salvage ×'+World.fishingYield(s)+' • Hole −'+World.iceDamage(s)+' HP':'Ice fishing • Need iron fishing rod'):colony?colony.name+(colony.protected?' • Suit protected':colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?(World.traction(s)?'Ice sheet • Traction':'Ice sheet • Need '+(s.world===2?'silver-gold cleats':'ice cleats')):t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||(s.combatSpoils?'Loot waiting • Make room, then Collect loot':'')||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)
@@ -1026,7 +1026,7 @@ const gearName=id=>id==='mantle'?'Mantle':World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
   const reskin=fishingArt(scene,id,x,y,size)||potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)
   if(reskin)return reskin
-  if(id==='heatLining') return scene.add.image(x,y,'heatLining').setDisplaySize(size,size)
+  if(['heatLining','beekeeperSuit'].includes(id)) return scene.add.image(x,y,id).setDisplaySize(size,size)
   if(id==='mantle') return scene.add.image(x,y,'gear','0').setDisplaySize(size,size).setTint(0xd6baff)
   const forged=forgedImage(scene,id,x,y,size)
   if(forged)return forged
@@ -1256,7 +1256,7 @@ const sections=[
   ['Bake',['bread','berryBread','snowPie',...World.fishBakes,...World.negaBakes]],
   ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron',...World.negaMetals]],
   ['Weave',['thread','cloth','brocade']],
-  ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','magicFlask','lining','guardianAmulet','heatLining']],
+  ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','magicFlask','lining','guardianAmulet','heatLining','beekeeperSuit']],
   ['Cook',['campfire','pot','jam','jelly','stew',...World.fishDishes,...World.negaMeals]],
   ['Apiary',['apiary',...World.apiaryUpgrades,...World.apiaryCollections]],
   ['Alchemy',[...World.potions]]
@@ -1284,7 +1284,7 @@ class Craft extends Book {
     }
     let entries=house?[[...World.beds,'cottage'],World.decor][this.page]:sections[this.page][1]
     if(!house&&s.spikeWon&&this.page===6)entries=entries.filter(id=>!World.outfits.includes(id)&&!(id==='lining'&&s.lining)&&!(id==='guardianAmulet'&&s.guardianAmulet))
-    if(!house&&!s.spikeWon)entries=entries.filter(id=>![...World.advancedTools,...World.negaMetals,...World.negaMeals,...World.negaBakes,...World.apiaryUpgrades,...World.apiaryCollections.slice(4),'magicFlask','heatLining','goldCleats','magicRod',World.fishDishes[1],World.fishBakes[1]].includes(id))
+    if(!house&&!s.spikeWon)entries=entries.filter(id=>![...World.advancedTools,...World.negaMetals,...World.negaMeals,...World.negaBakes,...World.apiaryUpgrades,...World.apiaryCollections.slice(4),'magicFlask','heatLining','beekeeperSuit','goldCleats','magicRod',World.fishDishes[1],World.fishBakes[1]].includes(id))
     if(!house&&this.page===0)entries=World.toolRecipes(s)
     if(!entries.length){
       this.label(this.w/2+inset/2,30,heading,21,gold,this.width-inset-90)
@@ -1297,7 +1297,7 @@ class Craft extends Book {
     const controls=!house&&batches
     const top=house?98:controls?95:53
     const upgradeCards=!house&&(this.page===0||this.page===1||this.page===6)
-    const capacity=house?entries.length:cols*Math.max(1,Math.floor((this.h-top-31)/(upgradeCards?92:68)))
+    const capacity=house?entries.length:cols*Math.max(1,Math.floor((this.h-top-31)/(upgradeCards?(this.page===6?116:92):68)))
     const pages=Math.ceil(entries.length/capacity)
     this.chunk=Math.min(this.chunk,pages-1)
     const left=this.left+8+inset,width=this.width-16-inset
@@ -1344,7 +1344,7 @@ class Craft extends Book {
         const span=Math.min(90,tw/across),icon=Math.min(22,line,span*.33)
         ingredients.forEach(([item,qty],i)=>{
           const amount=World.stock(s,item),left=tx+span*(i%across-across/2)
-          const iy=split?y+b/2-31+Math.floor(i/across)*19:y+line
+          const iy=split?y+b/2-12-(Math.ceil(ingredients.length/across)-1-Math.floor(i/across))*19:y+line
           if(item==='water') this.label(left+icon/2,iy,'H₂O',11,'#85dcff',icon)
           else (World.implementsList.includes(item)?gearImage:material)(this,item,left+icon/2,iy,icon)
           this.label(left+(span+icon)/2,iy,amount+'/'+qty,13,amount>=qty?mint:'#ffa18a',span-icon)
@@ -1365,7 +1365,7 @@ class Craft extends Book {
       }
     },inset,top)
     this.foot(!World.home(s)?'Build and refine at (0, 0)':house?'Have / need • Pack + chests':
-      ['Next upgrades • Previous tool consumed','Bench → Workshop → Craft House','Have / need • Pack + chests','Millstone → Flour • Cook → Preserves','Have / need • Pack + chests','Build → Spindle, then Loom',(s.spikeWon?'Heat lining • Enter Howling Barrens':'Lining • Enter the tundra'),'Campfire + pot + kindling','Queens • Walk to fill • Collect at home','Potions • Fill water vessels'][this.page])
+      ['Next upgrades • Previous tool consumed','Bench → Workshop → Craft House','Have / need • Pack + chests','Millstone → Flour • Cook → Preserves','Have / need • Pack + chests','Build → Spindle, then Loom',(s.spikeWon?'Permanent Mantle upgrades • Heat lining / Bee suit':'Lining • Enter the tundra'),'Campfire + pot + kindling','Queens • Walk to fill • Collect at home','Potions • Fill water vessels'][this.page])
   }
 }
 class Exchange extends Book {
@@ -1494,7 +1494,7 @@ class Mantle extends Book {
     this.button(this.left+44,h-33,72,32,'‹',prev)
     this.label(w/2,h-33,(this.chunk+1)+' / '+pages,13,gold)
     this.button(this.left+this.width-44,h-33,72,32,'›',next)
-    this.label(w/2,h-10,this.note||(s.heatLining?'Heat lining installed':World.home(s)?'Craft → Gear: Heat lining':'Return to World One to enchant'),12,mint,this.width-8)
+    this.label(w/2,h-10,this.note||(World.home(s)?'Craft → Gear • '+(s.heatLining?'Heat lining ✓':'Heat lining')+' / '+(s.beekeeperSuit?'Bee suit ✓':'Bee suit'):'Heat lining '+(s.heatLining?'✓':'—')+' • Bee suit '+(s.beekeeperSuit?'✓':'—')+' • Enchant at home'),12,mint,this.width-8)
     document.querySelector('#live').textContent=this.note||stats
   }
 }

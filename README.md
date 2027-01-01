@@ -1,5 +1,10 @@
 # EVERCRAFT
 
+## v0.0.45 • 2027-01-01 • Save recovery hotfix
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+Player reported “Save failed” followed by lost gold-farming/cooking progress after reload. Autosaving now uses a single transactional IndexedDB record instead of adding a full LocalStorage copy for each release. The first load reads the newest available legacy save if the database is empty, then saves there on Continue. All existing browser save slots are retained. Menu → Save waits for confirmed transaction completion, and save failures remain visible; export the current JSON via Menu → Export before refreshing or closing if an error appears. Browser unload protection is best-effort. A previously failed write cannot recover progress that was never stored or exported. No gameplay balance or map changes.
+
 ## v0.0.44 • 2027-01-01 • Wall of Flame
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

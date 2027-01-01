@@ -191,3 +191,9 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Add a fixed-price permanent Mantle heat-resistant lining upgrade in Gear: 150 silver, 100 gold, 50 Parts III; post-Spike, Artisan and Furnace. Require it for entering the Barrens, including via Waygate. Shatter Wall pick gate remains.
 - Preserve old Nega terrain and active encounters by extending the finite boundary only beyond previously discovered tiles and grandfathering an active unlined expedition until departure. Versioned browser slot v18, preserving v17 and earlier; update script/cache versions, including both art assets.
 - Focused fire-boundary, menu, art, save, bee and combat-spoils fixtures and existing suite rerun. No food, combat, tool, ore, or other recipe tuning.
+
+## v0.0.45 • 2027-01-01 • Save recovery hotfix
+- Respond to lost gold and cooking progress after the v0.0.44 save warning. Use a single committed IndexedDB record instead of allocating another LocalStorage slot per release; keep all old versions and JSON export/import.
+- Await storage initialization before Continue; prefer committed database records, migrate the newest legacy save when the database is empty, preserve last committed data on failure, and never auto-overwrite a corrupt/unreadable database with stale legacy data.
+- Menu Save waits for a transaction commit; failed writes retain the in-memory state for export and show a diagnostic; best-effort unload warning protects pending/failed saves. No world/gameplay changes.
+- Focused storage lifecycle test reproduces quota failure and mines/smelts gold, cooks food, commits, reloads, and verifies preservation of prior slots, aborted writes and invalid/corrupt saves.

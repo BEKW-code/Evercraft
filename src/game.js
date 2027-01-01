@@ -1,34 +1,150 @@
 'use strict'
 const root=document.querySelector('#game')
+// Keep all pre-v0.0.45 snapshots intact. Legacy localStorage is read-only
+// when IndexedDB is available; one durable record replaces itself thereafter.
 const key='evercraft-v18'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v17')??localStorage.getItem('evercraft-v16')??localStorage.getItem('evercraft-v15')??localStorage.getItem('evercraft-v14')??localStorage.getItem('evercraft-v13')??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
-let state, warning='', blocked=false
-try {
-  const data=readSave()
-  if(data) state=World.parse(data)
-} catch {
-  blocked=true
-  warning='Save unavailable • Export via menu'
+const legacyKeys=Array.from({length:15},(_,i)=>'evercraft-v'+(18-i))
+const readLegacy=()=>{
+  for(const slot of legacyKeys){
+    const raw=localStorage.getItem(slot)
+    if(raw!==null&&raw!==undefined)return raw
+  }
+  return null
+}
+let state,warning='',blocked=false
+let saveDb=null,saveReady=true,saveStartup=Promise.resolve(),saveOutstanding=0
+let saveSerial=0,lastWrite=Promise.resolve(true),unsavedFailure=false
+function errorName(error){
+  return typeof error?.name==='string'?error.name:'Error'
+}
+function saveProblem(error){
+  // Differentiate the observed exception without printing save contents.
+  const name=errorName(error)
+  return name==='QuotaExceededError'?'Storage full • Export via menu':
+    name==='SecurityError'||name==='NotAllowedError'?'Storage denied • Export via menu':
+    'Save failed • Export via menu ('+name+')'
+}
+function openSaveDb(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('Evercraft-saves',1)
+    let ended=false
+    const finish=(error,db)=>{
+      if(ended){db?.close?.();return}
+      ended=true;clearTimeout(timer)
+      if(error)reject(error)
+      else resolve(db)
+    }
+    const timer=setTimeout(()=>finish(Error('Database timeout')),8000)
+    request.onupgradeneeded=()=>request.result.createObjectStore('saves')
+    request.onsuccess=()=>finish(null,request.result)
+    request.onerror=()=>finish(request.error||Error('Database unavailable'))
+    request.onblocked=()=>finish(Error('Database blocked'))
+  })
+}
+function readDb(db){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('saves','readonly'),request=tx.objectStore('saves').get('current')
+    tx.oncomplete=()=>resolve(request.result??null)
+    tx.onabort=()=>reject(tx.error||request.error||Error('Read aborted'))
+    tx.onerror=()=>reject(tx.error||request.error||Error('Read failed'))
+  })
+}
+function writeDb(db,raw){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('saves','readwrite')
+    let failure
+    tx.oncomplete=()=>resolve()
+    tx.onabort=()=>reject(tx.error||failure||Error('Write aborted'))
+    // An error event precedes transaction abort; wait for the actual outcome.
+    tx.onerror=event=>{failure=event?.target?.error||tx.error||failure}
+    tx.objectStore('saves').put(raw,'current')
+  })
+}
+function readLegacyState(){
+  try{
+    const data=readLegacy()
+    if(data!==null)state=World.parse(data)
+  }catch(error){
+    blocked=true
+    warning='Save unavailable • Export via menu'
+  }
+}
+if(typeof indexedDB==='undefined')readLegacyState()
+else{
+  saveReady=false
+  saveStartup=(async()=>{
+    try{
+      saveDb=await openSaveDb()
+      const raw=await readDb(saveDb)
+      if(raw!==null){
+        state=World.parse(raw)
+        blocked=false;warning=''
+      }else readLegacyState()
+    }catch(error){
+      // Never fall back to a stale legacy snapshot and overwrite an unreadable
+      // newer database. A confirmed Import/New world can explicitly replace it.
+      readLegacyState() // optional read-only recovery copy, never saved automatically
+      blocked=true
+      warning=(state?'Storage unavailable • Legacy copy • Export':'Save storage unavailable • Export')+' ('+errorName(error)+')'
+      unsavedFailure=true
+    }finally{saveReady=true}
+  })()
 }
 let pendingWalk=null
 function saveWalk(){
-  if(pendingWalk===null) pendingWalk=setTimeout(save,900)
+  if(pendingWalk===null)pendingWalk=setTimeout(save,900)
 }
-function flushWalk(){if(pendingWalk!==null) save()}
-if(typeof window!=='undefined') window.addEventListener?.('pagehide',flushWalk)
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden) flushWalk()})
+function flushWalk(){if(pendingWalk!==null)save()}
+if(typeof window!=='undefined'){
+  window.addEventListener?.('pagehide',flushWalk)
+  window.addEventListener?.('beforeunload',event=>{
+    if(state&&(pendingWalk!==null||saveOutstanding||unsavedFailure)){
+      event.preventDefault();event.returnValue=''
+    }
+  })
+}
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)flushWalk()})
 function save(){
-  if(pendingWalk!==null) clearTimeout(pendingWalk)
+  if(pendingWalk!==null)clearTimeout(pendingWalk)
   pendingWalk=null
-  if(blocked) return false
-  try {
-    localStorage.setItem(key,JSON.stringify(state))
-    warning=''
-    return true
-  } catch {
-    warning='Save failed • Export via menu'
-    return false
+  if(blocked||!saveReady||typeof indexedDB!=='undefined'&&!saveDb){
+    unsavedFailure=true
+    return Promise.resolve(false)
   }
+  let raw,work
+  const serial=++saveSerial
+  ++saveOutstanding
+  try{
+    // Capture the exact state now; each IDB transaction runs in call order.
+    // A transaction completion, not a request success, is the commit receipt.
+    raw=JSON.stringify(state)
+    if(saveDb)work=writeDb(saveDb,raw)
+    else{
+      // Only browsers lacking IndexedDB use the old slot; never create
+      // another per-release duplicate. Retain other historical slots.
+      localStorage.setItem(key,raw)
+      work=Promise.resolve()
+    }
+  }catch(error){work=Promise.reject(error)}
+  const done=work.then(()=>{
+    if(serial===saveSerial){warning='';unsavedFailure=false}
+    return true
+  },error=>{
+    if(serial===saveSerial){warning=saveProblem(error);unsavedFailure=true}
+    return false
+  }).finally(()=>{--saveOutstanding})
+  lastWrite=done
+  return done
+}
+async function loadSaved(){
+  await saveStartup
+  await lastWrite
+  if(typeof indexedDB!=='undefined'&&!saveDb)throw Error('Save storage unavailable')
+  const raw=saveDb?await readDb(saveDb):readLegacy()
+  // If the DB is accessible but no snapshot exists yet, use the legacy source.
+  const data=raw??readLegacy()
+  if(data===null||data===undefined)throw Error('No save')
+  return World.parse(data)
 }
 const gold='#ffdb85', white='#fff5d6', mint='#9bf4ce'
 const millFrames={thread:0,cloth:1,lumber:2,parts:3,cut:4,masonry:5,kindling:6,charcoal:7,deposit:8,stump:9,bush:10,spindle:11,bench:12,carpenter:13,artisan:14,brocade:15}
@@ -206,6 +322,7 @@ class Title extends View {
     for(const id of ['atlas','meadow','lands','build','gear','furniture','rooms','mill','highlands','hoes','craft','wild','rare','guardians']) this.load.image(id,'assets/'+id+'.webp')
   }
   create(){
+    if(!saveReady)saveStartup.then(()=>{if(this.scene.isActive())this.redraw()})
     const atlas=this.textures.get('atlas')
     if(atlas.has('0')) return this.redraw()
     for(const [id,n] of [['build',2],['gear',3],['furniture',3],['mill',4]]){
@@ -244,6 +361,7 @@ class Title extends View {
     this.redraw()
   }
   play(){
+    if(!saveReady)return
     if(!state) state=World.start()
     save()
     this.scene.start('Field',{message:warning||(!state.turn?'No memory. Just a pack.':'')})
@@ -259,8 +377,8 @@ class Title extends View {
     this.label(w/2,h*.21+size*.7,'E A R N   Y O U R   K E E P',Math.min(19,size*.32))
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
-    this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.44   •   Touch or Enter',13)
+    this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),!saveReady?'Reading save…':state?'Continue   ▸':'Awaken   ▸',saveReady?()=>this.play():null,true,21)
+    this.label(w/2,h*.95,warning||'v0.0.45   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -303,6 +421,7 @@ class Field extends View {
   }
   update(now){
     if(state.fight) return
+    if(this.saveWarning!==warning&&!this.swinging){this.redraw()}
     if(this.message&&now>=this.clearAt){
       this.message=''
       this.redraw()
@@ -462,6 +581,7 @@ class Field extends View {
   }
   draw(){
     this.swinging=false
+    this.saveWarning=warning
     const {w,h,p}=this,s=state,t=World.tile(s)
     const pad=Math.min(60,p?(w-10)/6:Math.min(h*.19,w/10)),bottom=p?pad*3+10:0
     const field=h-bottom
@@ -1401,11 +1521,39 @@ class Chart extends Sheet {
 }
 class Menu extends Sheet {
   constructor(){super('Menu')}
-  replace(next){
-    if(!confirm('Replace current progress? Export first to keep a copy.')) return
-    state=next
-    blocked=false
-    this.close(save()?'Saved':warning)
+  async saveAndClose(){
+    if(this.waiting)return
+    this.waiting=true
+    this.note='Saving…';this.redraw()
+    const ok=await save()
+    this.waiting=false
+    if(this.scene.isActive())this.close(ok?'Saved':warning||'Save blocked • Export via menu')
+  }
+  async replace(next){
+    if(this.waiting||!confirm('Replace current progress? Export first to keep a copy.'))return
+    // Confirmed replacement is allowed only after a valid save was parsed.
+    // If the DB itself failed to open, do not write stale localStorage instead.
+    if(typeof indexedDB!=='undefined'&&!saveDb){
+      this.note='Save storage unavailable • Export current progress';this.redraw();return
+    }
+    state=next;blocked=false
+    await this.saveAndClose()
+  }
+  async load(){
+    if(this.waiting)return
+    if((unsavedFailure||pendingWalk!==null||saveOutstanding)&&!confirm('Load the last saved progress and discard unsaved changes? Export first to keep them.'))return
+    this.waiting=true
+    if(pendingWalk!==null)clearTimeout(pendingWalk)
+    pendingWalk=null
+    try{
+      const loaded=await loadSaved()
+      state=loaded;blocked=false;warning='';unsavedFailure=false
+      this.waiting=false
+      if(this.scene.isActive())this.close('Loaded')
+    }catch{
+      this.waiting=false
+      this.note='No valid save • Current progress unchanged';this.redraw()
+    }
   }
   async importFile(){
     const input=document.createElement('input')
@@ -1430,8 +1578,8 @@ class Menu extends Sheet {
     const {w,h,p}=this
     this.frame(state.spikeWon?(state.world===2?'Nega World':'World One'):'Camp menu')
     const options=[
-      ['Save',()=>this.close(save()?'Saved':warning)],
-      ['Load',()=>{try{state=World.parse(readSave());this.close('Loaded')}catch{this.note='No valid save';this.redraw()}}],
+      ['Save',()=>this.saveAndClose()],
+      ['Load',()=>this.load()],
       ['Export',()=>this.exportFile()],['Import',()=>this.importFile()],
       ['Full screen',async()=>{try{if(document.fullscreenElement) await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{this.note='Fullscreen unavailable';this.redraw()}}],
       ['Errata',()=>window.open('https://github.com/BEKW-code/Evercraft/issues','_blank','noopener')],
@@ -1439,12 +1587,14 @@ class Menu extends Sheet {
     ]
     if(state.spikeWon){
       options.unshift(['Mantle',()=>this.scene.start('Mantle')],['Portal',()=>{const msg=World.act(state,'portal');save();this.close(msg)}])
-      this.shortcuts.n=options[0][1];this.shortcuts.p=options[1][1]
+      this.shortcuts.n=()=>{if(!this.waiting)options[0][1]()};this.shortcuts.p=()=>{if(!this.waiting)options[1][1]()}
     }
     const cols=p?2:4,rows=Math.ceil(options.length/cols),sw=(this.width-20)/cols,sh=Math.min(76,(h-112)/rows)
     options.forEach(([label,fn],i)=>{
-      this.shortcuts[i+1]=fn
-      this.button(this.left+10+(i%cols+.5)*sw,54+sh*(Math.floor(i/cols)+.5),sw-3,sh-2,label,fn)
+      const allowed=()=>!this.waiting||label==='Export'
+      const go=()=>{if(allowed())fn()}
+      this.shortcuts[i+1]=go
+      this.button(this.left+10+(i%cols+.5)*sw,54+sh*(Math.floor(i/cols)+.5),sw-3,sh-2,label,allowed()?go:null)
     })
     const y=54+sh*rows
     ;['Tap to walk • Gather on a plant or pile','Arrows / WASD • E act • F eat • R sip • V fill',this.note||warning||(state.combatSpoils?'Loot waiting • Gather after making room':'I bag • C craft • Sleep at 0, 0')].forEach((line,i)=>this.label(w/2,y+(h-y-8)*(i+.5)/3,line,14,i===2?gold:white,this.width-10))

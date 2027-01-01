@@ -383,7 +383,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),!saveReady?'Reading save…':state?'Continue   ▸':'Awaken   ▸',saveReady?()=>this.play():null,true,21)
-    this.label(w/2,h*.95,warning||'v0.0.47   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.48   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -392,6 +392,7 @@ class Field extends View {
     if(state.fight){this.scene.start('Battle');return}
     this.route=[]
     this.hold=null
+    this.casting=false
     this.until=0
     this.face=1
     this.notice(data.message||'')
@@ -401,8 +402,19 @@ class Field extends View {
     this.input.keyboard.on('keyup',e=>{if(arrows[e.key]) this.hold=null})
     this.redraw()
   }
+  redraw(){
+    // A resize cancels only the presentation; the cast was already saved.
+    if(this.casting){
+      this.casting=false
+      if(state.fight)return this.scene.start('Battle')
+    }
+    super.redraw()
+  }
+  button(x,y,w,h,label,fn,...args){
+    return super.button(x,y,w,h,label,fn?(...e)=>{if(!this.casting)fn(...e)}:null,...args)
+  }
   keypress(k){
-    if(state.fight) return
+    if(state.fight||this.casting) return
     if(k==='l') this.scene.start('Growth')
     else if(k==='h'&&state.shack&&World.home(state)) this.scene.start('Interior',{room:'shack'})
     else if(k==='j'&&state.workshop&&World.home(state)) this.scene.start('Interior',{room:'workshop'})
@@ -416,6 +428,7 @@ class Field extends View {
     else if(['e','f','r','v',' '].includes(k)) this.action(({e:this.context,f:'eat',r:'drink',v:'fill',' ':'rest'})[k])
   }
   walk(dir,pointer){
+    if(this.casting)return
     this.route=[]
     this.hold={dir,pointer}
     this.action('move',...dir)
@@ -426,7 +439,7 @@ class Field extends View {
     this.clearAt=this.time.now+2200
   }
   update(now){
-    if(state.fight) return
+    if(state.fight||this.casting) return
     if(this.saveWarning!==warning&&!this.swinging){this.redraw()}
     if(this.message&&now>=this.clearAt){
       this.message=''
@@ -482,6 +495,63 @@ class Field extends View {
           angle:i*71,alpha:0,duration:190+i*19,ease:'Quad.out',onComplete:()=>chip.destroy()})
       }
     }})
+  }
+  castFishing(cast,loot){
+    const {hero,cx,cy,stride:u,depth}=this.pose
+    const hx=cx+cast.dx*u,hy=cy+cast.dy*depth-depth*.18
+    const side=cast.dx||this.face||1, gx=cx+side*u*.09,gy=cy-u*.42
+    const aim=Math.atan2(hy-gy,hx-gx),size=u*.76
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const finish=()=>{
+      this.casting=false
+      if(state.fight)return this.scene.start('Battle')
+      this.redraw()
+    }
+    this.casting=true
+    this.route=[];this.hold=null
+    this.tweens.killTweensOf(hero)
+    hero.setFrame('0').setAngle(0).setFlipX(side<0)
+    const rod=gearImage(this,cast.rod,gx,gy,size).setOrigin(.075,.925).setDepth(20)
+    const line=this.add.graphics().setDepth(21)
+    // Reuse the very same inventory artwork for the actual catch.
+    const catchSize=Math.max(30,u*.56)
+    const item=loot&&material(this,loot.id,hx,hy,catchSize).setDepth(25).setAlpha(0)
+    const tag=loot&&this.label(hx,hy-catchSize*.56,'+'+loot.count+' '+itemName(loot.id),14,gold,Math.min(180,this.w-16)).setDepth(26).setAlpha(0)
+    const paint=t=>{
+      const pull=Math.min(1,t/.21),casted=Math.max(0,Math.min(1,(t-.21)/.24))
+      const extend=1-(1-casted)**2
+      const retrieve=Math.max(0,Math.min(1,(t-.58)/.21))
+      const a=aim-side*.95*pull*(1-extend)-side*.42*retrieve
+      rod.setAngle(a*180/Math.PI+45)
+      hero.setAngle(side*(-5*pull*(1-extend)+4*extend*(1-retrieve)))
+      const reach=size*1.13,tx=gx+reach*Math.cos(a),ty=gy+reach*Math.sin(a)
+      line.clear()
+      if(t>.21){
+        const f=Math.min(1,(t-.21)/.24),endX=tx+(hx-tx)*f,endY=ty+(hy-ty)*f-Math.sin(Math.PI*f)*u*.50
+        line.lineStyle(1.4,cast.rod==='magicRod'?0x86f4ff:0xf7e6b3,.94)
+        line.beginPath().moveTo(tx,ty).lineTo((tx+endX)/2,(ty+endY)/2-u*.10*Math.sin(Math.PI*f)).lineTo(endX,endY).strokePath()
+        if(t<.49)line.fillStyle(0xffc761,1).fillCircle(endX,endY,Math.max(2,u*.037))
+        if(t>=.42&&t<=.76){
+          const r=(t-.42)/.34
+          line.lineStyle(2,0xbffaff,1-r).strokeEllipse(hx,hy,u*(.12+.64*r),u*(.06+.25*r))
+          for(let i=0;i<7;i++){
+            const angle=i*Math.PI*2/7
+            line.fillStyle(i%2?0xd8f7ff:0x74d8f6,1-r).fillCircle(hx+Math.cos(angle)*u*.29*r,hy-u*.32*Math.sin(Math.PI*r)+Math.sin(angle)*u*.10*r,Math.max(1,2.7*(1-r)))
+          }
+        }
+      }
+      if(item){
+        const rise=Math.max(0,Math.min(1,(t-.43)/.30)),lift=Math.sin(rise*Math.PI/2)
+        const x=hx+(cx-hx)*.23*lift,y=hy-u*.66*lift
+        item.setPosition(x,y).setAlpha(rise?1:0).setDisplaySize(catchSize*(.55+.45*lift),catchSize*(.55+.45*lift)).setAngle(side*16*(1-lift))
+        tag.setPosition(x,Math.max(55,y-catchSize*.61)).setAlpha(rise>.25?1:0)
+      }
+    }
+    if(reduced){
+      // No motion, but preserve the same catch visibility and input cadence.
+      paint(1)
+      this.tweens.addCounter({from:0,to:1,duration:loot?600:460,onComplete:finish})
+    }else this.tweens.addCounter({from:0,to:1,duration:loot?600:460,onUpdate:tween=>paint(tween.getValue()),onComplete:finish})
   }
   obstacle(layer,kind,x,y,w,h,zone){
     if(kind==='iceHole'){
@@ -546,12 +616,29 @@ class Field extends View {
     }
   }
   action(k,dx,dy){
-    if(this.swinging&&k==='gather') return
+    if(this.casting||this.swinging&&['gather','fish'].includes(k)) return
     if(k!=='move'){this.route=[];this.hold=null}
     const harvest=k==='gather'&&World.tile(state)
     const kind=harvest&&harvest.k
     const tool=kind&&World.gatherTool(state,kind)
+    let cast=null
+    if(k==='fish'&&!World.canClaimSpoils(state)){
+      const spot=World.fishingSpot(state,dx,dy),rod=World.fishingRod(state)
+      if(spot&&rod){
+        const [x,y]=spot.split(',').map(Number)
+        const items=[World.fishRaw[state.world-1],...World.fishingSalvage(state)]
+        cast={rod,dx:x-state.x,dy:y-state.y,items,counts:items.map(id=>state[id]),skill:state.skill.fishing}
+      }
+    }
     const before=state.xp,result=World.act(state,k,dx,dy)
+    if(cast&&(state.skill.fishing>cast.skill||state.fishFight&&state.fight)){
+      const i=cast.items.findIndex((id,j)=>state[id]>cast.counts[j])
+      const loot=i<0?null:{id:cast.items[i],count:state[cast.items[i]]-cast.counts[i]}
+      this.notice(result)
+      document.querySelector('#live').textContent=result
+      save()
+      if(this.pose)return this.castFishing(cast,loot)
+    }
     if(state.fight){
       save()
       return this.scene.start('Battle')
@@ -575,6 +662,7 @@ class Field extends View {
     this.redraw()
   }
   target(i,j){
+    if(this.casting)return
     this.hold=null
     this.route=[]
     if(!i&&!j) return this.action(this.context)
@@ -669,7 +757,7 @@ class Field extends View {
     }
     this.add.ellipse(cx,cy,stride*.78,depth*.36,0x22132b,.55).setStrokeStyle(2,0xffdb69)
     const hero=this.sprite(cx-stride*.105,cy+4,0,stride*1.32).setOrigin(.5,1).setFlipX(this.face<0)
-    this.pose={hero,cx,cy,stride}
+    this.pose={hero,cx,cy,stride,depth}
     if(this.slide){
       const [dx,dy]=this.slide
       this.slide=null
@@ -715,7 +803,7 @@ class Field extends View {
     this.context=World.canClaimSpoils(s)?'gather':!s.x&&!s.y?(s.world===2?'portal':'rest'):s.st<2?'rest':fishSpot&&['ice','ground'].includes(t.k)?'fish':t.k==='ground'&&World.near(s)?'fill':'gather'
     const verb=World.canClaimSpoils(s)?'Collect loot':this.context==='portal'?'Return':this.context==='rest'?(s.x||s.y?'Camp':'Sleep'):this.context==='fill'?'Fill':this.context==='fish'?'Fish −'+World.fishingCost(s)+' ST':t.wait?t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?'Mine':t.k==='ground'?'Gather':t.k==='wheat'?'Reap':t.k==='tree'?'Chop':'Gather'
     const colony=t.hive&&World.hiveFor(s,t.zone)
-    const hint=fishSpot&&['ice','ground'].includes(t.k)?(World.fishingRod(s)?'Ice fishing • '+World.fishingCost(s)+' ST • Hole −'+World.iceDamage(s)+' HP':'Ice fishing • Need iron fishing rod'):colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?(World.traction(s)?'Ice sheet • Traction':'Ice sheet • Need '+(s.world===2?'silver-gold cleats':'ice cleats')):t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
+    const hint=fishSpot&&['ice','ground'].includes(t.k)?(World.fishingRod(s)?'Fishing '+s.skill.fishing+' casts • Salvage ×'+World.fishingYield(s)+' • Hole −'+World.iceDamage(s)+' HP':'Ice fishing • Need iron fishing rod'):colony?colony.name+(colony.sting?' • Sting −'+colony.sting+' HP':' • Gentle')+' • Honey • '+World.strikesLeft(s,t)+' chops':t.wait?'Returns in '+t.wait+' days':t.k==='deposit'||t.k.endsWith('Ore')?t.name+' • '+World.strikesLeft(s,t)+' strikes left':World.near(s)?'Pond • R drink • V fill':t.k==='ice'?(World.traction(s)?'Ice sheet • Traction':'Ice sheet • Need '+(s.world===2?'silver-gold cleats':'ice cleats')):t.k==='ground'?'Tap a resource to walk':t.k==='tree'?t.name+' • '+World.strikesLeft(s,t)+' chops left':t.k==='home'?(s.spikeWon?(s.world===2?'Return portal • Tap Return':'Portal & Mantle • Menu'):s.shack?'Tap a building to enter':'Home • Tap to sleep'):t.name+' • '+verb
     const status=warning||this.message||(s.combatSpoils?'Loot waiting • Make room, then Collect loot':'')||((World.points(s)||World.perks(s))&&t.k==='ground'?'Tap Lv to spend points':hint)
     document.querySelector('#live').textContent=t.biome+' '+s.x+', '+s.y+'. Stamina '+s.st+'. Pack '+loadText(s)+'. '+status
     const hud=Math.min(154,w*.48)
@@ -727,13 +815,13 @@ class Field extends View {
       this.label(18,y,name,11)
       this.label(hud-13,y,v,11)
     })
-    this.add.zone(hud/2+5,26,hud,44).setInteractive().on('pointerdown',()=>this.scene.start('Growth'))
+    this.add.zone(hud/2+5,26,hud,44).setInteractive().on('pointerdown',()=>{if(!this.casting)this.scene.start('Growth')})
     const info=Math.min(w-hud-59,184)
     this.panel(w-49-info/2,26,info,43)
     this.label(w-49-info/2,18,t.biome+'  '+s.x+', '+s.y,14,gold,info-5)
     const free=World.points(s)+World.perks(s)
     this.label(w-49-info/2,35,free?'Lv '+World.level(s)+'  +'+free+' pts':'Day '+s.day+'  Lv '+World.level(s),13,free?gold:white,info-5)
-    this.add.zone(w-49-info/2,26,info,43).setInteractive().on('pointerdown',()=>this.scene.start('Growth'))
+    this.add.zone(w-49-info/2,26,info,43).setInteractive().on('pointerdown',()=>{if(!this.casting)this.scene.start('Growth')})
     this.button(w-24,26,44,46,'☰',()=>this.scene.start('Menu'),false,22)
 
     const box=Math.min(p?w-14:w-hud-info-70,304)
@@ -1051,6 +1139,7 @@ class Bag extends Book {
         gearImage(this,id,x,y-8,Math.min(a-8,b-17,74))
         this.label(x,y+b/2-10,(active?'✓ ':'')+gearName(id),13,active?gold:white,a-2)
         if(id==='mantle')return ()=>this.scene.start('Mantle')
+        if(!this.discardMode&&['ironRod','magicRod'].includes(id))return ()=>this.changed('Fishing • '+s.skill.fishing+' catches • Salvage ×'+World.fishingYield(s)+' • '+(12-s.skill.fishing%12)+' to next rank')
         if(!this.discardMode&&!id.endsWith('Shovel')&&id!=='lining'&&id!=='guardianAmulet'&&!s.wardrobe.includes(id)) return
         return ()=>{
           if(!this.discardMode) return this.changed(World.equip(s,id))

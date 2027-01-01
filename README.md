@@ -1,5 +1,12 @@
 # EVERCRAFT
 
+## v0.0.48 • 2027-01-01 • Fishing Mastery
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+Ice fishing now has a short 600 ms cast, line and splash, followed by the real caught item and quantity rising from the targeted hole. One accepted input = one cast; repeated input during the brief presentation is ignored, not queued. It still costs the same stamina, requires no timing or bait, and saves the result before motion. Reduced-motion mode shows a stationary result. Boss casts reveal the encounter after a short 460 ms cast.
+
+Iron rod now rolls **49% fish / 50% salvage / 1% Frostmaw**. Every ordinary successful cast advances shared Fishing practice, whether it yields fish or salvage; every 12 completed catches adds +1 to any later salvage yield (1 → 2 → 3…). Fish stay at one per catch regardless of practice. Magic rod retains 99% fish / 1% boss, with no salvage, unchanged equipment bills, stamina costs, food values and boss rewards. See practice and salvage multiplier beside a hole or tap the rod in Gear. Existing saves initialize Fishing practice at zero without altering earlier skills, fish or gear.
+
 ## v0.0.47 • 2027-01-01 • Beneath the Ice
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

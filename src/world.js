@@ -787,9 +787,9 @@ const World = (() => {
   }
   const bedRank=s=>beds.findIndex(id=>s.rooms.shack.includes(id))+1
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
-  const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
+  const practice = () => ({fishing:0,wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,flameLimit:256,heatLining:false,tradeVersion:1,deliveryBox:false,delivery:newDelivery(),guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,fishVersion:1,cleats:false,goldCleats:false,ironRod:false,magicRod:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,flameLimit:256,heatLining:false,tradeVersion:1,deliveryBox:false,delivery:newDelivery(),guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,fishVersion:2,cleats:false,goldCleats:false,ironRod:false,magicRod:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -964,7 +964,9 @@ const World = (() => {
     const stack=item==='food'?(s.world===2?negaCrops[t.zone]:crops[t.zone]):item
     return {[stack]:(s.world===2?10:2)+2*[0,1,3,2][t.zone]}
   }
-  const fishingChance=.01, fishingCost=s=>s.world===2?20:15, iceDamage=s=>s.world===2?90:50
+  const fishingChance=.01, fishingFishCutoff=.50, fishingCost=s=>s.world===2?20:15, iceDamage=s=>s.world===2?90:50
+  const fishingSalvage=s=>['sticks','wood','fiber',s.world===2?'glassberries':'cloudberries']
+  const fishingYield=s=>1+Math.floor(s.skill.fishing/12)
   const traction=s=>carried(s).includes('goldCleats')||s.world===1&&carried(s).includes('cleats')
   const fishingRod=s=>carried(s).includes('magicRod')?'magicRod':carried(s).includes('ironRod')?'ironRod':''
   function fishingSpot(s,dx,dy){
@@ -984,10 +986,11 @@ const World = (() => {
     if(!rod)return 'Craft an iron fishing rod • Tools'
     const cost=fishingCost(s)
     if(s.st<cost)return 'Need '+cost+' stamina • Eat or drink'
-    const fishId=fishRaw[s.world===2?1:0],salvage=['sticks','wood','fiber',s.world===2?'glassberries':'cloudberries']
+    const fishId=fishRaw[s.world===2?1:0],salvage=fishingSalvage(s),salvageCount=fishingYield(s)
     const possible=rod==='ironRod'?[fishId,...salvage]:[fishId]
     if(possible.some(id=>full(s,id)))return packFull
-    if(possible.some(id=>!Number.isSafeInteger(s[id]+1)))return 'Stack full'
+    if(possible.some(id=>!Number.isSafeInteger(s[id]+(id===fishId?1:salvageCount))))return 'Stack full'
+    if(!Number.isSafeInteger(s.skill.fishing+1))return 'Fishing practice full'
     const r=random()
     if(r<fishingChance){
       s.st-=cost;s.turn++;s.fishFight=spot
@@ -995,12 +998,13 @@ const World = (() => {
       s.fight=opponent(s).max
       return opponent(s).name+' • You strike first'
     }
-    const id=rod==='ironRod'&&r>=.80?salvage[Math.min(3,Math.floor((r-.80)/.20*4))]:fishId
-    if(full(s,id))return packFull
-    if(!Number.isSafeInteger(s[id]+1))return 'Stack full'
-    s[id]++;s.st-=cost;s.turn++
-    if(s.world===2&&hurt(s,negaWard(s,4)))return 'Nega exposure • Home 1 HP • Catch kept'
-    return '+1 '+title(id)+' • −'+cost+' ST'
+    const id=rod==='ironRod'&&r>=fishingFishCutoff?salvage[Math.min(3,Math.floor((r-fishingFishCutoff)/(1-fishingFishCutoff)*4))]:fishId
+    const count=id===fishId?1:salvageCount
+    s[id]+=count;s.skill.fishing++;s.st-=cost;s.turn++
+    const skillUp=s.skill.fishing%12===0?' • Fishing skill up':''
+    const caught='+'+count+' '+title(id)+' • −'+cost+' ST'+skillUp
+    if(s.world===2&&hurt(s,negaWard(s,4)))return caught+' • Nega exposure • Home 1 HP'
+    return caught
   }
   const pitLoot=s=>s.world===2?{stones:12,silverOre:5}:{stones:6,copperOre:3}
   const pitChance=s=>s.world===2?.05:.03
@@ -1704,7 +1708,8 @@ const World = (() => {
       for(const id of ['goldCleats','ironRod','magicRod'])v[id]=false
       for(const bag of bags)for(const id of fishItems)bag[id]=0
     }
-    check(v.fishVersion===1)
+    if(v.fishVersion===1){v.fishVersion=2;v.skill.fishing=0}
+    check(v.fishVersion===2)
     for(const bag of bags)for(const id of fishItems)check(valid(bag[id]))
     for(const id of ['goldCleats','ironRod','magicRod'])check(typeof v[id]==='boolean'&&(!v[id]||v.artisan&&v.furnace&&hasPick(v,'copperPick')&&(id==='ironRod'||v.spikeWon)))
     check(!(v.goldCleats&&v.cleats)&&!(v.magicRod&&v.ironRod))
@@ -1998,7 +2003,7 @@ const World = (() => {
     }
     return s
   }
-  return {fishRaw,fishDishes,fishBakes,fishItems,fishingSpot,fishingRod,fishingCost,fishingChance,iceDamage,traction,tradeBiomes,tradeHoneys,tradeRates,tradeRate,tradeMax,tradeOrder,tradeCollect,negaHoneys,colonyHoney,healStatus,healCost,healPower,toolRecipes,toolChains,previousTool,apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle:(s,...args)=>timed(s,()=>enchantMantle(s,...args)),negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld:(s)=>timed(s,()=>switchWorld(s)),dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft:(s,...args)=>timed(s,()=>craft(s,...args)),maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate:(s,...args)=>timed(s,()=>waygate(s,...args)),act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
+  return {fishRaw,fishDishes,fishBakes,fishItems,fishingSpot,fishingRod,fishingCost,fishingChance,fishingFishCutoff,fishingSalvage,fishingYield,iceDamage,traction,tradeBiomes,tradeHoneys,tradeRates,tradeRate,tradeMax,tradeOrder,tradeCollect,negaHoneys,colonyHoney,healStatus,healCost,healPower,toolRecipes,toolChains,previousTool,apiaryTier,apiaryCollections,apiaryUpgrades,colonyFor,colonyCap,colonyTier,queenNames,honeySteps,honeyCapacity,queenChance,negaBakes,canClaimSpoils,potions,potionChoice,potionEffects,mantlePaths,mantleStats,mantleBonus,mantleCost,enchantMantle:(s,...args)=>timed(s,()=>enchantMantle(s,...args)),negaMetals,negaOre,negaCrops,toxicFoods,negaMeals,negaRewards,hiveFor,advancedTools,guardianFor,switchWorld:(s)=>timed(s,()=>switchWorld(s)),dropFor,treeChops,mineStrikes,strikesLeft,guardians,guardianParts,serving,rarePlants,bees,honeys,opponent,houseStations,nutrition,craft:(s,...args)=>timed(s,()=>craft(s,...args)),maxCraft,batchPrice,chestSize,occupied,carried,equipped,discard,crops,meals,vessels,has,usedSlots,portions,sips,gatherTool,refined,upgrades,outputs,title,tier,viable,health,threshold,points,perks,spend,price,swap,beds,bedRank,decor,start,tile,waygate:(s,...args)=>timed(s,()=>waygate(s,...args)),act,level,cap,mana,slots,near,recipes,parse,drops,home,equip,transfer,stock,need,items,implementsList,outfits,structures,recallCost}
 })()
 if(typeof module!=='undefined') module.exports=World
 

@@ -208,3 +208,8 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 - Added one seeded ice hole per existing sheet in both tundras, exact 50/90 HP falls, last-safe-tile movement and original vs silver-gold cleat traction.
 - Added iron and magical fishing rods; instant stamina-cost casts, non-ore salvage, Frostmaw/Nega Frostmaw rare fights and 15-fish rewards; tier-equivalent fish meals and original illustrated sprite atlas.
 - Additive save migration, retained IndexedDB, new encounter persistence and reserved victory loot. Updated touch/keyboard actions, map, recipe/gear menus and offline cache.
+
+## v0.0.48 • 2027-01-01 • Fishing Mastery
+- Added a short rod cast and line/splash animation, exact loot sprite and quantity pop, input lock, reduced-motion feedback, and pre-animation save.
+- Iron rod rebalanced to 49% fish, 50% salvage, 1% boss. Shared fishing practice raises salvage by one per 12 completed ordinary catches; fish remain one, magic rod and other systems unchanged.
+- Fishing practice visible beside fishing holes and in rod gear detail. Additive fishVersion 2 migration preserves v47 saves.

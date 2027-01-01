@@ -40,7 +40,7 @@ for(const world of [1,2]){
   a.match(W.act(empty,'fish',1,0,()=>{throw Error('random despite no gear')}),/rod/i)
   const tired=round(s);tired.st=cost-1
   a.match(W.act(tired,'fish',1,0,()=>{throw Error('random despite no stamina')}),/stamina/)
-  for(const [r,item] of [[.01,id],[.799999,id],[.801,'sticks'],[.851,'wood'],[.901,'fiber'],[.951,salvage]]){
+  for(const [r,item] of [[.01,id],[.499999,id],[.50,'sticks'],[.625,'wood'],[.75,'fiber'],[.875,salvage]]){
     const c=round(s);a.match(fish(c,r),/\+1/);a.equal(c[item],s[item]+1);a.equal(c.st,s.st-cost);a.equal(c.turn,s.turn+1);a.deepEqual(round(c),c)
   }
   const battle=round(s);a.match(fish(battle,.009999),/Frostmaw/)
@@ -99,3 +99,32 @@ a.deepEqual(W.nutrition.fishsticks,W.nutrition.snowPie)
 a.deepEqual(W.nutrition.negaFishsticks,W.nutrition.glassPie)
 a(W.toxicFoods.includes('negaFrostfin'))
 console.log('Both ice hazards, traction tiers, all fishing outcomes, boss victory/death/recall, fish nutrition and legacy migration passed')
+// Use-based progression is global across worlds and only boosts salvage.
+// A cast at rank boundary earns the OLD yield, the next cast earns the increase.
+for(const world of [1,2]){
+  const c=prepared(world);approach(c);c.x++;c.hp=W.health(c)
+  for(let i=0;i<12;i++){
+    c.st=W.cap(c);c.hp=W.health(c)
+    a.match(fish(c,.75),/\+1 Fiber/i)
+    a.equal(c.skill.fishing,i+1)
+  }
+  a.equal(c.fiber,12);a.equal(W.fishingYield(c),2)
+  c.st=W.cap(c);c.hp=W.health(c)
+  a.match(fish(c,.75),/\+2 Fiber/i);a.equal(c.fiber,14)
+  c.st=W.cap(c);c.hp=W.health(c)
+  a.match(fish(c,.01),/\+1/);a.equal(c[W.fishRaw[world-1]],1)
+  a.equal(c.skill.fishing,14)
+  const b=round(c);a.equal(b.skill.fishing,14)
+  W.switchWorld(b);a.equal(b.skill.fishing,14)
+  const old=round(c);old.fishVersion=1;delete old.skill.fishing
+  const migrated=round(old);a.equal(migrated.fishVersion,2);a.equal(migrated.skill.fishing,0)
+  a.equal(migrated.fiber,c.fiber);a.equal(migrated[W.fishRaw[world-1]],1);a(migrated.ironRod)
+  const corrupt=round(c);delete corrupt.skill.fishing;a.throws(()=>round(corrupt))
+  c.skill.fishing=1200
+  c.st=W.cap(c);c.hp=W.health(c)
+  a.match(fish(c,.01),/\+1/);a.equal(c[W.fishRaw[world-1]],2)
+  a.equal(W.fishingYield(c),101)
+  c.st=W.cap(c);c.hp=W.health(c)
+  a.match(fish(c,.75),/\+101 Fiber/i)
+}
+console.log('Fishing skill mastery, unchanged one-fish cap, shared skill, v47 migration and 12-cast rank boundary passed')

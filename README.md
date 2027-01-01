@@ -1,5 +1,12 @@
 # EVERCRAFT
 
+## v0.0.44 • 2027-01-01 • Wall of Flame
+[Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
+
+The Howling Barrens (Nega Windlands) now end at the **Wall of Flame**, a continuous, impassable boundary at square radius 256 in new worlds, matching the World One Wall of Water. The map marks the fire wall orange. Older explored Nega worlds expand their boundary only far enough to preserve previously discovered sites.
+
+Before entering the Howling Barrens from the Ash Tundra, forge **Heat-resistant lining** at home in Craft → Gear: 150 silver ingots, 100 gold ingots and 50 Parts III, fixed price, after Spike at Artisan with a Furnace. It permanently upgrades the Mantle of Unicorn, without spending an equipment slot or granting general armor, HP or attack. The Shatter Wall still needs a gold or platinum pick; the lining does not permit crossing the Wall of Flame. Existing unlined players already in the Barrens may finish that expedition and leave, but must craft the upgrade before returning. Waygates respect the same access rule. All other food, tool and combat balance is unchanged.
+
 ## v0.0.43 • 2026-12-27 • Greater Heal
 [Play Evercraft — current build](https://bekw-code.github.io/Evercraft/)
 

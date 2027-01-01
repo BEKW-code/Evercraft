@@ -96,6 +96,7 @@ atHome();s=round(s)
 const armor=W.mantleBonus(s,'armor')
 a(armor>20)
 for(const [index,metal] of W.negaMetals.entries()){
+  if(index===2)give('heatLining') // environmental access fixture; higher pick ore still earned
   const ore=metal+'Ore',zone=[1,3,2][index],pick=metal+'Pick'
   const ingots=W.price(s,pick)[metal],cost=W.price(s,metal)[ore]*ingots
   let visits=0

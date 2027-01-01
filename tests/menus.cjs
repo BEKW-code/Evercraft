@@ -100,6 +100,7 @@ for(const [w,h] of [[270,430],[480,228],[1280,800]]){
     if(!c.chunk)break
   }
   assert(labels.some(t=>t.startsWith('Magic Flask')))
+  assert(labels.some(t=>t.startsWith('Heat-resistant lining')))
   assert(labels.includes('0/250')&&labels.includes('0/150')&&labels.includes('0/100')&&labels.includes('0/50'))
 }
-console.log('Next-upgrade empty state and Magic Flask card at compact/wide viewports passed')
+console.log('Next-upgrade empty state, Magic Flask and heat lining cards at compact/wide viewports passed')

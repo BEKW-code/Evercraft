@@ -15,6 +15,7 @@ const World = (() => {
     sickle:['Stone sickle',{sticks:1,stones:3,fiber:1},'Cut thorn thickets'],
     knife:['Stone knife',{sticks:1,stones:2,fiber:1},'Triple fiber yield'],
     cleats:['Ice cleats',{iron:2,parts3:1,cloth:1},'Walk on ice while carried','artisan'],
+    heatLining:['Heat-resistant lining',{silver:150,gold:100,parts3:50},'Enter Howling Barrens','artisan'],
     lining:['Fur lining',{cloth:3,thread:2,copper:3,parts2:2},'Enter the tundra','loom'],
     shack:['Shack',{sticks:6,stones:4,fiber:4},'+20 max stamina'],
     bench:['Crude bench',{wood:4,sticks:3,stones:2,fiber:3},'Saw lumber • cut stone'],
@@ -213,7 +214,7 @@ const World = (() => {
     const bill=recipes[id][1]
     const toolScale=['axe','pick','sickle','knife'].includes(id)?10:implementsList.includes(id)&&id!=='cleats'?2:1
     return Object.fromEntries(Object.entries(bill).map(([k,n])=>{
-      if(id==='magicFlask'||potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
+      if(id==='magicFlask'||id==='heatLining'||potions.includes(id)||(id==='ironFlask'&&k==='iron')||(id==='copperFlask'&&k==='copper')||id==='guardianAmulet') return [k,n]
       if(id==='millstone'&&k==='iron') return [k,50]
       const tenfold=structures.includes(id)||(id==='lining'&&['cloth','thread'].includes(k))
       return [k,toolScale*(tenfold?20:id in dishes||id in baked?4:2)*Math.max(1,n-s.perks.thrift)]
@@ -357,6 +358,7 @@ const World = (() => {
     if(!s.spikeWon) return 'Defeat Spike to open the portal'
     if(s.fight) return 'Finish the fight or Recall'
     if(s.x||s.y) return 'Find the portal at (0, 0)'
+    delete s.heatExpedition
     const next=s.otherWorld||blankMap(),old={}
     for(const k of mapFields){
       if(Object.hasOwn(s,k)) old[k]=s[k]
@@ -372,6 +374,7 @@ const World = (() => {
     delete s.pitFight
     delete s.queenFight
     delete s.legacySite
+    delete s.heatExpedition
     s.x=s.y=0
     if(s.world===2) switchWorld(s)
     reveal(s)
@@ -497,7 +500,7 @@ const World = (() => {
     if(!Number.isSafeInteger(s.turn+count)) return 'Turn limit'
     if(!Object.hasOwn(recipes,id)) return 'Unknown recipe'
     if(s.spikeWon&&outfits.includes(id)) return 'Mantle replaces clothing'
-    if([...negaMetals,...negaMeals,...negaBakes,...apiaryUpgrades,...advancedTools,'magicFlask'].includes(id)&&!s.spikeWon) return 'Unlock Nega World first'
+    if([...negaMetals,...negaMeals,...negaBakes,...apiaryUpgrades,...advancedTools,'magicFlask','heatLining'].includes(id)&&!s.spikeWon) return 'Unlock Nega World first'
     if(apiaryUpgrades.includes(id)&&!s.artisan) return 'Need Artisan bench'
     if(advancedTools.includes(id)){
       const tier=negaMetals.findIndex(m=>id.startsWith(m))
@@ -535,7 +538,7 @@ const World = (() => {
     if(id==='workshop'&&!s.shack) return 'Build a shack first'
     const gate=recipes[id][3]
     if(gate&&!s[gate]) return 'Need '+title(gate)
-    if((id==='craftHouse'||id==='ironFlask'||id==='magicFlask')&&!s.furnace) return 'Need furnace • Fuel & Forge'
+    if((id==='craftHouse'||id==='ironFlask'||id==='magicFlask'||id==='heatLining')&&!s.furnace) return 'Need furnace • Fuel & Forge'
 
     const prior=previousTool(id)
     if(prior&&stock(s,prior)!==1)return 'Need '+title(prior)+' to upgrade'
@@ -609,6 +612,7 @@ const World = (() => {
     else s[id]=true
     if(toolChain(id))consolidateTools(s)
     if(id==='lining') s.insulated=true
+    if(id==='heatLining') delete s.heatExpedition
     if(id==='guardianAmulet') s.amuletWorn=true
     if(id==='craftHouse') s.rooms.workshop.push('','','')
     const station=houseStations.includes(id)?id:{workshop:'bench',spindle:'spindle',loom:'loom',artisan:'anvil',furnace:'furnace'}[id]
@@ -708,7 +712,7 @@ const World = (() => {
   const slots=s=>(s.worn&&s.outfit==='Overalls'?18:16)+mantleBonus(s,'slots')
   const practice = () => ({wheat:0,sticks:0,stones:0,fiber:0,wood:0,food:0,copperOre:0,ironOre:0,...Object.fromEntries(negaOre.map(id=>[id,0]))})
   function start(){
-    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
+    let s = {...emptyBag(),version:12,toolVersion:1,healVersion:2,healTurns:0,waterLimit:256,flameLimit:256,heatLining:false,guardianVersion:2,harvestVersion:1,worldVersion:1,world:1,guardianAmulet:false,amuletWorn:false,spikeCycle:0,floraVersion:2,terrainVersion:2,cleats:false,cleared:{},shovelHeld:"",apiary:false,apiarySilver:false,apiaryGold:false,apiaryVersion:1,colonies:newColonies(),oldTiles:{},seed:Math.floor(Math.random()*1e8),x:0,y:0,turn:0,day:1,used:{},
       outfit:choose(clothes),tool:choose(tools),xp:0,skill:practice(),fullUntil:0,
       hp:100,sticks:0,stones:0,fiber:0,wood:0,berries:choose([2,3,4]),flask:choose([2,3]),
       axe:false,pick:false,knife:false,sickle:false,lining:false}
@@ -790,6 +794,7 @@ const World = (() => {
     const legacy=s.legacySite===key
     const zone=legacy?Math.min(3,Math.floor(radius/48)):radius<48?0:radius<96?1:radius<192?3:2
     if(s.world===1&&radius>=(s.waterLimit||256)) return {k:'waterWall',zone:2,biome:'Windlands',name:'Wall of Water',wait:0,nearby:false}
+    if(s.world===2&&radius>=(s.flameLimit||256)) return {k:'fireWall',zone:2,biome:'Howling Barrens',name:'Wall of Flame',wait:0,nearby:false}
     const biome=(s.world===2?['Nether Meadow','Rotwood','Howling Barrens','Ash Tundra']:['Meadow','Forest','Windlands','Tundra'])[zone]
     let k=!x&&!y?'home':r<.044?'ground':r<.085?'food':r<.12?'stone':r<.133?'deposit':isTree(r)?'tree':r<.247?'fiber':r<.285?'stick':'ground'
     const wall=[47,94,95,191].includes(radius)
@@ -1134,7 +1139,7 @@ const World = (() => {
     return '−'+hit+' HP • Need '+tierName(required)+' sickle'
   }
   const gateName=name=>typeof name==='string'&&name.length>0&&name.length<=24&&!/[\x00-\x1f]/.test(name)
-  const gateLand=t=>!['water','waterWall','iceWall','ice','thorns','quicksand'].includes(t.k)
+  const gateLand=t=>!['water','waterWall','fireWall','iceWall','ice','thorns','quicksand'].includes(t.k)
   function waygate(s,value){
     if(s.fight||s.legacySite) return 'Finish the encounter first'
     const gates=s.gates||[],here=gates.find(g=>g.x===s.x&&g.y===s.y)
@@ -1155,9 +1160,11 @@ const World = (() => {
     const t=tile(s,to.x,to.y)
     if(!gateLand(t)) return 'Destination blocked'
     if(t.zone===3&&!s.insulated) return 'Too cold • Equip lining'
+    if(s.world===2&&t.zone===2&&!s.heatLining) return 'Too hot • Craft heat-resistant lining'
     if(s.mp<10) return 'Need 10 MP'
     s.mp-=10
     s.x=to.x;s.y=to.y;s.turn++
+    if(t.zone!==2)delete s.heatExpedition
     reveal(s)
     return 'Arrived • '+to.name
   }
@@ -1182,6 +1189,8 @@ const World = (() => {
       let next=tile(s,s.x+dx,s.y+dy)
       if(next.zone===3&&!s.insulated) return 'Too cold • Equip lining'
       if(next.k==='waterWall') return 'Wall of Water • End of the Windlands'
+      if(next.k==='fireWall') return 'Wall of Flame • End of the Howling Barrens'
+      if(s.world===2&&next.zone===2&&!s.heatLining&&!s.heatExpedition) return 'Too hot • Craft heat-resistant lining'
       if(next.k==='water') return 'Pond • Drink from shore'
       if(!s.st) return 'Exhausted • Tap Camp'
       if(next.k==='iceWall'){
@@ -1189,7 +1198,7 @@ const World = (() => {
         s.cleared[seenKey(s.x+dx,s.y+dy)]=true
         s.st--
         s.turn++
-        return 'Ice Wall breached • Windlands'
+        return s.world===2?'Shatter Wall breached • Howling Barrens':'Ice Wall breached • Windlands'
       }
       if(next.k==='thorns'||next.k==='quicksand'){
         const cut=next.k==='thorns',pos=seenKey(s.x+dx,s.y+dy)
@@ -1246,8 +1255,9 @@ const World = (() => {
         if(!sliding||next.k!=='ice') break
         next=tile(s,s.x+dx,s.y+dy)
         if(next.k==='thorns') return prick(s,true,sickleRank(s,next.zone))
-        if(['water','iceWall','quicksand'].includes(next.k)) break
+        if(['water','waterWall','fireWall','iceWall','quicksand'].includes(next.k)||s.world===2&&next.zone===2&&!s.heatLining&&!s.heatExpedition) break
       }while(true)
+      if(s.heatExpedition&&tile(s).zone!==2)delete s.heatExpedition
       if(s.perks.focus||mantleBonus(s,'regen')) s.mp=Math.min(mana(s),s.mp+s.perks.focus+mantleBonus(s,'regen'))
       if(s.world===2&&s.turn%4===0){
         const n=negaWard(s,[5,9,17,13][next.zone])
@@ -1613,6 +1623,27 @@ const World = (() => {
       }
     }
     check(valid(s.waterLimit,256))
+    // Independently bound Nega terrain. Legacy explorers keep every previously
+    // discovered tile (including active encounters and placed Waygates).
+    if(!Object.hasOwn(s,'flameLimit')){
+      s.flameLimit=256
+      const map=s.world===2?s:s.otherWorld
+      for(const pos in map?.seen){
+        const [x,y]=pos.split(',').map(Number)
+        check(Number.isSafeInteger(x)&&Number.isSafeInteger(y))
+        s.flameLimit=Math.max(s.flameLimit,Math.abs(x)+1,Math.abs(y)+1)
+      }
+    }
+    check(valid(s.flameLimit,256))
+    // Existing travelers can finish their current expedition, but cannot
+    // enter again without the upgrade. No free heat lining or lost progress.
+    if(!Object.hasOwn(s,'heatLining')){
+      s.heatLining=false
+      if(s.world===2&&Math.max(Math.abs(s.x),Math.abs(s.y))>=192)s.heatExpedition=true
+    }
+    check(typeof s.heatLining==='boolean'&&(!s.heatLining||s.spikeWon&&s.artisan&&s.furnace))
+    check(!Object.hasOwn(s,'heatExpedition')||s.heatExpedition===true&&s.world===2&&!s.heatLining&&tile(s).zone===2)
+
     if(s.gates!==undefined){
       check(Array.isArray(s.gates))
       const keys=new Set()
@@ -1703,7 +1734,8 @@ const World = (() => {
       const [x,y]=pos.split(',').map(Number)
       check(value===true&&Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&pos===seenKey(x,y)&&barrier(s,x,y))
     }
-    check(!['water','thorns','quicksand','iceWall'].includes(tile(s).k)&&(s.insulated||tile(s).zone<3))
+    check(!['water','waterWall','fireWall','thorns','quicksand','iceWall'].includes(tile(s).k)&&(s.insulated||tile(s).zone<3))
+    check(s.world!==2||tile(s).zone!==2||s.heatLining||s.heatExpedition)
     for(const [key,value] of Object.entries(s.used)){
       check(/^-?\d+,-?\d+$/.test(key))
       check(value===-1||valid(value))
@@ -1789,7 +1821,7 @@ const World = (() => {
       const other={...s,x:0,y:0,world:s.world===2?1:2}
       for(const k of mapFields) delete other[k]
       Object.assign(other,s.otherWorld)
-      delete other.fight;delete other.pitFight;delete other.queenFight;delete other.otherWorld
+      delete other.fight;delete other.pitFight;delete other.queenFight;delete other.otherWorld;delete other.heatExpedition
       parse(JSON.stringify(other),true)
     }
     return s

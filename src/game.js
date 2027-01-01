@@ -1,7 +1,7 @@
 'use strict'
 const root=document.querySelector('#game')
-const key='evercraft-v17'
-const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v16')??localStorage.getItem('evercraft-v15')??localStorage.getItem('evercraft-v14')??localStorage.getItem('evercraft-v13')??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
+const key='evercraft-v18'
+const readSave=()=>localStorage.getItem(key)??localStorage.getItem('evercraft-v17')??localStorage.getItem('evercraft-v16')??localStorage.getItem('evercraft-v15')??localStorage.getItem('evercraft-v14')??localStorage.getItem('evercraft-v13')??localStorage.getItem('evercraft-v12')??localStorage.getItem("evercraft-v11")??localStorage.getItem('evercraft-v10')??localStorage.getItem('evercraft-v9')??localStorage.getItem('evercraft-v8')??localStorage.getItem("evercraft-v7")??localStorage.getItem("evercraft-v6")??localStorage.getItem('evercraft-v5')??localStorage.getItem('evercraft-v4')
 let state, warning='', blocked=false
 try {
   const data=readSave()
@@ -199,7 +199,7 @@ class Title extends View {
     this.load.image('queenBee','assets/queenBee.webp')
     this.load.image('magicFlask','assets/magicFlask.webp')
     this.load.image('negaLands','assets/negaLands.webp')
-    for(const id of ['surf','healthPotion','manaPotion']) this.load.image(id,'assets/'+id+'.webp')
+    for(const id of ['surf','fireWall','heatLining','healthPotion','manaPotion']) this.load.image(id,'assets/'+id+'.webp')
     if(this.textures.exists('lands')) return
     const loading=this.add.text(this.scale.width/2,this.scale.height/2,'EVERCRAFT   •   Loading',{fontSize:'18px'}).setOrigin(.5)
     this.load.on('progress',n=>loading.setText('EVERCRAFT   '+Math.floor(100*n)+'%'))
@@ -260,7 +260,7 @@ class Title extends View {
     const hero=this.sprite(w/2,h*.69,0,h*.33).setOrigin(.5,1)
     this.tweens.add({targets:hero,y:hero.y-3,duration:1100,yoyo:true,repeat:-1})
     this.button(w/2,h*.81,Math.min(w*.78,255),Math.min(58,h*.2),state?'Continue   ▸':'Awaken   ▸',()=>this.play(),true,21)
-    this.label(w/2,h*.95,warning||'v0.0.43   •   Touch or Enter',13)
+    this.label(w/2,h*.95,warning||'v0.0.44   •   Touch or Enter',13)
   }
 }
 class Field extends View {
@@ -480,26 +480,26 @@ class Field extends View {
       if(s.chests.length) gearImage(this,'chest',cx-unit*.47,field*.51,unit*.48)
     }
     const layer=this.add.container(0,0)
-    const range=Math.ceil(cx/stride)
+    const range=Math.ceil(cx/stride),limit=s.world===2?(s.flameLimit||256):(s.waterLimit||256)
     for(let j=-1;j<=1;j++){
-      const reach=s.world===1&&Math.abs(s.y+j)>=(s.waterLimit||256)?range+2:range
+      const reach=Math.abs(s.y+j)>=limit?range+2:range
       for(let i=-reach;i<=reach;i++){
         const x=cx+i*stride+(i===0?(j===0?.36:.31)*stride:0),y=cy+j*depth
         const r=World.tile(s,s.x+i,s.y+j)
-        if(r.k==='waterWall'){
-          // Anchor each bank to the terrain so a step pans the whole swell.
-          const limit=s.waterLimit||256
+        if(r.k==='waterWall'||r.k==='fireWall'){
+          // Anchor each bank to the terrain so a step pans the whole wall.
+          const wallTexture=r.k==='fireWall'?'fireWall':'surf'
           const bank=Math.abs(s.y+j)>=limit
           if(bank){
             if((s.x+i)%4===0){
-              const wave=this.add.image(cx+i*stride,y+depth*.55,'surf')
+              const wave=this.add.image(cx+i*stride,y+depth*.55,wallTexture)
                 .setOrigin(.5,1).setDisplaySize(stride*4.12,depth*(j>0?1.55:2.35))
                 .setFlipX(Math.abs(s.x+i)%8===4)
               layer.add(wave)
             }
           }else if(Math.abs(s.x+i)===limit){
             const dir=Math.sign(s.x+i)
-            const wave=this.add.image(cx+(i-dir*.51)*stride,y+depth*.58,'surf')
+            const wave=this.add.image(cx+(i-dir*.51)*stride,y+depth*.58,wallTexture)
               .setOrigin(dir>0?0:1,1).setFlipX(dir<0)
               .setDisplaySize(stride*(range+2),depth*2.32)
             layer.add(wave)
@@ -788,6 +788,7 @@ const gearName=id=>id==='mantle'?'Mantle':World.recipes[id]?.[0]||id||'Hands'
 const gearImage=(scene,id,x,y,size)=>{
   const reskin=potionArt(scene,id,x,y,size)||negaReskin(scene,id,x,y,size)
   if(reskin)return reskin
+  if(id==='heatLining') return scene.add.image(x,y,'heatLining').setDisplaySize(size,size)
   if(id==='mantle') return scene.add.image(x,y,'gear','0').setDisplaySize(size,size).setTint(0xd6baff)
   const forged=forgedImage(scene,id,x,y,size)
   if(forged)return forged
@@ -1016,7 +1017,7 @@ const sections=[
   ['Bake',['bread','berryBread','snowPie',...World.negaBakes]],
   ['Fuel & Forge',['kindling','charcoal','furnace','copper','iron',...World.negaMetals]],
   ['Weave',['thread','cloth','brocade']],
-  ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','magicFlask','lining','guardianAmulet']],
+  ['Gear',[...World.outfits,'canteen','copperFlask','ironFlask','magicFlask','lining','guardianAmulet','heatLining']],
   ['Cook',['campfire','pot','jam','jelly','stew',...World.negaMeals]],
   ['Apiary',['apiary',...World.apiaryUpgrades,...World.apiaryCollections]],
   ['Alchemy',[...World.potions]]
@@ -1044,7 +1045,7 @@ class Craft extends Book {
     }
     let entries=house?[[...World.beds,'cottage'],World.decor][this.page]:sections[this.page][1]
     if(!house&&s.spikeWon&&this.page===6)entries=entries.filter(id=>!World.outfits.includes(id)&&!(id==='lining'&&s.lining)&&!(id==='guardianAmulet'&&s.guardianAmulet))
-    if(!house&&!s.spikeWon)entries=entries.filter(id=>![...World.advancedTools,...World.negaMetals,...World.negaMeals,...World.negaBakes,...World.apiaryUpgrades,...World.apiaryCollections.slice(4),'magicFlask'].includes(id))
+    if(!house&&!s.spikeWon)entries=entries.filter(id=>![...World.advancedTools,...World.negaMetals,...World.negaMeals,...World.negaBakes,...World.apiaryUpgrades,...World.apiaryCollections.slice(4),'magicFlask','heatLining'].includes(id))
     if(!house&&this.page===0)entries=World.toolRecipes(s)
     if(!entries.length){
       this.label(this.w/2+inset/2,30,heading,21,gold,this.width-inset-90)
@@ -1124,7 +1125,7 @@ class Craft extends Book {
       }
     },inset,top)
     this.foot(!World.home(s)?'Build and refine at (0, 0)':house?'Have / need • Pack + chests':
-      ['Next upgrades • Previous tool consumed','Bench → Workshop → Craft House','Have / need • Pack + chests','Millstone → Flour • Cook → Preserves','Have / need • Pack + chests','Build → Spindle, then Loom','Lining • Enter the tundra','Campfire + pot + kindling','Queens • Walk to fill • Collect at home','Potions • Fill water vessels'][this.page])
+      ['Next upgrades • Previous tool consumed','Bench → Workshop → Craft House','Have / need • Pack + chests','Millstone → Flour • Cook → Preserves','Have / need • Pack + chests','Build → Spindle, then Loom',(s.spikeWon?'Heat lining • Enter Howling Barrens':'Lining • Enter the tundra'),'Campfire + pot + kindling','Queens • Walk to fill • Collect at home','Potions • Fill water vessels'][this.page])
   }
 }
 class Mantle extends Book {
@@ -1164,7 +1165,7 @@ class Mantle extends Book {
     this.button(this.left+44,h-33,72,32,'‹',prev)
     this.label(w/2,h-33,(this.chunk+1)+' / '+pages,13,gold)
     this.button(this.left+this.width-44,h-33,72,32,'›',next)
-    this.label(w/2,h-10,this.note||(World.home(s)?'Tap a path to enchant • Pack + chests':'Return to World One to enchant'),12,mint,this.width-8)
+    this.label(w/2,h-10,this.note||(s.heatLining?'Heat lining installed':World.home(s)?'Craft → Gear: Heat lining':'Return to World One to enchant'),12,mint,this.width-8)
     document.querySelector('#live').textContent=this.note||stats
   }
 }
@@ -1358,7 +1359,7 @@ class Chart extends Sheet {
       const [px,py]=point(x,y)
       if(!visible(px,py)) continue
       const t=World.tile(s,x,y)
-      const color=t.k==='waterWall'?0x267f91:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:(s.world===2?[0x836988,0x8d4c48,0x849897,0x7892a9]:[0x6da550,0x216752,0xba7945,0xbfdbe3])[t.zone]
+      const color=t.k==='fireWall'?0xe75b19:t.k==='waterWall'?0x267f91:t.k==='iceWall'?0xffffff:t.k==='ice'?0x51ecff:t.k==='thorns'?(t.zone===3?0x7358ad:0xb54159):t.k==='quicksand'?0xf2b943:t.k==='water'?0x4ba4da:(s.world===2?[0x836988,0x8d4c48,0x849897,0x7892a9]:[0x6da550,0x216752,0xba7945,0xbfdbe3])[t.zone]
       g.fillStyle(color).fillRect(px-step/2,py-step/2,step,step)
       if(s.undefeated?.[key]||s.queenSites?.[key]){
         this.label(px,py,s.pendingGuardian===key?'✓':'!',16,'#ffdf62')

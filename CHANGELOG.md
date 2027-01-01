@@ -185,3 +185,9 @@ Tap HP or MP on the combat bar or press 1 or 2 respectively. Counts total all ca
 ## v0.0.43 • 2026-12-27
 - Corrected Heal to 30 MP for two 250 HP pulses and three cooldown turns; clarified MP label. Versioned migration preserves prior active phases, v17 save key and offline cache. No other balance adjustments.
 - Verified exact 500 HP total where sufficient HP is missing, battle retaliation, cooldown, rejected casts, active-save migration and touch/keyboard scene handlers.
+
+## v0.0.44 • 2027-01-01 • Wall of Flame
+- End the Howling Barrens at a four-sided, impassable flame wall, default radius 256, with an orange map marker and an original seamless-style flame sprite derived from the KAN surf composition.
+- Add a fixed-price permanent Mantle heat-resistant lining upgrade in Gear: 150 silver, 100 gold, 50 Parts III; post-Spike, Artisan and Furnace. Require it for entering the Barrens, including via Waygate. Shatter Wall pick gate remains.
+- Preserve old Nega terrain and active encounters by extending the finite boundary only beyond previously discovered tiles and grandfathering an active unlined expedition until departure. Versioned browser slot v18, preserving v17 and earlier; update script/cache versions, including both art assets.
+- Focused fire-boundary, menu, art, save, bee and combat-spoils fixtures and existing suite rerun. No food, combat, tool, ore, or other recipe tuning.

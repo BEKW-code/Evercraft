@@ -8,7 +8,7 @@ function fixture(world){
   for(const id of W.items)if(!(id in W.vessels))s[id]=0
   if(world===2){
     s.spikeWon=true;s=round(s)
-    for(const id of ['silverPick','goldPick','goldSickle','platinumPick','platinumAxe','platinumKnife','platinumHammer','platinumShovel'])give(id)
+    for(const id of ['silverPick','goldPick','goldSickle','platinumPick','platinumAxe','platinumKnife','platinumHammer','platinumShovel','heatLining'])give(id)
     for(const id of W.items)if(!(id in W.vessels))s[id]=0
     s.mantle.iron=100
     W.switchWorld(s)

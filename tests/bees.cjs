@@ -120,6 +120,7 @@ W.transfer(s,0,'meadowHoney',true,true);assert.equal(round(s).chests[0].meadowHo
 assert.throws(()=>round({...s,colonies:s.colonies.map((c,i)=>i===0?{...c,stored:999}:c)}))
 // All Nega species, independent map persistence, two upgrade gates, shared Ash honey.
 s=round(base);s.spikeWon=true;s=round(s)
+make(s,'heatLining')
 s.xp=W.threshold(40);s.stats.hp=90;s.hp=W.health(s)
 s.mantle={wood:50,iron:60,sticks:40};s.hp=W.health(s)
 s=round(s)
